@@ -205,6 +205,28 @@ body {
   --color-accent: #6a48e8;
   --color-accent-soft: #5a37d6;
   --color-accent-glow: rgba(106, 72, 232, 0.16);
+  --color-accent-solid: #6a48e8;
+  --color-accent-solid-hover: #5a37d6;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+:root[data-theme="dark"] .landing-b-theme {
+  color-scheme: dark;
+  --color-bg: #08090b;
+  --color-panel: #0f1115;
+  --color-panel-2: #171a22;
+  --color-border: #272b36;
+  --color-border-strong: #383e4c;
+  --color-fg: #e6e8ee;
+  --color-fg-strong: #ffffff;
+  --color-fg-muted: #a3a9b7;
+  --color-fg-dim: #858c9b;
+  --color-accent: #b49bff;
+  --color-accent-soft: #c8b8ff;
+  --color-accent-glow: rgba(180, 155, 255, 0.2);
+  --color-accent-solid: #6a48e8;
+  --color-accent-solid-hover: #5a37d6;
   background: var(--color-bg);
   color: var(--color-fg);
 }

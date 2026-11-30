@@ -32,8 +32,15 @@ export function ThemeToggle({
   const [choice, setChoice] = useState<Choice>("system");
 
   useEffect(() => {
-    const saved = (localStorage.getItem(STORAGE) as Choice | null) ?? "system";
+    const stored = localStorage.getItem(STORAGE);
+    const legacy = localStorage.getItem("ts-theme");
+    const saved: Choice = stored === "light" || stored === "dark" || stored === "system"
+      ? stored
+      : legacy === "light" || legacy === "dark" || legacy === "system"
+        ? legacy
+        : "system";
     setChoice(saved);
+    apply(resolve(saved));
   }, []);
 
   // Re-apply when OS theme changes and user hasn't overridden manually.
@@ -48,6 +55,7 @@ export function ThemeToggle({
   function change(next: Choice) {
     setChoice(next);
     localStorage.setItem(STORAGE, next);
+    localStorage.setItem("ts-theme", next);
     apply(resolve(next));
   }
 

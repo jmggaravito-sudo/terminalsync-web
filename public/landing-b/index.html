@@ -385,6 +385,20 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   .nav-right>a.btn{display:none}
 }
 </style>
+<script>
+(function(){
+  var root=document.documentElement,sysDark=window.matchMedia('(prefers-color-scheme: dark)');
+  var saved=null;
+  try{
+    saved=localStorage.getItem('terminalsync:theme');
+    if(saved!=='light'&&saved!=='dark'&&saved!=='system')saved=localStorage.getItem('ts-theme');
+  }catch(e){}
+  var theme=saved==='light'||saved==='dark'?saved:(sysDark.matches?'dark':'light');
+  root.classList.remove('var-light','var-dark');
+  root.classList.add('var-'+theme);
+  if(theme==='dark')root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+})();
+</script>
 </head>
 <body>
 
@@ -1076,15 +1090,20 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 <script>
 (function(){
   const root=document.documentElement, sysDark=matchMedia('(prefers-color-scheme: dark)');
-  let saved=null; try{saved=localStorage.getItem('ts-theme')}catch(e){}
-  set(saved||(sysDark.matches?'dark':'light'), !saved);
-  function set(name,auto){
+  let saved=null;
+  try{
+    saved=localStorage.getItem('terminalsync:theme');
+    if(saved!=='light'&&saved!=='dark'&&saved!=='system')saved=localStorage.getItem('ts-theme');
+  }catch(e){}
+  set(saved==='light'||saved==='dark'?saved:(sysDark.matches?'dark':'light'), false);
+  function set(name,persist){
     root.classList.remove('var-light','var-dark');
     root.classList.add('var-'+name);
-    if(!auto){try{localStorage.setItem('ts-theme',name)}catch(e){}}
+    if(name==='dark')root.setAttribute('data-theme','dark');else root.removeAttribute('data-theme');
+    if(persist){try{localStorage.setItem('terminalsync:theme',name);localStorage.setItem('ts-theme',name)}catch(e){}}
   }
   document.getElementById('themeToggle').addEventListener('click',()=>{
-    set(root.classList.contains('var-dark')?'light':'dark');
+    set(root.classList.contains('var-dark')?'light':'dark', true);
   });
 })();
 if('scrollRestoration' in history)history.scrollRestoration='manual';

@@ -73,7 +73,7 @@ export default async function ConnectorsIndex({ params }: Props) {
                 ? "Notion, Supabase, Make, Gmail, Drive — configurá el conector una vez y viaja contigo a todas tus máquinas. Cifrado end-to-end, llaves en el Keychain del sistema."
                 : "Notion, Supabase, Make, Gmail, Drive — set up the connector once and it follows you to every machine. End-to-end encrypted, keys in your system Keychain."}
             </p>
-            <p className="mt-5 inline-flex items-center rounded-full border border-[#ded7fb] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#5a37d6] shadow-[0_6px_18px_-14px_rgba(106,72,232,0.4)]">
+            <p className="mt-5 inline-flex items-center rounded-full border border-[var(--color-border)] bg-[var(--color-panel)] px-3.5 py-2 text-[12px] font-semibold text-[var(--color-accent)] shadow-[0_6px_18px_-14px_rgba(106,72,232,0.4)]">
               {connectors.length} {lang === "es" ? "conectores del catálogo principal" : "connectors in the main catalog"}
             </p>
             <p className="mt-2 max-w-md text-[12px] leading-relaxed text-[var(--color-fg-muted)]">
@@ -83,7 +83,7 @@ export default async function ConnectorsIndex({ params }: Props) {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-[26px] border border-[#e2e4e9] bg-white p-1.5 shadow-[0_24px_60px_-36px_rgba(34,24,78,0.38)]">
+          <div className="overflow-hidden rounded-[26px] border border-[var(--color-border)] bg-[var(--color-panel)] p-1.5 shadow-[0_24px_60px_-36px_rgba(34,24,78,0.38)]">
             <Image
               src={isEs ? "/landing-b/assets/ts-corporate-poster-es.jpg" : "/landing-b/assets/ts-corporate-poster-en.jpg"}
               alt={isEs

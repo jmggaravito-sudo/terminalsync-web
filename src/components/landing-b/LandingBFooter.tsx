@@ -5,12 +5,12 @@ export function LandingBFooter({ lang }: { lang: string }) {
   const isEs = lang === "es";
   const year = new Date().getFullYear();
   const linkClass =
-    "text-[12px] text-[#666d78] transition-colors hover:text-[#6a48e8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#6a48e8]";
+    "text-[12px] text-[var(--color-fg-muted)] transition-colors hover:text-[var(--color-accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-accent)]";
 
   return (
-    <footer className="border-t border-[#e2e4e9] bg-white/85">
+    <footer className="border-t border-[var(--color-border)] bg-[var(--color-bg)]/85">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between md:px-8">
-        <span className="shrink-0 text-[12px] font-medium text-[#777d87]">© {year} TS</span>
+        <span className="shrink-0 text-[12px] font-medium text-[var(--color-fg-dim)]">© {year} TS</span>
         <nav
           aria-label={isEs ? "Enlaces del sitio y legales" : "Site and legal links"}
           className="flex flex-wrap items-center gap-x-5 gap-y-3"
