@@ -114,6 +114,46 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector('.lang a[data-lang="en"]')?.getAttribute("href")).toBe("/en");
   });
 
+  it("shares the dark-theme preference with Next pages and persists the static toggle", () => {
+    const dom = new JSDOM(sourceHtml, {
+      url: "https://terminalsync.ai/es",
+      runScripts: "outside-only",
+    });
+    dom.window.matchMedia = (query) => ({ matches: false, media: query });
+    dom.window.localStorage.setItem("terminalsync:theme", "dark");
+    dom.window.localStorage.setItem("ts-theme", "light");
+
+    const boot = [...dom.window.document.querySelectorAll("head script")]
+      .find((script) => script.textContent.includes("var root=document.documentElement,sysDark"));
+    expect(boot).toBeDefined();
+    dom.window.eval(boot.textContent);
+    expect(dom.window.document.documentElement.classList.contains("var-dark")).toBe(true);
+    expect(dom.window.document.documentElement.getAttribute("data-theme")).toBe("dark");
+
+    const themeScript = [...dom.window.document.querySelectorAll("script")]
+      .find((script) => script.textContent.includes("document.getElementById('themeToggle').addEventListener"));
+    expect(themeScript).toBeDefined();
+    dom.window.eval(themeScript.textContent.split("if('scrollRestoration'")[0]);
+    dom.window.document.getElementById("themeToggle").click();
+    expect(dom.window.document.documentElement.classList.contains("var-light")).toBe(true);
+    expect(dom.window.document.documentElement.hasAttribute("data-theme")).toBe(false);
+    expect(dom.window.localStorage.getItem("terminalsync:theme")).toBe("light");
+    expect(dom.window.localStorage.getItem("ts-theme")).toBe("light");
+    dom.window.close();
+
+    const legacyDom = new JSDOM(sourceHtml, {
+      url: "https://terminalsync.ai/es",
+      runScripts: "outside-only",
+    });
+    legacyDom.window.matchMedia = (query) => ({ matches: false, media: query });
+    legacyDom.window.localStorage.setItem("ts-theme", "dark");
+    const legacyBoot = [...legacyDom.window.document.querySelectorAll("head script")]
+      .find((script) => script.textContent.includes("var root=document.documentElement,sysDark"));
+    legacyDom.window.eval(legacyBoot.textContent);
+    expect(legacyDom.window.document.documentElement.classList.contains("var-dark")).toBe(true);
+    legacyDom.window.close();
+  });
+
   it("renders and responds in both languages across all five interactive demos", () => {
     const modules = ["prospecting", "browser", "creative", "ads", "accounting"];
     for (const locale of ["es", "en"]) {

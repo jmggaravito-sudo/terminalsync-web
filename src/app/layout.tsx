@@ -68,6 +68,10 @@ const bootScript = `
     document.documentElement.setAttribute('lang', lang);
 
     var s = localStorage.getItem('terminalsync:theme');
+    if (s !== 'light' && s !== 'dark' && s !== 'system') {
+      var legacy = localStorage.getItem('ts-theme');
+      if (legacy === 'light' || legacy === 'dark' || legacy === 'system') s = legacy;
+    }
     var prefersDark = window.matchMedia &&
       window.matchMedia('(prefers-color-scheme: dark)').matches;
     var theme = s === 'light' || s === 'dark' ? s : (prefersDark ? 'dark' : 'light');
