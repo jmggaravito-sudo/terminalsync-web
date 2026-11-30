@@ -61,6 +61,31 @@ Plugin runs follow `docs/integration-loop-two-pr-policy.md`: **landing PR first,
 
 ## Run log
 
+### 2026-11-30 — automated run, no focus input given
+
+**Shipped 1 Plugin**, pairing an already-published, `available` connector with an already-evaluated, `available` skill (second catalog home for the skill — same precedent as `1099-w9-organizer` on `google-sheets`/`gusto`):
+
+- **bird** (`communication`) — Bird connector (official hosted MCP `mcp.bird.com`, OAuth, dynamic registration — no API key) + Cobros Vencidos / Overdue Invoice Chaser. The connector's verbatim send tools (`email_send`, `sms_send`, `whatsapp_send`, contacts, `whatsapp_templates_*`) supply exactly the delivery the skill's output needs: the skill itself produces "mensajes listos para enviar" per overdue invoice and its own card says "la IA no ve tu sistema de facturación" — so the overdue list comes from the owner (the skill's documented input), the skill drafts the ladder (recordatorio amable → seguimiento firme → aviso final), and Bird delivers each message over the channel the client actually answers. Bird's own doc example is a reminder send: *"Manda por WhatsApp el recordatorio de la cita de mañana a cada contacto."* Disclosed in the body: the connector sees the owner's messaging, not their billing system — there is no overdue-invoice list the agent can read from the account (the honest inversion vs the `paypal` pack, where PayPal supplies the invoices); sends are real actions that consume Bird credit and Bird's MCP docs declare no per-send confirmation step, so each "send it" is a per-client decision; the batch tools (`email_send_batch`/`sms_send_batch`) exist but are not part of this job (one calibrated message per client/stage, not a campaign); WhatsApp proactive reminders may require an approved template (`whatsapp_templates_*` documented; approval is the channel's, not the agent's); hosted server, scope "capped to the intersection of what the client requested, what you approved, and what you actually hold", revocable in Connected apps.
+
+**Deferred / SKIP, documented with fresh evidence from this run:**
+
+- **open-PR collisions avoided (re-verified via `gh pr list`):** `holded` + `quipu` are claimed by ready PR #648 (and #634/#599), `facturapi` by #634, `canva` + `pipedrive` by #616 (and #599/#584), `brevo` by #584. This run did not touch those slugs — same-slug collision rule from 2026-10-05.
+- **alegra + cobros-vencidos / fijacion-de-precios** — the strongest LatAm candidate on paper, but the `alegra` connector is now `status: soon` in main (retiro #419): no plugin while its piece is `soon`. Connector Loop task first (re-verify the endpoint, flip back to `available`).
+- **mercado-pago + ltv-cohortes / rfm-segmentacion** — rejected: the documented surface has no customer-level order export (`search_payments` is documented as "buscar o verificar un pago"); same rejection family as 2026-10-19 (no invoice object) — payments-as-cohort-input would be an invented capability against the documented tools.
+- **fintoc + cobros-vencidos** — rejected: Billing documents create/finalize/annul invoices but no documented invoice-*listing* operation, and no documented link due-date; the read half of the chaser job is not in the documented surface.
+- **wompi + cobros-vencidos** — rejected: payment links are not invoices (no invoice object, no overdue list with due dates in the documented surface); re-framing links as "facturas vencidas" would overclaim.
+- **qonto + flujo-de-caja** — viable shape (EU business banking + cash-flow skill) but the skill is **not published**: it lives in open Skills PRs #586/#618, not in `content/skills/{en,es}`. Deferred until it merges. (The qonto + US-flavored tax skills mismatch from 2026-10-19 still stands.)
+- **memoria-negocio skill** — same status: open PRs #586/#601; the `memory` connector pairing stays deferred until the skill is published.
+- **typeform** — connector `available`, still no skill teaches a survey/form workflow (standing since 2026-10-19). Skill Loop candidate.
+- Standing blockers re-verified via frontmatter (unchanged): `meeting-notes`, `lifecycle-email`, `referral-program`, `notebooklm-source-architect` still `catalogReady: false`; `email-drafter`, `copywriter`, `slack-summarizer` still `soon` + `hidden` → calendly/zoom/klaviyo/intercom/kit/asana/todoist/clickup/monday remain Skill Loop tasks.
+- Standing rejections from prior runs (not re-verified, unchanged): asana/todoist/clickup/monday/make (no publishable workflow skill), twitter/wordpress (`contenido-social` doesn't claim those surfaces), dropbox (read-only surface), ahrefs/webflow (would duplicate `seo-audit`), kit (skills hidden/staged), posthog (analytics ≠ purchase records), google-calendar (no scheduling skill), calendly (connector-only rejected for low marginal value), zoom (blocked on `meeting-notes`), second analytics skills on airtable/shopify/square/tiendanube (product→role blur = Kit material).
+
+**Logos:** no new debt. `public/plugins/bird.svg` is a copy of the connector's committed official mark (`public/connectors/bird.svg`), same pattern as `airtable`/`paypal`/`siigo`. No entry added to "Logos pendientes".
+
+Validation: `npm test -- --run src/lib/plugins.integrity.test.ts src/lib/plugins.test.ts src/lib/logoAssets.test.ts` + `npm run typecheck` — see PR for the actual result.
+
+App PR: no aplica — la app consume el catálogo. Reuses shapes the desktop already renders: `bird` is a remote/OAuth connector bridged with `mcp-remote` (like `paypal`/`ramp`/`fintoc`), with plain `connectorSlug` + `skillSlugs` composition the generic plugin renderer handles.
+
 ### 2026-10-19 — automated run, no focus input given
 
 **Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-evaluated, `available` skill, picked so the connector's verbatim tools feed the skill's actual steps (no invented capability):
