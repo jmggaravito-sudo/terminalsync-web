@@ -146,6 +146,10 @@ describe("skills content mold", () => {
       // docs/skills-evals/<slug>.md.
       "brand-guidelines",
       "brand-voice",
+      // Skills Loop 2026-11-30 — 13-week cash-flow projection for
+      // entrepreneurs (finance, empresario-first) with GLM eval evidence in
+      // docs/skills-evals/<slug>.md.
+      "flujo-de-caja",
     ] as const;
     const sorted = [...publicSlugs].sort();
 
