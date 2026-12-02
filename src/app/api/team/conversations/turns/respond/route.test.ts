@@ -67,9 +67,17 @@ describe("Team conversation response API", () => {
       p_client_operation_id: operationId,
     });
     const body = await response.json();
-    expect(body).toEqual({ turn: responseTurn });
+    expect(body).toEqual({ turn: { ...responseTurn, can_deliver: false, delivery_grant: null } });
     expect(JSON.stringify(body)).not.toContain("private");
     expect(JSON.stringify(body)).not.toContain("response_operation_id");
+  });
+
+  it("does not report a committed acceptance as failed when recipient metadata is unavailable", async () => {
+    teamMetadataRpc.mockResolvedValueOnce([responseTurn]).mockRejectedValueOnce(new Error("private projection failure"));
+    const response = await POST(json({ turnId, decision: "accepted", operationId }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ turn: { ...responseTurn, can_deliver: false, delivery_grant: null } });
+    expect(teamMetadataRpc.mock.calls.filter(([name]) => name === "respond_team_conversation_turn_v4")).toHaveLength(1);
   });
 
   it("rejects nonterminal decisions, missing operation ids, and payload/user injection before RPC", async () => {
