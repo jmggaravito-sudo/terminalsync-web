@@ -1,3 +1,4 @@
+import { withReviewedTextRecipients } from "@/lib/teamReviewedTextRecipient";
 import { teamJson } from "@/lib/teamApiResponse";
 import {
   createConversationTurnConfirmation,
@@ -45,7 +46,7 @@ export async function GET(req: Request, { params }: Params) {
     }
     const last = turns.at(-1);
     return teamJson({
-      turns,
+      turns: await withReviewedTextRecipients(user.id, turns),
       nextCursor: turns.length === cursor.limit && last
         ? { beforeCreatedAt: last.created_at, beforeTurnId: last.id }
         : null,

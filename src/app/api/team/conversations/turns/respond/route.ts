@@ -1,3 +1,4 @@
+import { withReviewedTextRecipients } from "@/lib/teamReviewedTextRecipient";
 import { teamJson } from "@/lib/teamApiResponse";
 import { inputFailure, parseConversationResponse, respondConversationTurnConfirmation } from "@/lib/teamConversationApi";
 import { teamMetadataFailure, teamMetadataRpc, verifiedTeamUser } from "@/lib/teamMetadata";
@@ -35,7 +36,7 @@ export async function POST(req: Request) {
     });
     const turn = respondConversationTurnConfirmation(result, body.turnId, body.decision);
     if (!turn) return teamJson({ error: "Conversation turn was not updated" }, { status: 409 });
-    return teamJson({ turn });
+    return teamJson({ turn: (await withReviewedTextRecipients(user.id, [turn]))[0] });
   } catch (error) {
     return conversationError(error);
   }

@@ -77,6 +77,25 @@ describe("Team conversation turn API", () => {
     expect(JSON.stringify(body)).not.toContain("manifest_hash");
   });
 
+  it("projects exact confirmed recipient only for the verified bearer actor", async () => {
+    const approvedAt = new Date(Date.now() - 60_000).toISOString();
+    const accepted = { ...turn, status: "accepted", direction: "inbound", responded_at: approvedAt, can_deliver: true };
+    const grant = {
+      protocol: "team-reviewed-text-v1", thread_id: threadId, turn_id: turnId,
+      space_id: "10000000-0000-4000-8000-000000000001", space_name: "Proyecto de prueba",
+      relationship_id: "20000000-0000-4000-8000-000000000001",
+      recipient_email: "member@example.test", recipient_alias: "member.test",
+      approved_at: approvedAt, approval_expires_at: new Date(Date.parse(approvedAt) + 86_400_000).toISOString(),
+    };
+    teamMetadataRpc.mockResolvedValueOnce([accepted]).mockResolvedValueOnce([grant]);
+    const response = await GET(auth(), params);
+    expect(response.status).toBe(200);
+    expect(teamMetadataRpc).toHaveBeenLastCalledWith("team_reviewed_text_recipient_grants", {
+      p_user_id: "00000000-0000-4000-8000-000000000001", p_thread_id: threadId, p_turn_ids: [turnId],
+    });
+    expect((await response.json()).turns).toEqual([{ ...accepted, delivery_grant: grant }]);
+  });
+
   it("never projects document or context payload fields from pending or declined RPC rows", async () => {
     const payloadSentinel = "PRIVATE_CONTEXT_OR_DOCUMENT_PAYLOAD";
     teamMetadataRpc.mockResolvedValueOnce([
