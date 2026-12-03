@@ -91,7 +91,7 @@ const en: DevCopy = {
     titleHighlight: "Claude, Codex and Gemini.",
     subtitle:
       "Sync your three agents on the same project, on any machine, with AES-256 encryption that not even we can open.",
-    ctaPrimary: "Try free · 7 days Pro",
+    ctaPrimary: "Try free · 7 days Team",
     ctaSecondary: "Browse the Marketplace",
     trustLine: "macOS · Linux · Windows (waitlist) · Encrypted client-side, your keys",
   },
@@ -218,7 +218,7 @@ const es: DevCopy = {
     titleHighlight: "Claude, Codex y Gemini.",
     subtitle:
       "Sincronizá tus tres agentes en el mismo proyecto, en cualquier máquina, con cifrado AES-256 que ni nosotros podemos abrir.",
-    ctaPrimary: "Probalo gratis · 7 días Pro",
+    ctaPrimary: "Probalo gratis · 7 días Team",
     ctaSecondary: "Ver el Marketplace",
     trustLine: "macOS · Linux · Windows (waitlist) · Cifrado en tu cliente, tus llaves",
   },

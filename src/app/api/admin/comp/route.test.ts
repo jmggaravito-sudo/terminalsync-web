@@ -117,32 +117,6 @@ describe("admin comp included-AI entitlement", () => {
     );
   });
 
-  it("blocks an existing-user Team comp before profile lookup while the Team gate is off", async () => {
-    mocks.getSupabaseAdmin.mockReturnValue(null);
-
-    const { POST } = await import("./route");
-    const response = await POST(request("POST", { email: "person@example.com", plan: "team" }));
-
-    expect(response.status).toBe(503);
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    await expect(response.json()).resolves.toEqual({ error: "Team is temporarily unavailable" });
-    expect(mocks.getSupabaseAdmin).not.toHaveBeenCalled();
-    expect(mocks.rpc).not.toHaveBeenCalled();
-  });
-
-  it("blocks Team pre-grants before any database write while the Team gate is off", async () => {
-    const sb = supabaseFor({});
-    mocks.getSupabaseAdmin.mockReturnValue(sb);
-
-    const { POST } = await import("./route");
-    const response = await POST(request("POST", { email: "new@example.com", plan: "team" }));
-
-    expect(response.status).toBe(503);
-    expect(response.headers.get("cache-control")).toBe("no-store");
-    expect(sb.from).not.toHaveBeenCalled();
-    expect(mocks.rpc).not.toHaveBeenCalled();
-  });
-
   it("keeps pre-grants pending for the handle_new_user entitlement trigger", async () => {
     const sb = supabaseFor({
       profiles: { data: null, error: null },
@@ -167,40 +141,36 @@ describe("admin comp included-AI entitlement", () => {
     expect(migration).toContain("'included_ai'");
   });
 
-  it("does not create a Team pre-grant because it has no verified allowlisted user id", async () => {
-    vi.stubEnv("TEAM_FEATURE_ENABLED", "1");
-    vi.stubEnv("TEAM_SMOKE_ALLOWLIST_USER_IDS", smokeAllowlist);
+  it("creates a pending Team pre-grant in team_comp_grants for an unregistered email", async () => {
     const sb = supabaseFor({
       profiles: { data: null, error: null },
+      team_comp_grants: { error: null },
     });
     mocks.getSupabaseAdmin.mockReturnValue(sb);
 
     const { POST } = await import("./route");
-    const response = await POST(request("POST", { email: "NEW@EXAMPLE.COM", plan: "team" }));
+    const response = await POST(request("POST", { email: "NEW@EXAMPLE.COM", plan: "team", months: 6 }));
 
-    expect(response.status).toBe(403);
-    await expect(response.json()).resolves.toEqual({ error: "Team smoke access is limited to the configured accounts" });
-    expect(sb.queries.team_comp_grants).toBeUndefined();
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      ok: true,
+      pending: true,
+      email: "new@example.com",
+      plan: "team",
+      months: 6,
+    });
+    expect(sb.queries.team_comp_grants[0].upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ email: "new@example.com", months: 6 }),
+      { onConflict: "email" },
+    );
     expect(sb.queries.comp_grants).toBeUndefined();
     expect(mocks.rpc).not.toHaveBeenCalled();
     expect(mocks.grantIncludedAi).not.toHaveBeenCalled();
   });
 
-  it("fails closed before any database access when the Team smoke allowlist is absent", async () => {
-    vi.stubEnv("TEAM_FEATURE_ENABLED", "1");
-    mocks.getSupabaseAdmin.mockReturnValue(null);
-    const { POST } = await import("./route");
-    const response = await POST(request("POST", { email: "new@example.com", plan: "team" }));
-    expect(response.status).toBe(503);
-    expect(mocks.getSupabaseAdmin).not.toHaveBeenCalled();
-    expect(mocks.rpc).not.toHaveBeenCalled();
-  });
-
-  it("grants existing users additive Team membership without changing Pro/Max subscription", async () => {
-    vi.stubEnv("TEAM_FEATURE_ENABLED", "1");
-    vi.stubEnv("TEAM_SMOKE_ALLOWLIST_USER_IDS", smokeAllowlist);
+  it("grants any existing user Team membership and included AI without changing Pro/Max subscription", async () => {
     const sb = supabaseFor({
-      profiles: { data: { id: smokeUser, email: "person@example.com" }, error: null },
+      profiles: { data: { id: "00000000-0000-4000-8000-000000000003", email: "person@example.com" }, error: null },
     });
     mocks.getSupabaseAdmin.mockReturnValue(sb);
 
@@ -208,15 +178,13 @@ describe("admin comp included-AI entitlement", () => {
     const response = await POST(request("POST", { email: "person@example.com", plan: "team" }));
 
     expect(response.status).toBe(200);
-    expect(mocks.rpc).toHaveBeenCalledWith("admin_grant_team_comp", expect.objectContaining({ p_user_id: smokeUser }));
+    expect(mocks.rpc).toHaveBeenCalledWith("admin_grant_team_comp", expect.objectContaining({ p_user_id: "00000000-0000-4000-8000-000000000003" }));
     expect(sb.queries.subscriptions).toBeUndefined();
     expect(sb.queries.comp_grants).toBeUndefined();
-    expect(mocks.grantIncludedAi).not.toHaveBeenCalled();
+    expect(mocks.grantIncludedAi).toHaveBeenCalledWith({ userId: "00000000-0000-4000-8000-000000000003" });
   });
 
   it("does not overwrite an existing paid Team membership", async () => {
-    vi.stubEnv("TEAM_FEATURE_ENABLED", "1");
-    vi.stubEnv("TEAM_SMOKE_ALLOWLIST_USER_IDS", smokeAllowlist);
     const sb = supabaseFor({
       profiles: { data: { id: smokeUser, email: "person@example.com" }, error: null },
     });
@@ -228,23 +196,6 @@ describe("admin comp included-AI entitlement", () => {
 
     expect(response.status).toBe(409);
     expect(mocks.rpc).toHaveBeenCalledWith("admin_grant_team_comp", expect.any(Object));
-    expect(sb.queries.subscriptions).toBeUndefined();
-  });
-
-  it("does not grant Team membership to a non-allowlisted existing profile", async () => {
-    vi.stubEnv("TEAM_FEATURE_ENABLED", "1");
-    vi.stubEnv("TEAM_SMOKE_ALLOWLIST_USER_IDS", smokeAllowlist);
-    const sb = supabaseFor({
-      profiles: { data: { id: "00000000-0000-4000-8000-000000000003", email: "person@example.com" }, error: null },
-    });
-    mocks.getSupabaseAdmin.mockReturnValue(sb);
-
-    const { POST } = await import("./route");
-    const response = await POST(request("POST", { email: "person@example.com", plan: "team" }));
-
-    expect(response.status).toBe(403);
-    expect(mocks.rpc).not.toHaveBeenCalled();
-    expect(sb.queries.team_comp_grants).toBeUndefined();
     expect(sb.queries.subscriptions).toBeUndefined();
   });
 
