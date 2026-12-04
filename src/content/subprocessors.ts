@@ -17,6 +17,15 @@
  * Todo mecanismo de transferencia o ubicación que no consta se deja como
  * `confirm` ([A CONFIRMAR POR ABOGADO]); nunca se afirma una garantía que no
  * esté documentada.
+ *
+ * Actualización 2026-12-04 (auditoría de seguridad/privacidad del repo
+ * terminal-sync, PR #3341): Z.ai (DPA publicado verificado: sin retención de
+ * contenido del API, sin entrenamiento, procesamiento general en Singapur),
+ * Supabase (región exacta verificada en consola: AWS us-east-2), SearchApi
+ * (alcance real ampliado: 18 capacidades de búsqueda pública + respuesta de IA
+ * vía ChatGPT/Perplexity/Google AI Mode), Resend (también recibe el correo de
+ * TS Mail), y filas nuevas: Mercado Pago, GoHighLevel, WhatsApp (Meta/Kapso)
+ * y Treg.
  */
 import type { Bilingual } from "./legalEntity";
 
@@ -48,19 +57,19 @@ export const SUBPROCESSORS: Subprocessor[] = [
       en: "Generates the answers of TerminalSync's included AI.",
     },
     data: {
-      es: "Tu mensaje, el material activo del panel de Contexto, la conversación previa de ese espacio y la memoria necesaria para responder.",
-      en: "Your message, the active material in the Context panel, the previous conversation in that workspace and the memory needed to answer.",
+      es: "Tu mensaje, el material activo del panel de Contexto, la conversación previa de ese espacio, la memoria necesaria para responder y los resultados de las herramientas que la IA usa en ese turno.",
+      en: "Your message, the active material in the Context panel, the previous conversation in that workspace, the memory needed to answer and the results of the tools the AI uses in that turn.",
     },
     location: {
-      es: "Proveedor de origen chino (Zhipu AI) con entidad internacional en Singapur. La región de procesamiento concreta no consta.",
-      en: "Chinese-origin provider (Zhipu AI) with an international entity in Singapore. The exact processing region is not on record.",
+      es: "Procesamiento general en Singapur según el DPA publicado por el proveedor; matriz de origen china (Zhipu AI).",
+      en: "Processing generally in Singapore according to the provider's published DPA; Chinese-origin parent (Zhipu AI).",
     },
     confirm: {
-      es: "mecanismo de transferencia internacional (decisión de adecuación, cláusulas contractuales tipo u otro), existencia de un contrato de encargado (art. 28 RGPD) y si la transferencia es viable; región de procesamiento; retención y uso para entrenamiento por parte del proveedor",
-      en: "international transfer mechanism (adequacy decision, standard contractual clauses or other), existence of a processor agreement (GDPR art. 28) and whether the transfer is viable; processing region; provider retention and training use",
+      es: "mecanismo de transferencia internacional (Singapur no cuenta con decisión de adecuación de la UE) y existencia de un contrato de encargado (art. 28 RGPD) contrasignado con TerminalSync: el proveedor publica su DPA (sin retención de contenido del API, sin entrenamiento con datos del API), pero no está contrasignado bilateralmente; puede solicitarse por el canal enterprise",
+      en: "international transfer mechanism (Singapore has no EU adequacy decision) and existence of a processor agreement (GDPR art. 28) countersigned with TerminalSync: the provider publishes its DPA (no API content retention, no training on API data), but it is not bilaterally countersigned; it can be requested via the enterprise channel",
     },
     evidence: "policy",
-    url: "https://z.ai/terms/privacy-policy",
+    url: "https://docs.z.ai/legal-agreement/privacy-policy",
   },
   {
     id: "cloudflare",
@@ -110,10 +119,13 @@ export const SUBPROCESSORS: Subprocessor[] = [
       es: "Correo, nombre y avatar (si los proporcionas), zona horaria, suscripción, registros de inicio de sesión, tickets y conversaciones de soporte.",
       en: "Email, name and avatar (if you provide them), time zone, subscription, sign-in logs, support tickets and conversations.",
     },
-    location: { es: "UE o EE. UU. (política vigente).", en: "EU or US (current policy)." },
+    location: {
+      es: "EE. UU. — AWS us-east-2 (Este de EE. UU., Ohio); verificado en la consola del proyecto (2026-12-04).",
+      en: "US — AWS us-east-2 (US East, Ohio); verified in the project console (2026-12-04).",
+    },
     confirm: {
-      es: "región exacta del proyecto y mecanismo de transferencia si es fuera del EEE",
-      en: "exact project region and transfer mechanism if outside the EEA",
+      es: "mecanismo de transferencia si es fuera del EEE (Supabase ofrece DPA con cláusulas tipo)",
+      en: "transfer mechanism if outside the EEA (Supabase offers a DPA with standard clauses)",
     },
     evidence: "code",
     url: "https://supabase.com/privacy",
@@ -161,12 +173,12 @@ export const SUBPROCESSORS: Subprocessor[] = [
     id: "resend",
     name: "Resend",
     purpose: {
-      es: "Envío de correos transaccionales.",
-      en: "Sending of transactional emails.",
+      es: "Envío de correos transaccionales y recepción del correo de TS Mail (bandeja de entrada de la app).",
+      en: "Sending of transactional emails and reception of TS Mail inbox email.",
     },
     data: {
-      es: "Dirección de correo y contenido del mensaje.",
-      en: "Email address and message content.",
+      es: "Dirección de correo y contenido del mensaje; en TS Mail, remitente, asunto, cuerpo y adjuntos del correo recibido (los adjuntos se guardan cifrados en un cubo privado de Cloudflare R2).",
+      en: "Email address and message content; in TS Mail, sender, subject, body and attachments of the received email (attachments are stored encrypted in a private Cloudflare R2 bucket).",
     },
     location: { es: "Estados Unidos (política vigente).", en: "United States (current policy)." },
     confirm: {
@@ -216,15 +228,15 @@ export const SUBPROCESSORS: Subprocessor[] = [
     id: "searchapi",
     name: "SearchApi",
     purpose: {
-      es: "Búsquedas públicas (negocios y reseñas en Google Maps, vídeos de YouTube) cuando se lo pides a la IA.",
-      en: "Public searches (businesses and reviews on Google Maps, YouTube videos) when you ask the AI to do so.",
+      es: "Búsquedas públicas cuando se lo pides a la IA (negocios y reseñas de Google Maps, búsqueda web, noticias, compras, tendencias, Yelp, bibliotecas de anuncios, vídeos, redes sociales, Tripadvisor, marketplaces, empleo y Airbnb) y respuestas de IA de terceros (ChatGPT, Perplexity y Google AI Mode) cuando eliges esa fuente.",
+      en: "Public searches when you ask the AI to do so (businesses and reviews on Google Maps, web search, news, shopping, trends, Yelp, ad libraries, videos, social media, Tripadvisor, marketplaces, jobs and Airbnb) and third-party AI answers (ChatGPT, Perplexity and Google AI Mode) when you choose that source.",
     },
     data: {
-      es: "Texto de la búsqueda o enlace del vídeo, país e idioma. No recibe tu nombre, correo ni documentos.",
-      en: "Search text or video link, country and language. It does not receive your name, email or documents.",
+      es: "La consulta o enlace público de tu búsqueda y, en la fuente de respuesta de IA, el prompt que la app construye a partir de tu petición, que puede incluir contexto del negocio. Antes de enviar nada, TerminalSync oculta automáticamente tarjetas bancarias válidas, números IBAN, claves privadas, tokens y credenciales en URLs. No recibe tu nombre, tu correo ni tus documentos.",
+      en: "The query or public link of your search and, in the AI-answer source, the prompt the app builds from your request, which can include business context. Before anything is sent, TerminalSync automatically hides valid bank cards, IBAN numbers, private keys, tokens and credentials in URLs. It does not receive your name, email or documents.",
     },
     location: { es: "Estados Unidos (política vigente).", en: "United States (current policy)." },
-    confirm: { es: "mecanismo de transferencia", en: "transfer mechanism" },
+    confirm: { es: "mecanismo de transferencia; para las fuentes de respuesta de IA (ChatGPT, Perplexity, Google AI Mode) rige además la política de cada motor de IA", en: "transfer mechanism; for the AI-answer sources (ChatGPT, Perplexity, Google AI Mode) each AI engine's own policy also applies" },
     onRequest: true,
     evidence: "policy",
   },
@@ -266,14 +278,14 @@ export const SUBPROCESSORS: Subprocessor[] = [
   },
   {
     id: "image-providers",
-    name: "Google (imágenes), WaveSpeed e Ideogram",
+    name: "Google (imágenes), WaveSpeed, Ideogram y fal.ai",
     purpose: {
-      es: "Generación de imágenes desde la app de escritorio.",
-      en: "Image generation from the desktop app.",
+      es: "Generación de imágenes y de video desde la app de escritorio.",
+      en: "Image and video generation from the desktop app.",
     },
     data: {
-      es: "El texto de la petición de imagen y las imágenes de referencia que adjuntes.",
-      en: "The image request text and any reference images you attach.",
+      es: "El texto de la petición de imagen o video y las imágenes de referencia que adjuntes.",
+      en: "The image or video request text and any reference images you attach.",
     },
     confirm: {
       es: "esta fila procede de la documentación de la app de escritorio y no se puede verificar desde el código de la web; confirmar proveedores reales, ubicación, mecanismo de transferencia y consentimiento previo",
@@ -281,5 +293,79 @@ export const SUBPROCESSORS: Subprocessor[] = [
     },
     onRequest: true,
     evidence: "app-docs",
+  },
+  {
+    id: "mercadopago",
+    name: "Mercado Pago",
+    purpose: {
+      es: "Cobro de suscripciones y créditos en Latinoamérica.",
+      en: "Payment of subscriptions and credits in Latin America.",
+    },
+    data: {
+      es: "Datos del pagador que Mercado Pago procesa en su checkout (correo, identificación fiscal y estado de la suscripción). Los datos de la tarjeta los recoge Mercado Pago directamente; TerminalSync no los ve.",
+      en: "Payer details Mercado Pago processes in its checkout (email, tax ID and subscription status). Card data is collected directly by Mercado Pago; TerminalSync does not see it.",
+    },
+    confirm: {
+      es: "ubicación y mecanismo de transferencia; confirmar si se activa para clientes de la UE o solo para Latinoamérica",
+      en: "location and transfer mechanism; confirm whether it is enabled for EU customers or only Latin America",
+    },
+    evidence: "app-docs",
+    url: "https://www.mercadopago.com/legal/privacy",
+  },
+  {
+    id: "gohighlevel",
+    name: "GoHighLevel (LeadConnector)",
+    purpose: {
+      es: "Gestión de tickets y escalado del soporte cuando pides que te contactemos.",
+      en: "Ticket management and support escalation when you ask us to contact you.",
+    },
+    data: {
+      es: "Nombre, correo y el texto del problema que describes en el formulario de soporte o en el chat de soporte.",
+      en: "Name, email and the problem text you describe in the support form or support chat.",
+    },
+    confirm: {
+      es: "ubicación y mecanismo de transferencia; verificado en los flujos de automatización de soporte",
+      en: "location and transfer mechanism; verified in the support automation workflows",
+    },
+    evidence: "app-docs",
+    url: "https://www.gohighlevel.com/privacy-policy",
+  },
+  {
+    id: "whatsapp",
+    name: "WhatsApp (Meta) y relay de mensajes",
+    purpose: {
+      es: "Enviar y recibir mensajes de WhatsApp cuando activas la cobranza o las respuestas por WhatsApp.",
+      en: "Sending and receiving WhatsApp messages when you enable collections or WhatsApp replies.",
+    },
+    data: {
+      es: "Número de teléfono, los mensajes de cobranza que envías y las respuestas que recibes. El envío pasa por la API de WhatsApp Business de Meta y, cuando aplica, por un relay de mensajes propio gestionado por TerminalSync.",
+      en: "Phone number, the collection messages you send and the replies you receive. Delivery goes through Meta's WhatsApp Business API and, where applicable, a TerminalSync-managed message relay.",
+    },
+    confirm: {
+      es: "ubicación y mecanismo de transferencia de Meta; confirmar el proveedor de relay vigente",
+      en: "Meta location and transfer mechanism; confirm the current relay provider",
+    },
+    onRequest: true,
+    evidence: "app-docs",
+    url: "https://www.facebook.com/privacy/policy",
+  },
+  {
+    id: "treg",
+    name: "Treg",
+    purpose: {
+      es: "Búsqueda de datos públicos de contacto B2B (personas, empresas y correos laborales) cuando usas la función de búsqueda de leads.",
+      en: "Search of public B2B contact data (people, companies and work emails) when you use the lead search feature.",
+    },
+    data: {
+      es: "Los filtros de tu búsqueda (cargo, empresa, país). Los resultados (datos públicos de contacto) proceden de las bases del proveedor.",
+      en: "Your search filters (role, company, country). The results (public contact data) come from the provider's databases.",
+    },
+    confirm: {
+      es: "ubicación y mecanismo de transferencia; base legal del proveedor para comercializar datos de contacto",
+      en: "location and transfer mechanism; provider's legal basis for marketing contact data",
+    },
+    onRequest: true,
+    evidence: "app-docs",
+    url: "https://treg.to",
   },
 ];
