@@ -1078,6 +1078,9 @@
     "tu@correo.com": "you@email.com",
     "Tu correo": "Your email",
     "Avísenme": "Notify me",
+    "Menú": "Menu",
+    "Abrir menú": "Open menu",
+    "Cerrar menú": "Close menu",
     "Cerrar": "Close",
     "TS": "TS"
   });

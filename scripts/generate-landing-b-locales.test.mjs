@@ -68,6 +68,31 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector('[data-lhref="/casos-de-uso"]')?.getAttribute("href")).toBe("/en/casos-de-uso");
   });
 
+  it("shows all three pricing plans side by side on desktop and keeps the menu accessible on narrow screens", () => {
+    const dom = new JSDOM(renderLandingLocale(sourceHtml, i18nSource, "en"), { runScripts: "outside-only" });
+    const { document } = dom.window;
+    const styles = [...document.querySelectorAll("style")].map((style) => style.textContent).join("\n");
+
+    expect(document.querySelectorAll("#precios .prices > .price")).toHaveLength(3);
+    expect(styles).toContain(".prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:1180px");
+    expect(styles).toContain("@media(max-width:1000px){.prices{grid-template-columns:repeat(2,minmax(0,1fr))}.price.team{grid-column:1/-1}}");
+    expect(styles).toContain("@media(max-width:680px){.prices{grid-template-columns:1fr}.price.team{grid-column:auto}}");
+
+    const toggle = document.getElementById("navMenuToggle");
+    expect(toggle?.getAttribute("aria-controls")).toBe("siteNavLinks");
+    expect(toggle?.getAttribute("aria-label")).toBe("Open menu");
+    const menuScript = [...document.querySelectorAll("script")].find((script) => script.textContent.includes("function setMenuOpen(open)"));
+    expect(menuScript).toBeDefined();
+    dom.window.eval(menuScript.textContent);
+    toggle.click();
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect(toggle.getAttribute("aria-label")).toBe("Close menu");
+    document.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(toggle.getAttribute("aria-label")).toBe("Open menu");
+    dom.window.close();
+  });
+
   it("keeps three synchronized headline-and-subtitle messages in each language", () => {
     const dom = new JSDOM("<!doctype html><html lang=\"es\"><body></body></html>", { runScripts: "outside-only" });
     dom.window.eval(i18nSource);
