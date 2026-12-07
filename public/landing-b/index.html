@@ -69,6 +69,8 @@ p{margin:0;text-wrap:pretty}
 .nav-links a:hover{background:var(--surface-2);color:var(--fg)}
 .nav-sp{flex:1}
 .nav-right{display:flex;align-items:center;gap:9px;flex:none}
+.nav-menu-toggle{display:none;align-items:center;justify-content:center;gap:7px;height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;background:var(--surface);color:var(--fg);font-size:13px;font-weight:600}
+.nav-menu-toggle svg{width:17px;height:17px}
 .theme-toggle{width:34px;height:34px;border-radius:var(--r-sm);display:grid;place-items:center;color:var(--fg-2);flex:none}
 .theme-toggle:hover{background:var(--surface-2);color:var(--fg)}
 .theme-toggle .ic-moon{display:none}
@@ -315,9 +317,9 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 @media (max-width:720px){.directory-dialog{max-height:90vh}.directory-inner{max-height:90vh}.stack-cards{grid-template-columns:1fr}}
 
 /* ── precios ── */
-.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;max-width:800px;margin:44px auto 0}
+.prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:1180px;margin:44px auto 0}
 .price{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:30px 28px;display:flex;flex-direction:column;position:relative}
-.price.team{grid-column:1/-1}
+.price.team{grid-column:auto}
 .price.hl{border-color:var(--accent);box-shadow:0 26px 54px -38px rgba(106,72,232,.55)}
 .ribbon{position:absolute;top:-11px;left:28px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:var(--accent);color:#fff;padding:4px 11px;border-radius:999px}
 .price .tier{font-size:15px;font-weight:600;color:var(--fg-2)}
@@ -330,6 +332,8 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 .price li.more{padding-left:0;font-weight:600;color:var(--fg)}
 .price li.more::before{display:none}
 .price .btn{width:100%}
+@media(max-width:1000px){.prices{grid-template-columns:repeat(2,minmax(0,1fr))}.price.team{grid-column:1/-1}}
+@media(max-width:680px){.prices{grid-template-columns:1fr}.price.team{grid-column:auto}}
 .price-note{margin:22px auto 0;max-width:60ch;text-align:center;font-size:14px;line-height:1.6;color:var(--fg-2)}
 
 /* ── faq ── */
@@ -371,9 +375,14 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 .lb-close{position:absolute;top:12px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgb(255 255 255/.94);color:#16181d;display:grid;place-items:center;box-shadow:0 8px 22px -8px rgba(11,12,20,.5)}
 .lb-close:hover{background:#fff}
 .lb-cap{position:absolute;left:0;right:0;bottom:0;padding:11px 18px;background:linear-gradient(0deg,rgb(11 12 20/.82),transparent);color:#fff;font-size:13.5px;font-weight:550;pointer-events:none}
+@media (max-width:1180px){
+  .nav-links{display:none}
+  .nav-menu-toggle{display:inline-flex}
+  .nav.menu-open .nav-links{display:flex;position:absolute;top:100%;left:0;right:0;z-index:45;flex-direction:column;align-items:stretch;gap:4px;margin:0;padding:10px 28px 16px;background:var(--pane-2);border-bottom:1px solid var(--line);box-shadow:0 18px 32px -26px rgba(16,24,40,.42)}
+  .nav.menu-open .nav-links a{height:auto;min-height:44px;padding:10px 14px}
+}
 @media (max-width:1040px){
   [id]{scroll-margin-top:124px}
-  .nav-links{display:none}
   .nav-in{height:58px}
   .subnav{top:58px}
 }
@@ -407,7 +416,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 <header class="nav">
   <div class="wrap nav-in">
     <a href="#" class="logo" aria-label="TS"><img src="/landing-b/assets/logo.png" alt="" aria-hidden="true" /><span class="logo-wordmark" aria-hidden="true"><span class="logo-t">T</span><span class="logo-s">S</span></span></a>
-    <nav class="nav-links">
+    <nav class="nav-links" id="siteNavLinks">
       <a href="#capacidades">Explora los demos</a>
       <a href="#meta">Meta Ads</a>
       <a href="/es/casos-de-uso" data-lhref="/casos-de-uso">Casos de uso</a>
@@ -419,12 +428,33 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
         <svg class="ic-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
         <svg class="ic-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
+      <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-expanded="false" aria-controls="siteNavLinks" aria-label="Abrir menú" title="Abrir menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menú</span></button>
       <div class="lang"><a href="/es" data-lang="es" class="on">ES</a><a href="/en" data-lang="en">EN</a></div>
       <a class="btn btn-ghost btn-sm" href="mailto:hola@terminalsync.ai?subject=Quiero%20hablar%20con%20alguien">Hablar con nosotros</a>
       <a class="btn btn-primary btn-sm" href="/api/download" data-cta="header-b-download">Descargar</a>
     </div>
   </div>
 </header>
+
+<script>
+(function(){
+  const nav=document.querySelector('.nav'),toggle=document.getElementById('navMenuToggle');
+  if(!nav||!toggle)return;
+  function setMenuOpen(open){
+    nav.classList.toggle('menu-open',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    const english=document.documentElement.lang==='en';
+    const label=open?(english?'Close menu':'Cerrar menú'):(english?'Open menu':'Abrir menú');
+    toggle.setAttribute('aria-label',label);
+    toggle.title=label;
+  }
+  toggle.addEventListener('click',()=>setMenuOpen(toggle.getAttribute('aria-expanded')!=='true'));
+  nav.querySelectorAll('.nav-links a').forEach(link=>link.addEventListener('click',()=>setMenuOpen(false)));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')setMenuOpen(false)});
+  document.addEventListener('click',event=>{if(!nav.contains(event.target))setMenuOpen(false)});
+  window.addEventListener('ts-lang',()=>setMenuOpen(toggle.getAttribute('aria-expanded')==='true'));
+})();
+</script>
 
 <section class="hero">
   <div class="wrap hero-grid">
