@@ -342,6 +342,28 @@ Until these are present, keep the kit out of the published marketplace catalog.
 
 ## Loop run log
 
+### 2026-12-07 — Email Campaign Kit + Tiendanube Store Ops Kit; support-kit space left to the open PRs
+
+**Shipped (2 kits, EN/ES parity):**
+
+- `email-campaigns` (category: marketing) — `brevo` + `canva` + `doc-coauthoring`. Scoped to the recurring customer-email loop for a small-business owner who runs marketing on Brevo: write the campaign brief (audience, offer, message, format, send date, success metric), produce the creative in Canva from the account's own brand assets, build the segment and send (email or SMS) in Brevo, then read the campaign report into the next brief. `brevo` and `canva` were used by zero prior kits — this is the first kit on the **owned email/SMS channel**; the other marketing kits cover ads concepts + SEO audit (`marketing-campaign-seo`), paid-social generated imagery (`social-ad-creative-studio`), and the organic blog pipeline (`seo-content`), none of which touches the owner's list. Both connectors are published and installable: `brevo` (hosted MCP `mcp.brevo.com/v1/brevo/mcp`, Bearer MCP token, molde A) and `canva` (hosted MCP `mcp.canva.com/mcp`, OAuth, molde B).
+- `tiendanube-store-ops` (category: ecommerce) — `tiendanube` + `mercado-pago` + `doc-coauthoring`. Scoped to the weekly ops review of a LatAm store on Tiendanube that collects with Mercado Pago: orders filtered by payment/fulfillment status, stock and price fixes (≤50 variants), coupon/promotion setup, payment verification against the Mercado Pago account (`search_payments`/`get_order`/`notifications_history`), and a weekly store review note. Both connectors were used by zero prior kits; distinct from `ecommerce-storefront` (Square: catalog copy + staff comms) by platform/geography (AR/MX/CL/CO) and by the loop being orders → fixes → promo → payments → note rather than product copy. Honest limits carried in the kit: Mercado Pago's documented tools look up and don't move money (and the toolkit is Beta), Tiendanube's `delete_*` tools are irreversible (docs recommend deactivating), Brazilian stores ride the separate Nuvemshop endpoint the kit's manifest does not point at, and Tiendanube's 200-calls/60s per-store limit.
+
+**Evidence:** `npm test -- --run src/lib/marketplace/kitsIntegrity.test.ts src/app/api/marketplace/catalog/route.test.ts` — 29/29 pass (every declared item of every available kit resolves in both locales through `resolveBundleItems`; the pinned catalog card is intact). The diff is markdown-only, so typecheck carries no risk. A live workflow smoke against real Brevo/Canva/Tiendanube/Mercado Pago accounts was **not** executable from this run — the PR documents an evidence-based walkthrough built on each connector's officially documented example prompts, with the gaps flagged, for human review. Negative fit checks live in each kit's Limits (not ads/SEO, no list growth; not accounting, no money movement).
+
+**Evaluated and skipped (8, documented for the proper Loop):**
+
+1. **Support / Help Center kit** — the space is contested by four open kit PRs (#600, #617, #635/#649, #666), and the skill-side blocker is unchanged: no whitelisted skill serves customer-facing replies (`internal-comms` is internal-audience by its own scope). Shipping a fifth variant would have tripped the duplicate-purpose prohibition across PRs.
+2. **Pipedrive sales kit** — `pipedrive` is installable and unused, but the combo `pipedrive` + doc-coauthoring + internal-comms is `b2b-sales-pipeline`'s exact shape with a different CRM: same purpose, different vendor = relabel.
+3. **Webflow marketing-site kit** — same relabel call as 2026-10-05: `webflow` + `seo-auditor` + `doc-coauthoring` reproduces `seo-content`'s draft → audit → publish loop.
+4. **PayPal invoicing/collections kit** — `paypal` is installable and unused, but no whitelisted skill serves daily invoicing operations (creating invoices, chasing receivables); it reduces to connector + report drafting, the same call the 2026-10-12 run made for Siigo.
+5. **Qonto banking/cash kit** — `qonto` is installable (ES/FR, OAuth) with a rich surface, but the read-ledger → memo → team-brief shape duplicates `spend-review` one ledger over (bank account instead of corporate cards); finance-kit inflation rather than a new job.
+6. **Klaviyo retention kit** — unchanged since 2026-09-28: every skill that makes it coherent is outside the 7-skill whitelist, and the whitelist-drift flag for JM is still open.
+7. **Calendly scheduling kit** — carry-over, re-verified without new facts: coherence-dropped (its server already reads the calendar and makes booking links, so partners duplicate it or reduce to filler).
+8. **Canva-anchored brand-collateral kit** — carry-over, re-verified without new facts: no whitelisted skill serves short-form collateral copy. (In this run's `email-campaigns`, Canva appears as a workflow step — the campaign creative — not as the anchor.)
+
+**App mirror:** not opened — per `docs/integration-loop-two-pr-policy.md` both kits need no desktop code (standard connector/skill items the app already renders from `/api/marketplace/catalog`). Landing body states `App mirror PR: no aplica — la app consume el catálogo`.
+
 ### 2026-10-12 — Spend Review Kit; ramp unblocked after its connector landed; deferred queue re-checked
 
 **Shipped (1 kit, EN/ES parity):**
