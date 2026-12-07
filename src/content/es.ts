@@ -513,7 +513,7 @@ const es: Dict = {
       },
       max: {
         name: "Max",
-        badge: "7 días gratis",
+        badge: "El más popular",
         price: "$54",
         priceNote: "/mes",
         priceCop: "$219.000",
@@ -534,7 +534,7 @@ const es: Dict = {
         badge: "7 días gratis",
         price: "$59",
         priceNote: "USD/empleado/mes",
-        tagline: "La colaboración real entre cuentas: espacios compartidos y cada envío con aprobación del dueño. Pro y Max no cambian.",
+        tagline: "Colaboración real entre cuentas. Pro y Max no cambian.",
         features: [
           "Espacios compartidos para colaborar en equipo",
           "Para equipos de 1 a 64 personas",
