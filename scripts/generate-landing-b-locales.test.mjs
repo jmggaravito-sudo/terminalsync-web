@@ -77,6 +77,8 @@ describe("localized static Landing B artifacts", () => {
     expect(styles).toContain(".prices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;max-width:1180px");
     expect(styles).toContain("@media(max-width:1000px){.prices{grid-template-columns:repeat(2,minmax(0,1fr))}.price.team{grid-column:1/-1}}");
     expect(styles).toContain("@media(max-width:680px){.prices{grid-template-columns:1fr}.price.team{grid-column:auto}}");
+    const compactHeaderCss = styles.match(/@media\s*\(max-width:\s*1040px\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+    expect(compactHeaderCss).toContain(".nav-right>a.btn-ghost{display:none}");
 
     const toggle = document.getElementById("navMenuToggle");
     expect(toggle?.getAttribute("aria-controls")).toBe("siteNavLinks");
