@@ -7,7 +7,7 @@ import { CheckoutButton } from "./CheckoutButton";
 import { PlanQuiz } from "./PlanQuiz";
 import { useGeoCurrency, type Currency } from "@/lib/useGeoCurrency";
 
-type PlanKey = "starter" | "pro" | "max";
+type PlanKey = "starter" | "pro" | "max" | "team";
 
 export function Pricing({ dict }: { dict: Dict }) {
   // Solo facturación mensual desde 2026-05-29 — JM removió la opción anual.
@@ -117,7 +117,6 @@ export function Pricing({ dict }: { dict: Dict }) {
           copy={dict.pricing.plans.pro}
           dict={dict}
           currency={currency}
-          featured
           highlighted={highlighted === "pro"}
         />
 
@@ -129,16 +128,7 @@ export function Pricing({ dict }: { dict: Dict }) {
           currency={currency}
           highlighted={highlighted === "max"}
         />
-        <article id="plan-team" className="rounded-2xl border border-[var(--color-accent)]/35 bg-[var(--color-panel)] p-5 flex flex-col">
-          <div className="text-xs font-semibold uppercase tracking-wide text-[var(--color-accent)]">{dict.pricing.plans.team.badge}</div>
-          <h3 className="mt-2 text-xl font-semibold text-[var(--color-fg-strong)]">{dict.pricing.plans.team.name}</h3>
-          <p className="mt-3 text-3xl font-bold text-[var(--color-fg-strong)]">{dict.pricing.plans.team.price}<span className="ml-1 text-sm font-normal text-[var(--color-fg-muted)]">{dict.pricing.plans.team.priceNote}</span></p>
-          <p className="mt-3 text-sm text-[var(--color-fg-muted)]">{dict.pricing.plans.team.tagline}</p>
-          <ul className="mt-5 space-y-3 text-sm text-[var(--color-fg-muted)]">
-            {dict.pricing.plans.team.features.map((feature) => <li key={feature} className="flex gap-2"><Check size={16} className="shrink-0 text-[var(--color-accent)]" />{feature}</li>)}
-          </ul>
-          <div className="mt-auto pt-5 text-xs font-medium text-[var(--color-fg-muted)]">{dict.pricing.plans.team.cta}</div>
-        </article>
+        <TeamCard copy={dict.pricing.plans.team} locale={dict.locale} highlighted={highlighted === "team"} />
       </div>
 
       <PlanQuiz
@@ -148,6 +138,81 @@ export function Pricing({ dict }: { dict: Dict }) {
         onCommit={handleQuizCommit}
       />
     </section>
+  );
+}
+
+function TeamCard({
+  copy,
+  locale,
+  highlighted,
+}: {
+  copy: Dict["pricing"]["plans"]["team"];
+  locale: Dict["locale"];
+  highlighted?: boolean;
+}) {
+  // Team is THE featured plan (JM 2026-12-07): same interactive card as
+  // Pro/Max, highlighted, CTA goes straight to the self-serve 7-day trial
+  // page (/team) — no card, no automatic charge, no Stripe checkout needed.
+  return (
+    <article
+      id="plan-team"
+      className={`relative rounded-2xl p-6 flex flex-col bg-[var(--color-panel)] transition-all ${
+        highlighted
+          ? "border-2 border-[var(--color-accent)] shadow-[0_0_0_4px_var(--color-accent-glow)]"
+          : "border-2 border-[var(--color-accent)] shadow-floating"
+      }`}
+    >
+      {copy.badge && (
+        <span className="absolute -top-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1 rounded-full bg-[var(--color-accent)] text-white text-[10px] font-bold uppercase tracking-[0.12em] px-3 py-1">
+          {copy.badge}
+        </span>
+      )}
+
+      <h3 className="text-[15px] font-semibold text-[var(--color-fg-strong)]">
+        {copy.name}
+      </h3>
+
+      <div className="mt-3 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
+        <span className="text-[34px] font-semibold tracking-tight text-[var(--color-fg-strong)]">
+          {copy.price}
+        </span>
+        <span className="text-[12px] text-[var(--color-fg-muted)] whitespace-nowrap">{copy.priceNote}</span>
+      </div>
+
+      {copy.tagline ? (
+        <p className="text-[12.5px] text-[var(--color-fg-muted)] mt-1 leading-snug">
+          {copy.tagline}
+        </p>
+      ) : null}
+
+      <ul className="mt-5 space-y-2 flex-1">
+        {copy.features.map((feat) => (
+          <li
+            key={feat}
+            className="flex items-start gap-2 text-[12.5px] text-[var(--color-fg)]"
+          >
+            <Check
+              size={13}
+              className="text-[var(--color-ok)] mt-0.5 shrink-0"
+              strokeWidth={2.8}
+            />
+            <span>{feat}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="w-full mt-6">
+        <a
+          href={`/${locale}/team`}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-[13px] font-semibold transition-all bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] text-white shadow-[0_8px_24px_-10px_var(--color-accent-glow)] hover:-translate-y-px"
+        >
+          {copy.cta}
+        </a>
+      </div>
+      <p className="mt-2 text-center text-[10.5px] font-semibold text-[var(--color-fg-dim)]">
+        {locale === "es" ? "SIN TARJETA DE CRÉDITO · SIN COBRO AUTOMÁTICO" : "NO CREDIT CARD REQUIRED · NO AUTOMATIC CHARGE"}
+      </p>
+    </article>
   );
 }
 
