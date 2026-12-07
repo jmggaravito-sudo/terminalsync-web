@@ -1,0 +1,34 @@
+{
+  "id": "sales-lead-004",
+  "categoryId": "sales",
+  "recommendedAI": "glm",
+  "level": "Básico",
+  "order": 14,
+  "isNew": true,
+  "es": {
+    "title": "Contactos B2B con email verificado",
+    "outcome": "Personas por cargo y sector (gerentes, directores) con su email verificado, listas para tu primera línea de correo.",
+    "prompt": "Quiero buscar leads: personas por su cargo en empresas, con email verificado para contactarlas.\n\nCargo o perfil: [por ejemplo: gerente de marketing, director de tecnología].\nSector o palabra clave: [industria, país, tamaño].\nCantidad: [cuántos contactos quieres, entre 5 y 50].\n\nSi te falta el cargo o la cantidad, pregúntamelos.",
+    "recommendedFiles": [
+      "Propuesta de valor corta"
+    ],
+    "expectedResult": [
+      "Contactos por cargo y empresa",
+      "Email verificado donde exista",
+      "Lista lista para tu primera línea de correo"
+    ]
+  },
+  "en": {
+    "title": "B2B contacts with verified email",
+    "outcome": "People by role and industry (managers, directors) with a verified email, ready for your first outreach line.",
+    "prompt": "I want to find leads: people by their role at companies, with verified email to contact them.\n\nRole or profile: [e.g. marketing manager, technology director].\nIndustry or keyword: [industry, country, size].\nAmount: [how many contacts you want, between 5 and 50].\n\nIf the role or amount is missing, ask me.",
+    "recommendedFiles": [
+      "Short value proposition"
+    ],
+    "expectedResult": [
+      "Contacts by role and company",
+      "Verified email where available",
+      "List ready for your first outreach line"
+    ]
+  }
+}

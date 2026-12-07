@@ -1,0 +1,34 @@
+{
+  "id": "sales-lead-002",
+  "categoryId": "sales",
+  "recommendedAI": "glm",
+  "level": "Básico",
+  "order": 12,
+  "isNew": true,
+  "es": {
+    "title": "Negocios locales para ofrecer mis servicios",
+    "outcome": "Una lista de negocios reales de tu rubro en tu ciudad, con su sitio web y calificación, para ofrecerles tus productos o servicios.",
+    "prompt": "Quiero buscar leads: negocios locales de mi rubro a los que pueda ofrecerles mis servicios.\n\nRubro que busco: [por ejemplo: talleres, clínicas dentales, restaurantes].\nCiudad: [ciudad y país].\nCantidad: [cuántos negocios quieres, entre 5 y 50].\n\nSi te falta el rubro, la ciudad o la cantidad, pregúntamelos. Al terminar, déjame los leads en mi tablero de prospectos.",
+    "recommendedFiles": [
+      "Qué servicio ofreces"
+    ],
+    "expectedResult": [
+      "Negocios con sitio web y calificación",
+      "Lista lista para contactar",
+      "Leads guardados en Prospectos"
+    ]
+  },
+  "en": {
+    "title": "Local businesses to pitch my services",
+    "outcome": "A list of real businesses in your industry and city, with their website and rating, ready for your offer.",
+    "prompt": "I want to find leads: local businesses in my industry I could pitch my services to.\n\nIndustry to search: [e.g. auto shops, dental clinics, restaurants].\nCity: [city and country].\nAmount: [how many businesses you want, between 5 and 50].\n\nIf the industry, city or amount is missing, ask me. When done, save the leads to my prospects board.",
+    "recommendedFiles": [
+      "What service you offer"
+    ],
+    "expectedResult": [
+      "Businesses with website and rating",
+      "Contact-ready list",
+      "Leads saved to Prospects"
+    ]
+  }
+}
