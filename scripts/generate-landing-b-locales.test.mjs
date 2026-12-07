@@ -53,7 +53,7 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector("#navegador .eyebrow")?.textContent).toBe("Built-in private browser");
     expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Complete double-entry accounting in one place — without being an accountant.");
     expect(document.querySelector("#plan-team .price-note")?.textContent || document.querySelector("#team .price-note")?.textContent).toContain("Currently supports connecting teams");
-    expect(document.querySelector("#plan-team .for")?.textContent).toContain("Team currently supports connecting teams and managing invitations");
+    expect(document.querySelector("#plan-team .for")?.textContent).toContain("Try Team free for 7 days with all features — no credit card and no automatic charge");
     expect(document.querySelector(".final .plat")?.textContent).toContain("Windows is in active development");
     expect(document.querySelector("#archivos .win .t")?.textContent).toContain("/projects/Martínez");
     expect(document.body.textContent).not.toMatch(/Activepieces|\bTreg\b|\bEgo(?: Lite)?\b/i);

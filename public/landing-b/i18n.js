@@ -9,6 +9,11 @@
   const ES_EN = {
     // Team: public disclosure only; no landing checkout or signup control.
     "USD / empleado / mes": "USD / employee / month",
+    "$59 USD por empleado al mes. Pro y Max no cambian. Prueba Team 7 días gratis con todas las funciones — sin tarjeta y sin cobro automático; al terminar, eliges si continúas.": "$59 USD per employee per month. Pro and Max stay unchanged. Try Team free for 7 days with all features — no credit card and no automatic charge; when the trial ends, you choose whether to continue.",
+    "Sin tarjeta de crédito · Sin cobro automático · Al terminar la prueba eliges si continúas.": "No credit card · No automatic charge · After the trial you choose whether to continue.",
+    "Iniciar prueba de 7 días con todas las funciones": "Start your 7-day full-feature trial",
+    "7 días gratis": "7 days free",
+    "Prueba 7 días gratis con todas las funciones — sin tarjeta": "Try 7 days free with all features — no credit card",
     "$59 USD por empleado al mes. Pro y Max no cambian. Al lanzamiento, toda cuenta nueva iniciará automáticamente una prueba Team completa de 7 días (168 horas), sin tarjeta. Al terminar, eliges un plan; no habrá cobro automático.": "$59 USD per employee per month. Pro and Max stay unchanged. At launch, every new account will automatically start a full 7-day (168-hour) Team trial with no card. After the trial, choose a plan; there will be no automatic charge.",
     "Próximamente: espacios compartidos para colaborar en equipo": "Coming soon: shared spaces for team collaboration",
     "Para equipos de 1 a 64 personas": "For teams of 1–64 people",
