@@ -1,0 +1,34 @@
+{
+  "id": "sales-lead-005",
+  "categoryId": "sales",
+  "recommendedAI": "glm",
+  "level": "Básico",
+  "order": 15,
+  "isNew": true,
+  "es": {
+    "title": "Cuentas en redes de mi sector",
+    "outcome": "Canales y cuentas de YouTube, X o Instagram que se mueven en tu industria, para seguirlos, vigilarlos o proponer alianzas.",
+    "prompt": "Quiero buscar leads: cuentas de redes sociales que se mueven en mi industria.\n\nMi industria: [sector o palabras clave].\nDónde buscar: [YouTube / X / Instagram / contenido por hashtag].\nCantidad: [cuántas cuentas quieres, entre 5 y 50].\n\nSi te falta la industria, la red o la cantidad, pregúntamelos. Al terminar, déjame los leads en mi tablero de prospectos.",
+    "recommendedFiles": [
+      "Descripción de tu sector"
+    ],
+    "expectedResult": [
+      "Cuentas con handle y audiencia",
+      "Enlace a cada perfil",
+      "Leads guardados en Prospectos"
+    ]
+  },
+  "en": {
+    "title": "Social accounts in my industry",
+    "outcome": "YouTube, X and Instagram accounts moving in your industry, to follow, watch, or pitch partnerships.",
+    "prompt": "I want to find leads: social media accounts active in my industry.\n\nMy industry: [sector or keywords].\nWhere to search: [YouTube / X / Instagram / hashtag content].\nAmount: [how many accounts you want, between 5 and 50].\n\nIf the industry, platform or amount is missing, ask me. When done, save the leads to my prospects board.",
+    "recommendedFiles": [
+      "Description of your industry"
+    ],
+    "expectedResult": [
+      "Accounts with handle and audience",
+      "Link to each profile",
+      "Leads saved to Prospects"
+    ]
+  }
+}
