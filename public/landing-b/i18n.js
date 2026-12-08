@@ -9,13 +9,13 @@
   const ES_EN = {
     // Team: public disclosure only; no landing checkout or signup control.
     "USD / empleado / mes": "USD / employee / month",
-    "$59 USD por empleado al mes. Pro y Max no cambian. Al lanzamiento, toda cuenta nueva iniciará automáticamente una prueba Team completa de 7 días (168 horas), sin tarjeta. Al terminar, eliges un plan; no habrá cobro automático.": "$59 USD per employee per month. Pro and Max stay unchanged. At launch, every new account will automatically start a full 7-day (168-hour) Team trial with no card. After the trial, choose a plan; there will be no automatic charge.",
+    "$59 USD por empleado al mes. Pro y Max no cambian. Hoy, toda cuenta nueva inicia automáticamente una prueba Team completa de 7 días (168 horas), sin tarjeta. Al terminar, eliges un plan; no habrá cobro automático.": "$59 USD per employee per month. Pro and Max stay unchanged. Today, every new account automatically starts a full 7-day (168-hour) Team trial with no card. After the trial, choose a plan; there will be no automatic charge.",
     "Próximamente: espacios compartidos para colaborar en equipo": "Coming soon: shared spaces for team collaboration",
     "Para equipos de 1 a 64 personas": "For teams of 1–64 people",
     "Cada persona conserva su propio espacio de trabajo": "Each person keeps their own workspace",
-    "Al lanzamiento, compartir respuestas o documentos requerirá aprobación antes de enviarlos": "At launch, sharing answers or documents will require approval before sending",
-    "Al lanzamiento, al terminar la prueba de 7 días (168 horas), eliges si continúas; no habrá cobro automático": "At launch, after the 7-day (168-hour) trial, choose whether to continue; there will be no automatic charge",
-    "La prueba Team y el checkout aún no están disponibles. Al lanzamiento, la facturación Team será exclusivamente por Stripe": "The Team trial and checkout are not available yet. At launch, Team billing will be Stripe-only",
+    "Compartir respuestas o documentos requiere aprobación antes de enviarlos": "Sharing answers or documents requires approval before sending",
+    "Al terminar la prueba de 7 días (168 horas), eliges si continúas; no habrá cobro automático": "After the 7-day (168-hour) trial, choose whether to continue; there will be no automatic charge",
+    "La prueba Team ya está disponible y el pago de Team es exclusivamente por Stripe": "The Team trial is live and Team billing is exclusively through Stripe",
     "Próximamente · aún sin prueba ni checkout": "Coming soon · no trial or checkout yet",
     // ── landing-formato-b ──
     "Cada espacio sabe de lo suyo.": "Each workspace knows its own.",
@@ -1053,7 +1053,7 @@
     "TS Team": "TS Team",
     "Tu equipo conectado, sin perder su espacio privado.": "Your team connected, without losing its private spaces.",
     "Con Team puedes invitar compañeros por su alias y compartirles acceso a un espacio. Cada persona decide qué invitaciones aceptar, mientras sus espacios privados permanecen separados.": "With Team, invite teammates by alias and grant access to specific workspaces. Everyone chooses which invitations to accept while keeping private workspaces separate.",
-    "Hoy permite conectar equipos y gestionar invitaciones; la transferencia de conversaciones y documentos y el checkout de Stripe llegarán en el lanzamiento.": "Currently supports connecting teams and managing workspace invitations; transferring conversations and documents and Stripe checkout are planned for launch.",
+    "Hoy permite conectar equipos y gestionar invitaciones, y el pago de Team es por Stripe. La prueba Team ya está disponible: toda cuenta nueva inicia automáticamente 7 días (168 horas) sin tarjeta.": "Today it supports connecting teams and managing invitations, and Team billing is through Stripe. The Team trial is live: every new account automatically starts 7 days (168 hours) with no card.",
     "$59 USD por empleado al mes. Pro y Max no cambian. Hoy Team permite conectar equipos y gestionar invitaciones; el checkout de Stripe llegará en el lanzamiento.": "$59 USD per employee per month. Pro and Max stay unchanged. Team currently supports connecting teams and managing invitations; Stripe checkout is planned for launch.",
     "10 espacios con memoria y navegador privado integrado": "10 workspaces with memory and a built-in private browser",
     "Motor de prospección de TS en +100 fuentes en vivo": "TS Prospecting Engine across 100+ live sources",
