@@ -542,7 +542,7 @@ const es: Dict = {
           "Compartir respuestas o documentos requiere aprobación antes de enviarlos",
           "Toda cuenta nueva inicia automáticamente una prueba Team completa de 7 días (168 horas), sin tarjeta",
           "Al terminar la prueba eliges si continúas; no habrá cobro automático",
-          "Cuando se habilite el pago, la facturación Team será solo por Stripe",
+          "El pago de Team es por Stripe",
         ],
         cta: "Probar Team gratis · 7 días",
       },
