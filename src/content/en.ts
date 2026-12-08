@@ -542,7 +542,7 @@ const en: Dict = {
           "Sharing answers or documents requires approval before sending",
           "Every new account automatically starts a full 7-day (168-hour) Team trial, no card required",
           "When the trial ends you choose whether to continue; no automatic charge",
-          "When checkout becomes available, Team billing will be Stripe-only",
+          "Team billing is Stripe-only",
         ],
         cta: "Try Team free · 7 days",
       },
