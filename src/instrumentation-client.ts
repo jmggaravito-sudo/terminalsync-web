@@ -1,13 +1,16 @@
-// Sentry del navegador, SOLO con consentimiento de analítica.
+// Sentry del navegador y PostHog (web), SOLO con consentimiento de analítica.
 //
-// Antes se inicializaba al cargar cada página, con Session Replay sin
+// Antes Sentry se inicializaba al cargar cada página, con Session Replay sin
 // enmascarar. Ahora:
-//  - no se importa ni se inicializa el SDK hasta que hay consentimiento de
+//  - no se importa ni se inicializa ningún SDK hasta que hay consentimiento de
 //    "Analítica y errores" (src/lib/consent.ts), ni en la primera visita ni
 //    mientras la decisión sea "rechazar";
-//  - se inicializa sin Session Replay (decisión conservadora hasta que el
-//    abogado valide la categoría; ver docs/handoffs/espana/11, tarea W2).
-// Si falta NEXT_PUBLIC_SENTRY_DSN no hace nada, como antes.
+//  - Sentry se inicializa sin Session Replay (decisión conservadora hasta que
+//    el abogado valide la categoría; ver docs/handoffs/espana/11, tarea W2);
+//  - PostHog (analítica del landing) se inicializa bajo la MISMA categoría y
+//    evento de consentimiento; grabación de sesiones apagada, mismo criterio.
+// Si falta NEXT_PUBLIC_SENTRY_DSN o NEXT_PUBLIC_POSTHOG_KEY, cada SDK hace
+// no-op como antes.
 
 import {
   CONSENT_EVENT,
@@ -18,11 +21,13 @@ import {
 } from "@/lib/consent";
 
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
-let started = false;
+const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
+let sentryStarted = false;
+let posthogStarted = false;
 
 async function startSentry() {
-  if (started || !dsn) return;
-  started = true;
+  if (sentryStarted || !dsn) return;
+  sentryStarted = true;
   const Sentry = await import("@sentry/nextjs");
   Sentry.init({
     dsn,
@@ -36,12 +41,24 @@ async function startSentry() {
   });
 }
 
-if (dsn && typeof window !== "undefined") {
-  if (analyticsAllowed(effectiveConsent(browserStorage()))) {
+async function startPosthog() {
+  if (posthogStarted || !posthogKey) return;
+  posthogStarted = true;
+  const { initPostHog } = await import("@/lib/posthog");
+  initPostHog(posthogKey);
+}
+
+if (typeof window !== "undefined" && (dsn || posthogKey)) {
+  const startAnalytics = () => {
     void startSentry();
+    void startPosthog();
+  };
+
+  if (analyticsAllowed(effectiveConsent(browserStorage()))) {
+    startAnalytics();
   } else {
     window.addEventListener(CONSENT_EVENT, (ev) => {
-      if (analyticsAllowed((ev as CustomEvent<ConsentCategories>).detail)) void startSentry();
+      if (analyticsAllowed((ev as CustomEvent<ConsentCategories>).detail)) startAnalytics();
     });
   }
 }
