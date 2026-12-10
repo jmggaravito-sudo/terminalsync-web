@@ -61,6 +61,34 @@ Plugin runs follow `docs/integration-loop-two-pr-policy.md`: **landing PR first,
 
 ## Run log
 
+### 2026-12-07 — automated run, no focus input given
+
+**Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-evaluated, `available` skill (no `catalogReady: false`, not `hidden`), picked so the connector's real surface feeds the skill's actual steps (no invented capability):
+
+- **klaviyo** (`marketing`) — Klaviyo connector (official hosted Klaviyo MCP, OAuth, no API key) + Abandoned Cart Recovery (`carrito-abandonado`). Closes the 2026-10-19 deferral, which only considered `lifecycle-email` (still `catalogReady: false`) as the pairing; `carrito-abandonado` is a different, published skill that needs no staging flip. The pairing maps onto the documented surface: the skill writes the 3-step recovery sequence (nudge → objection-handler → last nudge, incentive last, 0–100 verdict on copy/timing) and the connector's documented tools read campaign/flow/profile/segment data and create campaigns/templates verbatim (`create_campaign`, `create_email_template`, `get_flows`) — Klaviyo's own doc examples ("Create an email campaign promoting our Memorial Day sale", "Find this customer's profile and add them to the VIP segment") are the land-the-sequence step. Disclosed in the body: the carts come from the owner (the connector's documented tool list has no cart/checkout object — Klaviyo gets checkout events from the store's own integration); no automated flow is claimed (flow wiring is dashboard work; the pack drafts copy and builds the campaign); campaigns are real writes; WhatsApp copy stays with the owner (Klaviyo sends email/SMS); Owner/Admin/Manager role required.
+- **wompi** (`operations`) — Wompi connector (TerminalSync community MCP over the official Wompi API, merchant keys; CO markets: PSE/Nequi/Bancolombia) + Overdue Invoice Chaser (`cobros-vencidos`). The connector's read is the question the skill can't answer alone — *"did the payment for reference 12345 go through?"* — which is exactly the "check before you chase" step its own body demands; its documented write (`create` payment link: name, amount, single-use, expiry, confirmation-gated) turns each drafted reminder into a message the client can pay from in one tap. Disclosed in the body: Wompi holds no invoice record, so the overdue list (client, amount, number, due date) comes from the owner and the skill asks for what's missing; Wompi doesn't send messages — the owner sends; refunds/payouts/datáphone/direct charges are out of scope; community project, not built or endorsed by Wompi.
+
+**Deferred / SKIP, documented this run (verified against frontmatter, not memory):**
+
+- **bird, holded, quipu, facturapi, canva, pipedrive, brevo** — all claimed by **open PRs from other runs** (#665 bird+cobros-vencidos, #648 holded+quipu, #634 holded+facturapi, #616 canva+pipedrive, #599 quipu+pipedrive, #584 canva+brevo). Not re-shipped: two open PRs adding the same `content/plugins/{en,es}/<slug>.md` is the same-slug collision that hit `xero` on 2026-08-02.
+- **calendly, zoom** — `meeting-notes` still carries `catalogReady: false` (re-checked this run). Skill Loop task first.
+- **intercom** — `email-drafter` still `status: soon` + `hidden: true`. Skill Loop task.
+- **kit** — `copywriter` still `soon` + `hidden`, `lifecycle-email` still `catalogReady: false`. Skill Loop task.
+- **klaviyo + lifecycle-email** — the pairing the 2026-10-19 run wanted remains blocked on the skill's `catalogReady: false`; `carrito-abandonado` is the pairing its tools support today.
+- **mercado-pago + cobros-vencidos** — standing rejection re-confirmed: no invoice object in the documented tools.
+- **qonto, fintoc + finance skills** — the available finance skills are US-flavored (`quarterly-tax-estimate-prep`, `1099-w9-organizer`, `tax-prep-checklist`); Qonto (EU) and Fintoc (CL/MX) would repeat the 2026-10-19 qonto tax-system mismatch. Fintoc's Billing invoices are create/finalize/cancel with no documented list tool, so `cobros-vencidos` has no record to read there either.
+- **make, pipedream** — automation hubs with no product-specific skill; `zapier-automation-blueprint` names `mcp.zapier.com` and would be an overclaim on either.
+- **twitter, wordpress** — `contenido-social` still scopes to Instagram/Facebook/LinkedIn/TikTok.
+- **ahrefs, webflow** — ahrefs would duplicate `seo-audit` (`seo-auditor` already bundled with firecrawl); `doc-coauthoring` doesn't claim CMS publishing, so a webflow pack would overclaim.
+- **asana, clickup, monday, todoist, typeform, google-calendar, google-maps, dropbox** — unchanged from prior runs: no publishable skill teaches a specific workflow on them (task tools, surveys, scheduling, local listings), and dropbox's surface is still read + share-link.
+- **Dev-infra connectors** (postgres, mongodb, neon, supabase, elasticsearch, pinecone, sentry, etc.) — persona filter: no business pairing, and the run already has its `business` items.
+
+**Logos:** no new debt. `public/plugins/klaviyo.svg` and `public/plugins/wompi.svg` are copies of the connectors' committed marks (`public/connectors/klaviyo.svg`, `public/connectors/wompi.svg`) — same reuse pattern as `airtable`/`higgsfield`/`ideogram`. No entry added to "Logos pendientes".
+
+Validation: `npm test -- --run src/lib/plugins.integrity.test.ts src/lib/plugins.test.ts src/lib/logoAssets.test.ts` (17/17 pass) + `npm run typecheck` (`tsc --noEmit`, clean).
+
+App PR: no aplica — la app consume el catálogo. Both reuse shapes the desktop already renders: `klaviyo` is a remote/OAuth connector bridged with `mcp-remote` (like `siigo`/`ramp`/`gusto`), `wompi` is an npx+secret connector (like `square`/`firecrawl`), with plain `connectorSlug` + `skillSlugs` composition the generic plugin renderer handles.
+
 ### 2026-10-19 — automated run, no focus input given
 
 **Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-evaluated, `available` skill, picked so the connector's verbatim tools feed the skill's actual steps (no invented capability):
