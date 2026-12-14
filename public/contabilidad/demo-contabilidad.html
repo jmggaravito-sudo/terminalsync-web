@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<title>TS · Demo de Contabilidad</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2310b981'/%3E%3Ctext x='16' y='21' font-family='Inter,sans-serif' font-size='13' font-weight='800' fill='white' text-anchor='middle'%3ETS%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#f4f5f8; --panel:#ffffff; --panel2:#eef0f4; --border:#d4d8e0; --border-strong:#b8bdc8;
+    --fg:#0b1733; --muted:#4b5563; --dim:#9ca3af;
+    --accent:#10b981; --accent-ink:#047857; --accent-soft:#ecfdf5; --accent-line:#a7f3d0;
+    --ok:#059669; --warn:#b45309; --warn-soft:#fffbeb; --err:#dc2626; --err-soft:#fef2f2; --info:#0284c7; --info-soft:#eff6ff;
+    --violet:#6d3bf5;
+    --shadow:0 18px 48px -24px rgb(15 23 42 / .18), 0 6px 18px -8px rgb(15 23 42 / .06), 0 1px 2px rgb(15 23 42 / .04);
+    --shadow-pop:0 18px 44px -18px rgb(15 23 42 / .28), 0 2px 6px rgb(15 23 42 / .06);
+    --radius:14px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,"Cascadia Mono",monospace;
+  }
+  html[data-theme="dark"]{
+    --bg:#08090b; --panel:#0f1115; --panel2:#151820; --border:#1f2330; --border-strong:#2a2f3d;
+    --fg:#e6e8ee; --muted:#8b93a7; --dim:#5a6170;
+    --accent:#10b981; --accent-ink:#6ee7b7; --accent-soft:#062b22; --accent-line:#134e3f;
+    --ok:#34d399; --warn:#fbbf24; --warn-soft:#2a2110; --err:#f87171; --err-soft:#2a1414; --info:#60a5fa; --info-soft:#0d1b2a;
+    --violet:#a894f7;
+    --shadow:0 24px 60px -20px rgb(0 0 0 / .7), 0 8px 22px -14px rgb(0 0 0 / .5);
+    --shadow-pop:0 24px 60px -18px rgb(0 0 0 / .8), 0 2px 8px rgb(0 0 0 / .5);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:400 14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+    padding:clamp(14px,3vw,32px);
+    background-image:radial-gradient(circle at 1px 1px, rgb(15 23 42 / .045) 1px, transparent 0);
+    background-size:22px 22px;
+  }
+  html[data-theme="dark"] body{background-image:radial-gradient(circle at 1px 1px, rgb(255 255 255 / .035) 1px, transparent 0)}
+  .page{width:min(100%,1220px);margin:0 auto}
+  .eyebrow{margin:0;font:600 10.5px/1.2 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent-ink)}
+  h1{margin:12px 0 10px;max-width:30ch;font-size:clamp(24px,3.6vw,38px);line-height:1.06;letter-spacing:-.045em;font-weight:680}
+  .lead{margin:0;max-width:78ch;color:var(--muted);font-size:14px;line-height:1.62}
+  .intro-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:16px}
+  .btn{
+    appearance:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);border-radius:10px;
+    background:var(--panel);color:var(--fg);font:inherit;font-size:12.5px;font-weight:600;padding:9px 13px;cursor:pointer;
+    transition:background .15s ease,border-color .15s ease,transform .12s ease;
+  }
+  .btn:hover{background:var(--panel2)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(1.04)}
+  .btn.ghost{background:transparent}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.small{padding:6px 10px;font-size:11.5px;border-radius:8px}
+  .intro-note{color:var(--dim);font-size:11.5px}
+
+  /* ── Ventana de la app ─────────────────────────────────────────────── */
+  .frame{
+    margin-top:20px;border:1px solid var(--border);border-radius:18px;background:var(--panel);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .chrome{
+    display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);
+    background:linear-gradient(180deg,color-mix(in srgb,var(--panel2) 70%,transparent),var(--panel));
+  }
+  .lights{display:flex;gap:5px}
+  .lights i{width:8px;height:8px;border-radius:50%;background:var(--border-strong);opacity:.7}
+  .chrome-title{font-size:11.5px;font-weight:650;color:var(--muted)}
+  .chrome-title b{color:var(--fg);font-weight:700}
+  .chrome-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+  .mes{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .icon-btn{
+    width:30px;height:30px;display:inline-grid;place-items:center;border:1px solid var(--border);border-radius:9px;
+    background:var(--panel);color:var(--muted);cursor:pointer;transition:background .15s,color .15s;
+  }
+  .icon-btn:hover{background:var(--panel2);color:var(--fg)}
+  .app{display:grid;grid-template-columns:246px minmax(0,1fr) 236px;min-height:560px}
+
+  /* ── Menú lateral ─────────────────────────────────────────────────── */
+  .rail{border-right:1px solid var(--border);background:color-mix(in srgb,var(--panel2) 45%,var(--panel));padding:12px 10px 16px;display:flex;flex-direction:column;gap:2px}
+  .rail-head{display:flex;align-items:center;gap:8px;padding:4px 6px 12px}
+  .monogram{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--accent);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:-.03em}
+  .rail-head strong{display:block;font-size:11.5px;line-height:1.2}
+  .rail-head small{display:block;color:var(--dim);font-size:9.5px;margin-top:1px}
+  .grp-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:9px 6px 3px;
+    background:none;border:0;cursor:pointer;font:inherit;font-size:9px;font-weight:750;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--dim);text-align:left;
+  }
+  .grp-btn:hover{color:var(--muted)}
+  .grp-btn svg{transition:transform .18s ease}
+  .grp-btn[aria-expanded="false"] svg{transform:rotate(-90deg)}
+  .grp-items{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
+  .grp-items[hidden]{display:none}
+  .nav-item{
+    display:flex;align-items:flex-start;gap:6px;padding:6px 6px;border-radius:8px;border:0;background:none;cursor:pointer;
+    font:inherit;font-size:11px;font-weight:550;color:var(--muted);text-align:left;line-height:1.25;min-width:0;
+  }
+  .nav-item span{min-width:0;overflow-wrap:anywhere}
+  .nav-item svg{flex:none;opacity:.75;margin-top:1px}
+  .nav-item:hover{background:color-mix(in srgb,var(--panel2) 80%,transparent);color:var(--fg)}
+  .nav-item.on{background:var(--accent-soft);color:var(--accent-ink);font-weight:700}
+  html[data-theme="dark"] .nav-item.on{color:var(--accent-ink)}
+  .nav-item.on svg{opacity:1}
+  .rail-foot{margin-top:auto;padding:10px 6px 0;border-top:1px solid var(--border);color:var(--dim);font-size:10px;line-height:1.45}
+
+  /* ── Contenido ────────────────────────────────────────────────────── */
+  .main{padding:18px 20px 24px;min-width:0}
+  .main-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .main-head h2{margin:0;font-size:19px;letter-spacing:-.03em;font-weight:680}
+  .main-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+  .badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;
+    background:var(--panel2);color:var(--muted);white-space:nowrap;
+  }
+  .badge.ok{background:var(--accent-soft);color:var(--accent-ink)}
+  .badge.warn{background:var(--warn-soft);color:var(--warn)}
+  .badge.err{background:var(--err-soft);color:var(--err)}
+  .badge.info{background:var(--info-soft);color:var(--info)}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:16px}
+  .kpi{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:10px 11px;min-width:0}
+  .kpi dt{display:flex;align-items:center;gap:4px;margin:0;color:var(--muted);font-size:10.5px;line-height:1.2}
+  .kpi dd{margin:6px 0 0;font-size:17px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .kpi dd.hint{margin-top:5px;font-size:10.5px;font-weight:550;letter-spacing:0;color:var(--dim)}
+  .kpi dd.hint.good{color:var(--ok)} .kpi dd.hint.warn{color:var(--warn)} .kpi dd.hint.bad{color:var(--err)}
+  .q{
+    display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;border:1px solid var(--border-strong);
+    background:var(--panel2);color:var(--dim);font-size:9px;font-weight:800;cursor:help;flex:none;
+  }
+  .panel{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border)}
+  .panel-head h3{margin:0;font-size:12.5px;font-weight:700;letter-spacing:-.01em}
+  .panel-head .sub{color:var(--dim);font-size:11px}
+  .panel-head .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+  .panel-body{padding:12px 14px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  th{
+    text-align:left;font:700 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+    padding:0 0 8px;border-bottom:1px solid var(--border);
+  }
+  th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td{padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent);vertical-align:middle}
+  th+th,td+td{padding-left:16px}
+  tr:last-child td{border-bottom:0}
+  tr.fresh td{background:color-mix(in srgb,var(--accent-soft) 70%,transparent)}
+  tr.fresh td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+  .who{display:flex;align-items:center;gap:8px}
+  .avatar{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--panel2);color:var(--muted);font-size:9.5px;font-weight:750;flex:none}
+  .who b{display:block;font-size:11.5px;font-weight:650}
+  .who small{display:block;color:var(--dim);font-size:10px}
+  .money{font-variant-numeric:tabular-nums;font-weight:650}
+  .money.neg{color:var(--err)}
+  .money.pos{color:var(--ok)}
+  .empty{padding:16px;text-align:center;color:var(--dim);font-size:11.5px}
+
+  /* Formulario de factura */
+  .form{border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--panel2) 35%,var(--panel));padding:12px;margin-bottom:12px;animation:slide .22s ease both}
+  .form-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:9px}
+  .field{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .field label{font-size:9.5px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .field input,.field select{
+    border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--fg);
+    font:inherit;font-size:11.5px;padding:7px 8px;min-width:0;
+  }
+  .field input:focus,.field select:focus{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:1px}
+  .form-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+  .form-note{margin:0;color:var(--dim);font-size:10px;line-height:1.45}
+  .form-foot .right{margin-left:auto;display:flex;gap:7px}
+
+  /* Banco */
+  .bank-stats{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+  .bank-row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid color-mix(in srgb,var(--border) 60%,transparent)}
+  .bank-row:last-child{border-bottom:0}
+  .bank-row .date{font:600 10px/1 var(--mono);color:var(--dim)}
+  .bank-row .det{font-size:11.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bank-row .det small{display:block;font-weight:500;color:var(--dim);font-size:10px;margin-top:1px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:6px;background:var(--panel2);color:var(--muted);font-size:9.5px;font-weight:650;white-space:nowrap}
+  .chip.sug{background:var(--info-soft);color:var(--info)}
+  .chip.done{background:var(--accent-soft);color:var(--accent-ink)}
+  .banner{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:11.5px;line-height:1.45;margin-bottom:11px}
+  .banner.ok{background:var(--accent-soft);color:var(--accent-ink);border:1px solid var(--accent-line)}
+  .banner.info{background:var(--info-soft);color:var(--info);border:1px solid color-mix(in srgb,var(--info) 25%,transparent)}
+  .banner.warn{background:var(--warn-soft);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 25%,transparent)}
+  .banner b{font-weight:750}
+  .banner svg{flex:none;margin-top:1px}
+  .chip.warnchip{background:var(--warn-soft);color:var(--warn)}
+  .panel.explain{border-color:var(--accent-line);background:color-mix(in srgb,var(--accent-soft) 26%,var(--panel))}
+  .why{display:grid;gap:3px;padding:9px 0;border-bottom:1px dashed color-mix(in srgb,var(--border) 70%,transparent)}
+  .why:last-of-type{border-bottom:0}
+  .why b{font-size:11.5px;font-weight:700}
+  .why span{font-size:11px;line-height:1.5;color:var(--muted)}
+
+  /* Bodega */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stock{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--panel)}
+  .stock .lbl{font-size:9.5px;font-weight:750;letter-spacing:.09em;text-transform:uppercase;color:var(--dim)}
+  .stock .big{margin-top:6px;font-size:24px;font-weight:720;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+  .stock .big small{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .stepper{display:inline-flex;align-items:center;gap:0;margin-top:9px;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+  .stepper button{width:30px;height:30px;border:0;background:var(--panel2);color:var(--fg);font-size:15px;cursor:pointer;line-height:1}
+  .stepper button:hover{background:color-mix(in srgb,var(--panel2) 60%,var(--border))}
+  .stepper output{min-width:44px;text-align:center;font-weight:700;font-size:13px;font-variant-numeric:tabular-nums}
+
+  /* Balance */
+  .bal-group{margin-bottom:10px}
+  .bal-group h4{margin:0 0 4px;font-size:9.5px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .bal-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:11.5px;border-bottom:1px dashed color-mix(in srgb,var(--border) 70%,transparent)}
+  .bal-line b{font-variant-numeric:tabular-nums}
+  .bal-total{display:flex;justify-content:space-between;gap:12px;padding:7px 0 2px;font-size:12px;font-weight:750}
+  .bal-total b{font-variant-numeric:tabular-nums}
+  .panel.tight .panel-body{padding:9px 12px}
+  .panel.tight .bal-line{padding:3px 0}
+  .check{display:flex;align-items:center;gap:8px;margin-top:6px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-ink);font-size:11.5px;font-weight:650}
+
+  /* Preguntar */
+  .chat{display:flex;flex-direction:column;gap:9px}
+  .bubble{max-width:88%;padding:9px 11px;border-radius:12px;font-size:11.5px;line-height:1.5;animation:pop .2s ease both}
+  .bubble.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px}
+  .bubble.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--border);border-bottom-left-radius:4px}
+  .bubble.ai b{color:var(--accent-ink)}
+  html[data-theme="dark"] .bubble.ai b{color:var(--accent-ink)}
+  .bubble.ai .src{display:block;margin-top:5px;color:var(--dim);font-size:9.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip-btn{border:1px solid var(--border);background:var(--panel);border-radius:999px;padding:6px 10px;font:inherit;font-size:10.5px;font-weight:600;color:var(--muted);cursor:pointer}
+  .chip-btn:hover{background:var(--panel2);color:var(--fg)}
+
+  /* ── Guion (columna derecha) ──────────────────────────────────────── */
+  .guion{border-left:1px solid var(--border);background:color-mix(in srgb,var(--panel2) 40%,var(--panel));padding:14px 13px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .persona{display:flex;align-items:center;gap:8px}
+  .persona .face{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--violet);color:#fff;font-size:11px;font-weight:800;flex:none}
+  .persona b{display:block;font-size:11.5px}
+  .persona small{display:block;color:var(--dim);font-size:9.5px}
+  .quote{margin:0;font-size:11.5px;line-height:1.55;color:var(--fg)}
+  .quote:before{content:"“";color:var(--dim)}
+  .quote:after{content:"”";color:var(--dim)}
+  .steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+  .steps li{display:flex;align-items:flex-start;gap:7px;padding:6px 6px;border-radius:8px;font-size:11px;color:var(--muted);cursor:pointer;border:0;background:none;text-align:left;font-family:inherit;width:100%}
+  .steps li:hover{background:color-mix(in srgb,var(--panel2) 75%,transparent)}
+  .steps li.on{background:var(--panel);color:var(--fg);font-weight:650;box-shadow:0 1px 2px rgb(15 23 42 / .06)}
+  .steps .n{
+    display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid var(--border-strong);
+    font-size:9px;font-weight:750;color:var(--dim);flex:none;margin-top:1px;
+  }
+  .steps li.on .n{background:var(--accent);border-color:var(--accent);color:#fff}
+  .steps li.done .n{background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+  .guion-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--border);color:var(--dim);font-size:9.5px;line-height:1.5}
+
+  /* ── Barra inferior ───────────────────────────────────────────────── */
+  .footbar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--border);background:color-mix(in srgb,var(--panel2) 55%,var(--panel))}
+  .footbar .count{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+  .footbar .miss{margin-left:4px;color:var(--warn);font-size:10.5px}
+  .footbar .right{margin-left:auto;display:flex;gap:7px;align-items:center}
+
+  .icursor{
+    position:fixed;left:0;top:0;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;
+    background:rgb(16 185 129 / .28);border:2px solid #10b981;pointer-events:none;z-index:99;
+    transition:transform .06s ease, opacity .3s ease;opacity:0;
+  }
+  .icursor.on{opacity:1}
+  .icursor.down{transform:scale(.7);background:rgb(16 185 129 / .5)}
+  .toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;
+    background:var(--fg);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:12px;font-weight:600;
+    box-shadow:var(--shadow-pop);transition:opacity .2s ease,transform .2s ease;z-index:50;max-width:min(92vw,520px);text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .disclaimer{margin:16px 0 0;color:var(--dim);font-size:10.5px;line-height:1.6;max-width:90ch}
+  .video-overview{margin:18px 0 0;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel)}
+  .video-overview h2{margin:0 0 5px;font-size:15px;letter-spacing:-.02em}
+  .video-overview p{margin:0 0 12px;color:var(--muted);font-size:11.5px}
+  .video-overview video{display:block;width:min(100%,700px);height:auto;margin:0 auto;border-radius:10px}
+  body.embed{padding:0;background:var(--bg)}
+  body.embed .page{width:100%}
+  body.embed header,body.embed .disclaimer,body.embed .video-overview{display:none}
+  body.embed .frame{margin:0;border-radius:0;border:0;box-shadow:none}
+
+  @keyframes slide{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+  @keyframes pop{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+  .screen{animation:pop .22s ease both}
+
+  @media (max-width:1080px){
+    .app{grid-template-columns:196px minmax(0,1fr)}
+    .guion{display:none}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:720px){
+    .app{grid-template-columns:minmax(0,1fr)}
+    .rail{flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--border);padding:8px}
+    .rail-head,.rail-foot{display:none}
+    .grp-btn{display:none}
+    .grp-items{display:flex!important;gap:4px}
+    .nav-item{white-space:nowrap}
+    .two{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="eyebrow">Demo interactivo · TS Contabilidad</p>
+    <h1>Un mes de contabilidad, sin ser contador.</h1>
+    <p class="lead">
+      Así trabaja una dueña de negocio con TS: registra una factura, cobra, cuadra el banco,
+      ajusta la bodega y mira el balance. Cada pantalla muestra los números arriba y las
+      palabras que se entienden. Nada se registra solo: lo que la IA propone, tú lo apruebas.
+    </p>
+    <div class="intro-actions">
+      <button class="btn primary" data-act="auto" id="autoBtn">▶ Reproducir solo</button>
+      <button class="btn ghost" data-act="reiniciar">Reiniciar</button>
+      <span class="intro-note">Datos de ejemplo de «Café Nativa», en dólares (US$). Ningún número es real y no se mueve dinero.</span>
+    </div>
+  </header>
+
+  <section class="frame" id="frame" aria-label="Demostración de contabilidad">
+    <div class="chrome">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="chrome-title"><b>TS</b> · Café Nativa</span>
+      <div class="chrome-right">
+        <span class="mes" id="mesLabel">Noviembre 2026</span>
+        <button class="icon-btn" data-act="tema" id="temaBtn" title="Cambiar entre claro y oscuro" aria-label="Cambiar entre claro y oscuro">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="app">
+      <nav class="rail" id="rail" aria-label="Menú de contabilidad"></nav>
+      <main class="main" id="main"></main>
+      <aside class="guion" id="guion"></aside>
+    </div>
+
+    <div class="footbar" id="footbar"></div>
+  </section>
+
+  <section class="video-overview" aria-label="Recorrido grabado de la demo de Contabilidad">
+    <h2>Recorrido grabado · 95 segundos</h2>
+    <p>La narración y los subtítulos de este video están en español.</p>
+    <video controls preload="none" poster="/contabilidad/poster.png" aria-label="Video del recorrido de Contabilidad">
+      <source src="/contabilidad/demo-contabilidad.mp4" type="video/mp4">
+      Tu navegador no admite la reproducción de video.
+    </video>
+  </section>
+
+  <p class="disclaimer">
+    Demostración ilustrativa con datos inventados: no se conecta a ningún banco, no se envía
+    nada a nadie y no se mueve dinero. Los montos del ejemplo están en dólares para que se
+    entiendan en cualquier país; TerminalSync trabaja con la moneda que elijas para tu empresa
+    (pesos, soles, reales, la que sea). En la app real, cada registro queda en tu libro con
+    partida doble y todo se puede exportar a Excel.
+  </p>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const requestedLocale = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+  let referrerIsEnglish = false;
+  try { referrerIsEnglish = /^\/en(?:\/|$)/.test(new URL(document.referrer).pathname); } catch (err) {}
+  const LANG = requestedLocale === "en" ? "en" : requestedLocale === "es" ? "es" : referrerIsEnglish ? "en" : "es";
+  document.documentElement.lang = LANG;
+  if (LANG === "en") document.title = "TS · Accounting demo";
+
+  const EN_TEXT = {
+    "Demo interactivo · TS Contabilidad": "Interactive demo · TS Accounting",
+    "Un mes de contabilidad, sin ser contador.": "A month of accounting, no accountant needed.",
+    "Así trabaja una dueña de negocio con TS: registra una factura, cobra, cuadra el banco, ajusta la bodega y mira el balance. Cada pantalla muestra los números arriba y las palabras que se entienden. Nada se registra solo: lo que la IA propone, tú lo apruebas.": "Here’s how a business owner uses TS: she records an invoice, collects a payment, reconciles the bank, adjusts inventory, and reviews the balance sheet. Every screen puts the key numbers first and explains them in plain language. Nothing is recorded automatically: AI suggests and explains; you approve.",
+    "▶ Reproducir solo": "▶ Play walkthrough",
+    "❚❚ Pausar": "❚❚ Pause",
+    "Reiniciar": "Restart",
+    "Datos de ejemplo de «Café Nativa», en dólares (US$). Ningún número es real y no se mueve dinero.": "Sample data for “Café Nativa,” in U.S. dollars (US$). All figures are fictional and no money moves.",
+    "Noviembre 2026": "November 2026",
+    "Contabilidad": "Accounting",
+    "Tu libro": "Your ledger",
+    "Saldos por cuenta": "Account balances",
+    "Movimientos": "Transactions",
+    "Reportes": "Reports",
+    "Cobrar y pagar": "Receivables & payables",
+    "Facturas": "Invoices",
+    "Por cobrar": "Accounts receivable",
+    "Cotizaciones": "Quotes",
+    "Pedidos": "Orders",
+    "Clientes": "Customers",
+    "Proveedores": "Suppliers",
+    "Plata y bodega": "Money & inventory",
+    "Banco": "Bank",
+    "Inventario": "Inventory",
+    "Conteo de bodega": "Stock count",
+    "Presupuestos": "Budgets",
+    "Herramientas": "Tools",
+    "Importar": "Import",
+    "Avisos": "Alerts",
+    "Preguntar al libro": "Ask your ledger",
+    "Libro al día · 2 empresas": "Ledger up to date · 2 companies",
+    "Todo cifrado en tu equipo": "Everything encrypted on your device",
+    "Montos de ejemplo en US$": "Sample amounts in US$",
+    "Lo que facturaste y lo que todavía no te pagan.": "What you invoiced and haven't been paid for yet.",
+    "Facturado este mes": "Invoiced this month",
+    "Incluye lo que ya te pagaron": "Includes payments already received",
+    "Te deben": "You're owed",
+    "Facturas sin pagar": "Unpaid invoices",
+    "Vencido": "Overdue",
+    "Con más de 15 días": "More than 15 days overdue",
+    "Ya te pagaron": "Collected",
+    "Este mes": "This month",
+    "Facturas de noviembre": "November invoices",
+    "Registrar factura": "Record invoice",
+    "Cliente": "Customer",
+    "Monto": "Amount",
+    "Estado": "Status",
+    "Pagada": "Paid",
+    "Dueña · Café Nativa": "Owner · Café Nativa",
+    "Cierro la venta del catering con la Clínica del Parque y la registro. Antes esperaba al contador a fin de mes.": "I’m closing the catering sale with Clínica del Parque and recording it. I used to wait for my accountant at month-end.",
+    "La IA propone y explica; el dueño aprueba. Ningún asiento se registra sin tu OK.": "AI suggests and explains; the owner approves. No journal entry is recorded without your OK.",
+    "Atrás": "Back",
+    "Demostración ilustrativa con datos inventados: no se conecta a ningún banco, no se envía nada a nadie y no se mueve dinero. Los montos del ejemplo están en dólares para que se entiendan en cualquier país; TerminalSync trabaja con la moneda que elijas para tu empresa (pesos, soles, reales, la que sea). En la app real, cada registro queda en tu libro con partida doble y todo se puede exportar a Excel.": "Illustrative demo with fictional data: it is not connected to any bank, nothing is sent to anyone, and no money moves. Example amounts are shown in U.S. dollars so they make sense anywhere; TerminalSync works with the currency you choose for your business (pesos, soles, reais, or any other currency). In the real app, every entry is recorded in your ledger using double-entry accounting, and everything can be exported to Excel.",
+    "Demostración de contabilidad": "Accounting demo",
+    "Cambiar entre claro y oscuro": "Switch between light and dark mode",
+    "Menú de contabilidad": "Accounting menu",
+    "Concepto": "Description",
+    "Plazo": "Payment terms",
+    "Queda como cuenta por cobrar y suma a tus ingresos. Partida doble: nada se anota a medias.": "It remains as an account receivable and is added to your income. Double-entry accounting: nothing is recorded halfway.",
+    "Cancelar": "Cancel",
+    "Hecho": "Done",
+    "Al día": "Current",
+    "Listo": "Done",
+    "Quién te debe, cuánto y desde cuándo.": "Who owes you, how much, and for how long.",
+    "En total": "Total",
+    "Más de 15 días": "Over 15 days",
+    "Por vencer": "Due soon",
+    "Todavía a tiempo": "Not yet overdue",
+    "Clientes con saldo": "Customers with a balance",
+    "Personas y empresas": "People and businesses",
+    "La IA ya hizo la cuenta:": "AI has done the math:",
+    "si registras el pago de la Clínica del Parque, entran $ 4,250 al banco y esa factura queda saldada. Nada se registra hasta que lo apruebes.": "if you record Clínica del Parque’s payment, $ 4,250 goes into the bank and the invoice is settled. Nothing is recorded until you approve it.",
+    "Quién te debe": "Who owes you",
+    "Debe": "Owes",
+    "Registrar pago": "Record payment",
+    "Recordar": "Remind",
+    "La Clínica ya pagó. Lo registro y la plata aparece en el banco, sin llamar a nadie.": "The clinic has paid. I’ll record it and the money will appear in the bank, without calling anyone.",
+    "Bandeja bancaria": "Bank feed",
+    "Lo que entró y salió del banco, y qué falta cuadrar.": "What came in and went out of the bank, and what remains to reconcile.",
+    "En el banco": "In the bank",
+    "Saldo del libro": "Ledger balance",
+    "Por conciliar": "To reconcile",
+    "Líneas sin dueño": "Unassigned lines",
+    "Línea sin dueño": "Unassigned line",
+    "Sin explicar": "Unexplained",
+    "No cuadran con nada": "Don't match anything",
+    "Todo explicado": "Everything explained",
+    "Diferencia": "Difference",
+    "El saldo cuadra": "The balance matches",
+    "Todavía no cuadra": "Still out of balance",
+    "Extracto de noviembre · 42 líneas": "November statement · 42 lines",
+    "37 ya cuadran": "37 already match",
+    "3 por revisar": "3 to review",
+    "2 sin explicar": "2 unexplained",
+    "Mientras haya pendientes, el saldo del banco no cierra con el libro.": "While there are pending items, the bank balance does not match the ledger.",
+    "Solo lectura del banco": "Bank data is read-only",
+    "COMISION MANEJO TARJETA": "CARD PROCESSING FEE",
+    "El sistema propone la cuenta": "The system suggests an account",
+    "Gastos bancarios": "Bank fees",
+    "Papelería": "Office supplies",
+    "Fletes y domicilios": "Shipping & delivery",
+    "Mismo monto y misma fecha que el del 12: parece cobrado dos veces": "Same amount and date as the one on the 12th: it looks like a duplicate charge",
+    "CHEQUE 1043 PROVEEDOR": "CHECK 1043 SUPPLIER",
+    "Está en tu libro; todavía no aparece en el extracto": "It’s in your ledger; it hasn’t appeared on the statement yet.",
+    "Las reglas aprenden de lo que apruebas: la próxima vez esa misma línea se clasifica sola. Y si algo no cuadra, te dice de dónde sale.": "Rules learn from what you approve, so the same type of line is classified automatically next time. If something does not match, the demo explains why.",
+    "Subo el extracto del mes. Tres líneas no sé qué son: el sistema me propone la cuenta y yo apruebo. Y cuando no cuadra, me dice por qué.": "I upload the monthly statement. I don’t recognize three lines, so the system suggests an account and I approve it. When something doesn’t match, it explains why.",
+    "Falta: Aprueba las 3 líneas y explica la diferencia": "To do: Approve the 3 lines and explain the difference",
+    "Registrada en el libro": "Recorded in the ledger",
+    "De dónde sale la diferencia": "Where the difference comes from",
+    "$ 330 explicados, línea por línea": "$ 330 explained, line by line",
+    "1 · Un pago cobrado dos veces · $ 90": "1 · A payment charged twice · $ 90",
+    "Papelería El Trazo, 13 de noviembre. Es el mismo pago del 12: mismo monto y misma referencia. Lo cobró el banco; tú no pagaste dos veces. Reclámalo en el banco.": "Papelería El Trazo, November 13. It is the same payment as the one on the 12th: same amount and reference. The bank charged it; you did not pay twice. Dispute it with the bank.",
+    "2 · Un cheque que todavía no pasa · $ 240": "2 · A check that has not cleared yet · $ 240",
+    "Cheque 1043, girado el 28. Está en tu libro desde ese día y todavía no aparece en el extracto. Se acomoda solo cuando el proveedor lo cobre.": "Check 1043, issued on the 28th. It has been in your ledger since then and still has not appeared on the statement. It clears when the supplier cashes it.",
+    "Nada se concilia solo: el libro no se toca hasta que tú lo decidas.": "Nothing is reconciled automatically: the ledger stays untouched until you decide.",
+    "Cerrar": "Close",
+    "Anotar la explicación": "Record the explanation",
+    "Explicar diferencia": "Explain difference",
+    "La diferencia tiene nombre y apellido: no es un error de tu libro.": "The difference has a specific explanation: it is not an error in your ledger.",
+    "Todo explicado": "Everything explained",
+    "Ya explicada": "Already explained",
+    "Diferencia explicada.": "Difference explained.",
+    "El conteo real de lo que hay en el depósito.": "The actual count of what is in storage.",
+    "En el libro": "In the ledger",
+    "Contado hoy": "Counted today",
+    "Lo que hay de verdad": "What is physically there",
+    "Valor del depósito": "Inventory value",
+    "A costo promedio": "At average cost",
+    "bolsas": "bags",
+    "bolsas de café": "bags of coffee",
+    "Son $ 168. Al registrar el conteo queda el ajuste en el libro, con su explicación.": "That is $ 168. Recording the count adds the adjustment to the ledger, with an explanation.",
+    "Conteo de noviembre": "November count",
+    "Café de especialidad · bolsa de 5 lb": "Specialty coffee · 5 lb bag",
+    "Registrar conteo": "Record count",
+    "Producto": "Product",
+    "Libro": "Ledger",
+    "Contado": "Counted",
+    "Café de especialidad (bolsa 5 lb)": "Specialty coffee (5 lb bag)",
+    "Cerámica taza 300 ml": "Ceramic mug, 300 ml",
+    "Filtros V60 (caja)": "V60 filters (box)",
+    "Le dije a una clienta fiel que no había más café… y dos días después encontré cuatro bolsas en el rincón. Ahora cuento y lo comparo con el libro.": "I told a regular customer we were out of coffee… then found four bags in the corner two days later. Now I count what’s there and compare it with the ledger.",
+    "Falta: Registra el conteo de 18 bolsas": "To do: Record the count of 18 bags",
+    "Cuadra": "Matches",
+    "Sin ajuste": "No adjustment",
+    "Cuadra con el libro.": "Matches the ledger.",
+    "No hay nada que ajustar.": "Nothing to adjust.",
+    "Cuánto tiene tu empresa, cuánto debe y qué te queda.": "What your business owns, what it owes, and what remains.",
+    "Activos": "Assets",
+    "Todo lo que tiene": "Everything it owns",
+    "Pasivos": "Liabilities",
+    "Todo lo que debe": "Everything it owes",
+    "Patrimonio": "Equity",
+    "Activos menos pasivos": "Assets minus liabilities",
+    "Resultado": "Profit",
+    "Ganancia del período": "Period profit",
+    "Cierre del mes": "Month-end close",
+    "Noviembre contra octubre · solo lo que cambió": "November vs. October · only what changed",
+    "Cuenta": "Account",
+    "Octubre": "October",
+    "Noviembre": "November",
+    "Cambio": "Change",
+    "Qué la movió": "What changed it",
+    "Bancos": "Bank accounts",
+    "Cobros del mes": "Payments collected this month",
+    "Facturas nuevas": "New invoices",
+    "Resultado del mes": "Monthly result",
+    "Ventas menos gastos": "Sales minus expenses",
+    "No te muestro las 40 cuentas: solo las que se movieron y qué asiento las movió. Las que no cambiaron no te hacen perder el tiempo.": "I won’t show all 40 accounts: only the ones that changed and which entry moved them. Unchanged accounts won’t waste your time.",
+    "Lo que tiene": "What it owns",
+    "Caja": "Cash",
+    "Equipos y mobiliario": "Equipment and furniture",
+    "Total activos": "Total assets",
+    "Lo que debe": "What it owes",
+    "Pasivos y patrimonio": "Liabilities and equity",
+    "IVA por pagar": "VAT payable",
+    "Tarjeta de crédito": "Credit card",
+    "Total pasivos": "Total liabilities",
+    "Aportes de los socios": "Owner contributions",
+    "Total patrimonio": "Total equity",
+    "Moneda de esta empresa: dólar (US$). Cada espacio elige la suya —pesos, soles, reales— y todos los números se muestran en ella.": "This company’s currency: U.S. dollar (US$). Each workspace chooses its own — pesos, soles, reais — and all figures are shown in that currency.",
+    "Miro el cierre del mes: solo las cuentas que se movieron, no las cuarenta. Y el balance completo, para ver qué me queda de verdad.": "I review month-end close: just the accounts that changed, not all forty. Then I check the full balance sheet to see what I really have left.",
+    "Pregúntale a tus números en palabras simples.": "Ask your numbers in plain language.",
+    "Lo que tiene la empresa": "What the company owns",
+    "En facturas": "In invoices",
+    "Ganancia del mes": "Monthly profit",
+    "Pregúntale a tus números": "Ask your numbers",
+    "Sin fórmulas, en tus palabras": "No formulas, in your own words",
+    "Escribe o toca una pregunta para empezar.": "Type or tap a question to get started.",
+    "¿Cuánto gané este mes?": "How much did I earn this month?",
+    "¿Quién me debe más?": "Who owes me the most?",
+    "¿Cuánta plata tengo en el banco?": "How much money is in the bank?",
+    "¿Qué hay en la bodega?": "What’s in the stockroom?",
+    "Responde con los números de tu libro, no con inventos: si un dato no está registrado, lo dice.": "It answers with numbers from your ledger, not guesses. If something isn’t recorded, it says so.",
+    "Le pregunto en mis palabras, sin fórmulas ni cuentas raras.": "I ask in my own words, without formulas or complicated math.",
+    "Falta: Haz una pregunta": "To do: Ask a question",
+    "Volver al inicio": "Back to the beginning",
+    "En noviembre ganaste": "In November, you earned",
+    "Leído de tu libro · noviembre 2026": "From your ledger · November 2026",
+    "El que más te debe es": "Your largest outstanding receivable is",
+    "En el banco hay": "Your bank balance is",
+    "En el depósito hay": "In the stockroom, there are",
+    "La diferencia tiene nombre y apellido: no es un error de tu libro.": "The difference has a specific explanation: it is not an error in your ledger.",
+    "No te debe nadie: todas las facturas del mes están cobradas.": "No one owes you anything: all invoices for the month have been paid.",
+    "El extracto ya cuadra con el libro.": "The statement now matches the ledger.",
+    "Recorrido grabado · 95 segundos": "Recorded walkthrough · 95 seconds",
+    "La narración y los subtítulos de este video están en español.": "This video’s narration and captions are in Spanish.",
+    "Recorrido grabado de la demo de Contabilidad": "Recorded accounting demo",
+    "Video del recorrido de Contabilidad": "Accounting walkthrough video",
+    "Tu navegador no admite la reproducción de video.": "Your browser does not support video playback.",
+    "La IA propone y explica; el dueño aprueba. Ningún asiento se registra sin tu OK.": "AI suggests and explains; the owner approves. No journal entry is recorded without your OK.",
+    "Lo que tus clientes todavía no te pagan. Se calcula con las facturas, no con lo que dice el banco.": "What your customers still owe you. It is calculated from invoices, not from the bank balance.",
+    "La parte de lo que te deben que ya pasó la fecha de pago. Es la que conviene cobrar primero.": "The portion of what you’re owed that is past its due date. It is the part to collect first.",
+    "Lo que entró por facturas cobradas en el mes.": "Payments received from invoices during the month.",
+    "Suma de todas las facturas pendientes.": "Total of all outstanding invoices.",
+    "Cobrar primero por acá.": "Collect these first.",
+    "Todavía estás dentro del plazo acordado.": "Still within the agreed payment terms.",
+    "Cuántos clientes te deben algo hoy.": "Number of customers who owe you today.",
+    "El saldo que da tu libro con lo que ya está registrado. No es el del cajero automático hasta que cuadres el extracto.": "The balance in your ledger based on what has been recorded. It will not match the bank until you reconcile the statement.",
+    "Líneas del extracto que todavía no están vinculadas a un movimiento del libro.": "Statement lines that are not yet linked to a ledger transaction.",
+    "Líneas que están en tu libro pero no en el extracto, o al revés. Se explican con nombre propio; nunca se adivinan.": "Lines that appear in your ledger but not on the statement, or vice versa. Each one is explained; nothing is guessed.",
+    "El banco menos tu libro. Cuando queda explicada, sabes de dónde sale cada peso.": "The difference between the bank and your ledger. Once explained, you know exactly where it comes from.",
+    "Lo que dice el sistema que hay en el depósito.": "What the system says is in storage.",
+    "El número que contaste con las manos.": "The number you counted yourself.",
+    "Lo que falta o sobra contra el libro.": "What is missing or extra compared with the ledger.",
+    "Cuánta plata hay metida en mercancía.": "How much money is tied up in inventory.",
+    "Caja, bancos, lo que te deben y lo que hay en el depósito.": "Cash, bank balances, receivables, and inventory.",
+    "Lo que le debes a proveedores, bancos e impuestos.": "What you owe suppliers, banks, and tax authorities.",
+    "Lo que realmente es tuyo.": "What is actually yours.",
+    "Ingresos menos gastos del mes.": "Income minus expenses for the month."
+  };
+
+  const EN_PATTERNS = [
+    [/^Paso (\d+) de 6$/, (_, n) => `Step ${n} of 6`],
+    [/^Siguiente: (.+) →$/, (_, label) => `Next: ${EN_TEXT[label] || label} →`],
+    [/^Faltan (\d+) líneas por revisar\.$/, (_, n) => `${n} lines left to review.`],
+    [/^Falta (\d+) línea por revisar\.$/, (_, n) => `${n} line left to review.`],
+    [/^(\d+) de (\d+) revisadas$/, (_, done, total) => `${done} of ${total} reviewed`],
+    [/^(\d+) documentos$/, (_, n) => `${n} documents`],
+    [/^(\d+) facturas abiertas$/, (_, n) => `${n} open invoices`],
+    [/^(\d+) por revisar$/, (_, n) => `${n} to review`],
+    [/^(\d{1,2}) nov$/, (_, day) => `${day} Nov`],
+    [/^FV-(\d+) · vence en (\d+) días$/, (_, number, days) => `FV-${number} · due in ${days} days`],
+    [/^FV-(\d+) · (\d+) días de atraso$/, (_, number, days) => `FV-${number} · ${days} days overdue`],
+    [/^FV-(\d+) · pagada$/, (_, number) => `FV-${number} · paid`],
+    [/^(\d+) días$/, (_, n) => `${n} days`],
+    [/^(\d+) bolsas de café$/, (_, n) => `${n} bags of coffee`],
+    [/^(\d+) bolsas$/, (_, n) => `${n} bags`],
+    [/^Faltan (\d+) bolsas\.$/, (_, n) => `${n} bags are missing.`],
+    [/^Falta: Registra el conteo de (\d+) bolsas$/, (_, n) => `To do: Record the count of ${n} bags`],
+    [/^Diferencia ([−-]?\$ .+)$/, (_, amount) => `Difference ${amount}`],
+    [/^Aprobado: (.+?) por (.+?)\. Quedan? (\d+) líneas?\.$/, (_, account, amount, count) => `Approved: ${EN_TEXT[account] || account} for ${amount}. ${count} ${count === "1" ? "line" : "lines"} left.`],
+    [/^Ya aprobaste todo, pero sigue sin cuadrar: (.+)\.$/, (_, amount) => `Everything is approved, but the balance still doesn’t match: ${amount}.`],
+    [/^Aprobaste las 3 líneas\. Pero sigue sin cuadrar: hay (.+) sin explicar\.$/, (_, amount) => `You approved all three lines, but the balance still doesn’t match: ${amount} remains unexplained.`],
+    [/^Falta: Registra la factura (FV-\d+)$/, (_, number) => `To do: Record invoice ${number}`],
+    [/^Falta: Registra el pago de (.+)$/, (_, customer) => `To do: Record payment from ${customer}`],
+    [/^No es un error tuyo:$/, () => "This isn’t your mistake:"],
+    [/^Son (.+): un pago que el banco cobró dos veces y un cheque que todavía no pasa\. Tu libro está bien; el banco va un paso atrás\.$/, (_, amount) => `It’s ${amount}: a duplicate bank charge and an uncleared check. Your ledger is correct; the bank is one step behind.`],
+    [/^Diferencia explicada y anotada\. El libro queda como está: la explicación va con el asiento\.$/, () => "Difference explained and recorded. The ledger stays as it is; the explanation is attached to the entry."],
+    [/^Factura (FV-\d+) registrada por (.+)\. Queda por cobrar en (\d+) días\.$/, (_, number, amount, days) => `Invoice ${number} recorded for ${amount}. Due in ${days} days.`],
+    [/^Pago de (.+) registrado: (.+) al banco\. La factura quedó saldada\.$/, (_, customer, amount) => `Payment from ${customer} recorded: ${amount} added to the bank. The invoice is paid.`],
+    [/^Recordatorio preparado para (.+)\. Se envía cuando tú lo apruebes\.$/, (_, customer) => `Reminder prepared for ${customer}. It will be sent when you approve it.`],
+    [/^Conteo registrado\. Se ajustaron (\d+) bolsas \((.+)\) en el libro\.$/, (_, count, amount) => `Count recorded. ${count} bags (${amount}) were adjusted in the ledger.`],
+    [/^Son (.+)\. Al registrar el conteo queda el ajuste en el libro, con su explicación\.$/, (_, amount) => `That is ${amount}. Recording the count adds the adjustment to the ledger, with an explanation.`],
+    [/^: facturaste (.+) y tuviste (.+) en costos y gastos\.$/, (_, billed, expenses) => `: you billed ${billed} and had ${expenses} in costs and expenses.`],
+    [/^: (.+), con (\d+) días de atraso\.(?: Después: (.+))?$/, (_, amount, days, others) => `: ${amount}, ${days} days overdue.${others ? ` After: ${others}` : ""}`],
+    [/^\. Todavía hay (\d+) líneas del extracto sin revisar\.$/, (_, n) => `. ${n} statement lines still need review.`],
+    [/^por (.+)\.$/, (_, amount) => `for ${amount}.`],
+    [/^Cuadra: activos (.+) = pasivos (.+) \+ patrimonio (.+)$/, (_, assets, liabilities, equity) => `Balanced: assets ${assets} = liabilities ${liabilities} + equity ${equity}`]
+  ];
+
+  function localizeText(value) {
+    if (LANG !== "en" || !value) return value;
+    const leading = value.match(/^\s*/u)?.[0] || "";
+    const trailing = value.match(/\s*$/u)?.[0] || "";
+    const core = value.trim().replace(/\s+/gu, " ");
+    if (Object.prototype.hasOwnProperty.call(EN_TEXT, core)) return leading + EN_TEXT[core] + trailing;
+    for (const [pattern, translate] of EN_PATTERNS) {
+      const match = core.match(pattern);
+      if (match) return leading + translate(...match) + trailing;
+    }
+    return value;
+  }
+
+  function localizeDOM(root) {
+    if (LANG !== "en" || !root) return;
+    const nodeFilter = document.defaultView.NodeFilter;
+    const walker = document.createTreeWalker(root, nodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        return node.parentElement?.closest("script,style,noscript") ? nodeFilter.FILTER_REJECT : nodeFilter.FILTER_ACCEPT;
+      }
+    });
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const localized = localizeText(node.nodeValue);
+      if (localized !== node.nodeValue) node.nodeValue = localized;
+    }
+    const selector = "[title],[aria-label],[placeholder],[alt],[value]";
+    const elements = [];
+    if (root.matches?.(selector)) elements.push(root);
+    elements.push(...root.querySelectorAll(selector));
+    for (const element of elements) {
+      for (const attribute of ["title", "aria-label", "placeholder", "alt", "value"]) {
+        if (element.hasAttribute(attribute)) {
+          const value = element.getAttribute(attribute);
+          const localized = localizeText(value);
+          if (localized !== value) element.setAttribute(attribute, localized);
+        }
+      }
+    }
+  }
+
+  /* ── Iconos ─────────────────────────────────────────────────────────── */
+  const P = {
+    book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v18H6.5A1.5 1.5 0 0 1 5 19.5z"/><path d="M9 3v18"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+    chart: '<path d="M4 20h16"/><path d="M7.5 20v-6M12 20V6M16.5 20v-9"/>',
+    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8h5M9.5 12h5"/>',
+    wallet: '<path d="M3.5 7.5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-14a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M16 13.5h1.5"/>',
+    file: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',
+    cart: '<path d="M3 5h2l2.2 9.5h9L19 8H6"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+    users: '<circle cx="9" cy="8" r="3"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M16 5.6a2.6 2.6 0 0 1 0 5"/><path d="M17.5 20a5 5 0 0 0-2-4"/>',
+    truck: '<path d="M3 7h11v9H3z"/><path d="M14 11h4l3 3v2h-7z"/><circle cx="7" cy="18.5" r="1.4"/><circle cx="17.5" cy="18.5" r="1.4"/>',
+    bank: '<path d="M3 10l9-6 9 6"/><path d="M5.5 10v8M18.5 10v8M9.5 10v8M14.5 10v8"/><path d="M3 21h18"/>',
+    box: '<path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2z"/><path d="M4 8.2 12 12l8-3.8M12 12v8"/>',
+    clipboard: '<path d="M9 4.5h6v2.5H9z"/><path d="M7 5.5H5.5v15h13v-15H17"/><path d="M9 13.5l2 2 4-4"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/>',
+    upload: '<path d="M12 16.5V4.5M8 8l4-4 4 4"/><path d="M4 20h16"/>',
+    bell: '<path d="M6.5 9.5a5.5 5.5 0 0 1 11 0c0 4.5 2 5.5 2 5.5h-15s2-1 2-5.5"/><path d="M10 19.5a2 2 0 0 0 4 0"/>',
+    message: '<path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L4 21l1.6-4.6A8.5 8.5 0 1 1 21 12z"/>',
+    chev: '<path d="M6 9l6 6 6-6"/>',
+    check: '<path d="M4 12.5l5 5L20 6.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    warn: '<path d="M12 4 3 20h18z"/><path d="M12 10v4.5M12 17.4h.01"/>',
+    spark: '<path d="M12 3.5 13.8 9l5.7 1.8-5.7 1.8L12 18.3l-1.8-5.7L4.5 10.8 10.2 9z"/>'
+  };
+  const ico = (name, size) => '<svg width="' + (size || 14) + '" height="' + (size || 14) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[name] + '</svg>';
+
+  /* ── Datos de la empresa (ejemplo) ──────────────────────────────────── */
+  /* Todo el ejemplo va en dólares. La app trabaja con la moneda que elija
+     cada empresa; acá se usa US$ para que se entienda en cualquier país. */
+  const CUENTA_BOLSA = 42;
+  function inicio() {
+    return {
+      facturado: 14800,
+      pagadoMes: 11570,
+      cartera: 3230,
+      banco: 8940,
+      caja: 620,
+      inventario: 924,
+      equipos: 8926,
+      proveedores: 2140,
+      iva: 1180,
+      tarjeta: 3000,
+      aportes: 14340,
+      resultado: 1980,
+      bolsasLibro: 22,
+      bolsasContadas: 18,
+      difExplicada: false,
+      explicacionAbierta: false,
+      facturas: [
+        { num: "FV-1041", cliente: "Distribuidora Andina", monto: 1480, estado: "pendiente", dias: 8, fresh: false },
+        { num: "FV-1040", cliente: "Hotel Mirador", monto: 1750, estado: "pendiente", dias: 21, fresh: false },
+        { num: "FV-1039", cliente: "Tienda La Esquina", monto: 920, estado: "pagada", dias: 0, fresh: false },
+        { num: "FV-1038", cliente: "Clínica del Parque", monto: 2310, estado: "pagada", dias: 0, fresh: false }
+      ],
+      bancoLineas: [
+        { id: 0, fecha: "04 nov", detalle: "COMISION MANEJO TARJETA", monto: -36, cuenta: "Gastos bancarios", estado: "propuesta" },
+        { id: 1, fecha: "12 nov", detalle: "PAPELERIA EL TRAZO", monto: -90, cuenta: "Papelería", estado: "propuesta" },
+        { id: 2, fecha: "19 nov", detalle: "DOMICILIOS RAPIDOS SAS", monto: -60, cuenta: "Fletes y domicilios", estado: "propuesta" },
+        { id: 3, fecha: "13 nov", detalle: "PAPELERIA EL TRAZO", monto: -90, cuenta: "Papelería", estado: "duda" },
+        { id: 4, fecha: "28 nov", detalle: "CHEQUE 1043 PROVEEDOR", monto: -240, cuenta: "Proveedores", estado: "duda" }
+      ],
+      chat: [],
+      hecho: [false, false, false, false, false, false]
+    };
+  }
+  let S = inicio();
+  let paso = 0;
+  let auto = false;
+  let autoTimer = null;
+
+  /* ── Números derivados ──────────────────────────────────────────────── */
+  const activos = () => S.caja + S.banco + S.cartera + S.inventario + S.equipos;
+  const pasivos = () => S.proveedores + S.iva + S.tarjeta;
+  const patrimonio = () => activos() - pasivos();
+  const fmt = (n) => {
+    const abs = Math.abs(Math.round(n));
+    return (n < 0 ? "\u2212" : "") + "$\u00A0" + new Intl.NumberFormat("en-US").format(abs);
+  };
+  const fmtShort = (n) => "$" + new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(n);
+  const pendientesBanco = () => S.bancoLineas.filter((l) => l.estado === "propuesta");
+  const sinExplicar = () => S.bancoLineas.filter((l) => l.estado === "duda");
+  const diferenciaBanco = () => pendientesBanco().concat(sinExplicar()).reduce((a, l) => a + l.monto, 0);
+  const porCobrar = () => S.facturas.filter((f) => f.estado === "pendiente");
+  const vencido = () => porCobrar().filter((f) => f.dias >= 15).reduce((a, f) => a + f.monto, 0);
+
+  /* ── Guion: la historia de la dueña ─────────────────────────────────── */
+  const PASOS = [
+    {
+      view: "invoices", nav: "Facturas", icon: "receipt",
+      titulo: "Facturas", sub: "Lo que facturaste y lo que todavía no te pagan.",
+      dicho: "Cierro la venta del catering con la Clínica del Parque y la registro. Antes esperaba al contador a fin de mes.",
+      falta: "Registra la factura FV-1042",
+      accion: "Registrar factura"
+    },
+    {
+      view: "cobranza", nav: "Por cobrar", icon: "wallet",
+      titulo: "Por cobrar", sub: "Quién te debe, cuánto y desde cuándo.",
+      dicho: "La Clínica ya pagó. Lo registro y la plata aparece en el banco, sin llamar a nadie.",
+      falta: "Registra el pago de la Clínica del Parque",
+      accion: "Registrar pago"
+    },
+    {
+      view: "bank", nav: "Banco", icon: "bank",
+      titulo: "Bandeja bancaria", sub: "Lo que entró y salió del banco, y qué falta cuadrar.",
+      dicho: "Subo el extracto del mes. Tres líneas no sé qué son: el sistema me propone la cuenta y yo apruebo. Y cuando no cuadra, me dice por qué.",
+      falta: "Aprueba las 3 líneas y explica la diferencia",
+      accion: "Aprobar"
+    },
+    {
+      view: "stockfisico", nav: "Conteo de bodega", icon: "clipboard",
+      titulo: "Conteo de bodega", sub: "El conteo real de lo que hay en el depósito.",
+      dicho: "Le dije a una clienta fiel que no había más café… y dos días después encontré cuatro bolsas en el rincón. Ahora cuento y lo comparo con el libro.",
+      falta: "Registra el conteo de 18 bolsas",
+      accion: "Registrar conteo"
+    },
+    {
+      view: "balance", nav: "Saldos por cuenta", icon: "book",
+      titulo: "Saldos por cuenta", sub: "Cuánto tiene tu empresa, cuánto debe y qué te queda.",
+      dicho: "Miro el cierre del mes: solo las cuentas que se movieron, no las cuarenta. Y el balance completo, para ver qué me queda de verdad.",
+      falta: "Nada: este paso solo se mira",
+      accion: "",
+      mirar: true
+    },
+    {
+      view: "ask", nav: "Preguntar al libro", icon: "message",
+      titulo: "Preguntar al libro", sub: "Pregúntale a tus números en palabras simples.",
+      dicho: "Le pregunto en mis palabras, sin fórmulas ni cuentas raras.",
+      falta: "Haz una pregunta",
+      accion: "preguntar"
+    }
+  ];
+
+  const GRUPOS = [
+    { nombre: "Tu libro", icon: "book", items: [["Saldos por cuenta", "balance", "book"], ["Movimientos", "entries", "list"], ["Reportes", "reports", "chart"]] },
+    { nombre: "Cobrar y pagar", icon: "wallet", items: [["Facturas", "invoices", "receipt"], ["Por cobrar", "cobranza", "wallet"], ["Cotizaciones", "cotizaciones", "file"], ["Pedidos", "pedidos", "cart"], ["Clientes", "customers", "users"], ["Proveedores", "vendors", "truck"]] },
+    { nombre: "Plata y bodega", icon: "box", items: [["Banco", "bank", "bank"], ["Inventario", "inventory", "box"], ["Conteo de bodega", "stockfisico", "clipboard"], ["Presupuestos", "presupuestos", "target"]] },
+    { nombre: "Herramientas", icon: "spark", items: [["Importar", "import", "upload"], ["Avisos", "avisos", "bell"], ["Preguntar al libro", "ask", "message"]] }
+  ];
+
+  /* ── KPIs por pantalla ──────────────────────────────────────────────── */
+  function kpisDe(view) {
+    if (view === "invoices") return [
+      ["Facturado este mes", fmt(S.facturado), "Incluye lo que ya te pagaron", "", ""],
+      ["Te deben", fmt(S.cartera), "Facturas sin pagar", "warn", "Lo que tus clientes todavía no te pagan. Se calcula con las facturas, no con lo que dice el banco."],
+      ["Vencido", fmt(vencido()), "Con más de 15 días", "bad", "La parte de lo que te deben que ya pasó la fecha de pago. Es la que conviene cobrar primero."],
+      ["Ya te pagaron", fmt(S.pagadoMes), "Este mes", "good", "Lo que entró por facturas cobradas en el mes."]
+    ];
+    if (view === "cobranza") return [
+      ["Te deben", fmt(S.cartera), "En total", "warn", "Suma de todas las facturas pendientes."],
+      ["Vencido", fmt(vencido()), "Más de 15 días", "bad", "Cobrar primero por acá."],
+      ["Por vencer", fmt(S.cartera - vencido()), "Todavía a tiempo", "good", "Todavía estás dentro del plazo acordado."],
+      ["Clientes con saldo", String(porCobrar().length), "Personas y empresas", "", "Cuántos clientes te deben algo hoy."]
+    ];
+    if (view === "bank") {
+      const pend = pendientesBanco().length;
+      const dudas = S.difExplicada ? 0 : sinExplicar().length;
+      const dif = diferenciaBanco();
+      return [
+        ["En el banco", fmt(S.banco), "Saldo del libro", "", "El saldo que da tu libro con lo que ya está registrado. No es el del cajero automático hasta que cuadres el extracto."],
+        ["Por conciliar", String(pend), pend === 1 ? "Línea sin dueño" : "Líneas sin dueño", pend ? "warn" : "good", "Líneas del extracto que todavía no están vinculadas a un movimiento del libro."],
+        ["Sin explicar", String(dudas), dudas ? "No cuadran con nada" : "Todo explicado", dudas ? "bad" : "good", "Líneas que están en tu libro pero no en el extracto, o al revés. Se explican con nombre propio; nunca se adivinan."],
+        ["Diferencia", fmt(dif), S.difExplicada ? "Ya explicada" : dif === 0 ? "El saldo cuadra" : "Todavía no cuadra", S.difExplicada || dif === 0 ? "good" : "bad", "El banco menos tu libro. Cuando queda explicada, sabes de dónde sale cada peso."]
+      ];
+    }
+    if (view === "stockfisico") {
+      const dif = S.bolsasLibro - S.bolsasContadas;
+      return [
+        ["En el libro", S.bolsasLibro + " bolsas", fmt(S.bolsasLibro * CUENTA_BOLSA), "", "Lo que dice el sistema que hay en el depósito."],
+        ["Contado hoy", S.bolsasContadas + " bolsas", "Lo que hay de verdad", "", "El número que contaste con las manos."],
+        ["Diferencia", dif === 0 ? "Cuadra" : dif + " bolsas", dif === 0 ? "Sin ajuste" : fmt(dif * CUENTA_BOLSA), dif === 0 ? "good" : "warn", "Lo que falta o sobra contra el libro."],
+        ["Valor del depósito", fmt(S.inventario), "A costo promedio", "", "Cuánta plata hay metida en mercancía."]
+      ];
+    }
+    if (view === "balance") return [
+      ["Activos", fmt(activos()), "Todo lo que tiene", "", "Caja, bancos, lo que te deben y lo que hay en el depósito."],
+      ["Pasivos", fmt(pasivos()), "Todo lo que debe", "warn", "Lo que le debes a proveedores, bancos e impuestos."],
+      ["Patrimonio", fmt(patrimonio()), "Activos menos pasivos", "good", "Lo que realmente es tuyo."],
+      ["Resultado", fmt(S.resultado), "Ganancia del período", S.resultado >= 0 ? "good" : "bad", "Ingresos menos gastos del mes."]
+    ];
+    return [
+      ["Activos", fmt(activos()), "Lo que tiene la empresa", "", ""],
+      ["Te deben", fmt(S.cartera), "En facturas", "warn", ""],
+      ["En el banco", fmt(S.banco), "Saldo del libro", "", ""],
+      ["Resultado", fmt(S.resultado), "Ganancia del mes", "good", ""]
+    ];
+  }
+
+  /* ── Render ─────────────────────────────────────────────────────────── */
+  const $ = (id) => document.getElementById(id);
+  const viewActual = () => PASOS[paso].view;
+
+  function renderRail() {
+    const v = viewActual();
+    $("rail").innerHTML =
+      '<div class="rail-head"><span class="monogram">TS</span><div><strong>Café Nativa</strong><small>Contabilidad</small></div></div>' +
+      GRUPOS.map((g) => {
+        const abierto = g.items.some((i) => i[1] === v);
+        return (
+          '<button class="grp-btn" data-act="grupo" aria-expanded="' + abierto + '">' + g.nombre + ico("chev", 12) + "</button>" +
+          '<div class="grp-items"' + (abierto ? "" : " hidden") + ">" +
+          g.items.map((i) =>
+            '<button class="nav-item' + (i[1] === v ? " on" : "") + '" data-act="nav" data-view="' + i[1] + '">' + ico(i[2], 13) + "<span>" + i[0] + "</span></button>"
+          ).join("") +
+          "</div>"
+        );
+      }).join("") +
+      '<div class="rail-foot">Libro al día · 2 empresas<br>Todo cifrado en tu equipo<br><b style="color:var(--muted)">Montos de ejemplo en US$</b></div>';
+  }
+
+  function renderGuion() {
+    $("guion").innerHTML =
+      '<div class="persona"><span class="face">MC</span><div><b>María Cardona</b><small>Dueña · Café Nativa</small></div></div>' +
+      '<p class="quote">' + PASOS[paso].dicho + "</p>" +
+      '<ul class="steps">' +
+      PASOS.map((p, i) =>
+        '<li class="' + (i === paso ? "on" : "") + (S.hecho[i] ? " done" : "") + '" data-act="paso" data-step="' + i + '">' +
+        '<span class="n">' + (S.hecho[i] ? "✓" : i + 1) + "</span><span>" + p.nav + "</span></li>"
+      ).join("") +
+      "</ul>" +
+      '<div class="guion-foot">' + ico("spark", 12) + " La IA propone y explica; el dueño aprueba. Ningún asiento se registra sin tu OK.</div>";
+  }
+
+  function renderMain() {
+    const v = viewActual();
+    const p = PASOS[paso];
+    const kpis = kpisDe(v);
+    const head =
+      '<div class="main-head"><div><h2>' + p.titulo + "</h2><p>" + p.sub + "</p></div>" +
+      '<div style="margin-left:auto;display:flex;gap:6px;align-items:center">' +
+      (S.hecho[paso] ? '<span class="badge ok">' + ico("check", 11) + " Hecho</span>" : '<span class="badge warn">Paso ' + (paso + 1) + " de 6</span>") +
+      "</div></div>";
+    const strip =
+      '<dl class="kpis">' +
+      kpis.map((k) =>
+        '<div class="kpi"><dt>' + k[0] + (k[4] ? '<span class="q" title="' + k[4].replace(/"/g, "&quot;") + '">?</span>' : "") + "</dt>" +
+        "<dd>" + k[1] + "</dd>" +
+        (k[2] ? '<dd class="hint ' + (k[3] || "") + '">' + k[2] + "</dd>" : "") +
+        "</div>"
+      ).join("") +
+      "</dl>";
+
+    let cuerpo = "";
+    if (v === "invoices") cuerpo = pantallaFacturas();
+    else if (v === "cobranza") cuerpo = pantallaCobranza();
+    else if (v === "bank") cuerpo = pantallaBanco();
+    else if (v === "stockfisico") cuerpo = pantallaBodega();
+    else if (v === "balance") cuerpo = pantallaBalance();
+    else cuerpo = pantallaPreguntar();
+
+    $("main").innerHTML = head + strip + '<div class="screen">' + cuerpo + "</div>";
+  }
+
+  function pantallaFacturas() {
+    const filas = S.facturas.map((f) =>
+      '<tr class="' + (f.fresh ? "fresh" : "") + '">' +
+      '<td><div class="who"><span class="avatar">' + f.cliente.slice(0, 2).toUpperCase() + "</span><div><b>" + f.cliente + "</b><small>" + f.num + " · " + (f.estado === "pagada" ? "pagada" : "vence en " + (30 - f.dias) + " días") + "</small></div></div></td>" +
+      '<td class="num money">' + fmt(f.monto) + "</td>" +
+      '<td style="text-align:right">' + (f.estado === "pagada" ? '<span class="badge ok">Pagada</span>' : f.dias >= 15 ? '<span class="badge err">' + f.dias + " días</span>" : f.dias === 0 ? '<span class="badge">Al día</span>' : '<span class="badge warn">' + f.dias + " días</span>") + "</td>" +
+      "</tr>"
+    ).join("");
+
+    const form = S.formAbierto
+      ? '<div class="form"><div class="form-grid">' +
+        '<div class="field"><label>Cliente</label><select id="fCli"><option>Clínica del Parque</option><option>Distribuidora Andina</option><option>Hotel Mirador</option></select></div>' +
+        '<div class="field"><label>Monto</label><input id="fMonto" value="$ 4,250" readonly></div>' +
+        '<div class="field"><label>Concepto</label><input value="Catering evento 14 de noviembre" readonly></div>' +
+        '<div class="field"><label>Plazo</label><input value="30 días" readonly></div>' +
+        "</div>" +
+        '<div class="form-foot"><p class="form-note">Queda como cuenta por cobrar y suma a tus ingresos. Partida doble: nada se anota a medias.</p>' +
+        '<div class="right"><button class="btn small ghost" data-act="cancelar-factura">Cancelar</button><button class="btn small primary" data-act="registrar-factura">Registrar factura</button></div></div></div>'
+      : "";
+
+    return (
+      '<div class="panel"><div class="panel-head"><h3>Facturas de noviembre</h3><span class="sub">' + S.facturas.length + " documentos</span>" +
+      '<div class="right">' + (S.formAbierto ? "" : '<button class="btn small primary" data-act="nueva-factura">' + ico("plus", 13) + " Registrar factura</button>") + "</div></div>" +
+      '<div class="panel-body">' + form +
+      "<table><thead><tr><th>Cliente</th><th class=\"num\">Monto</th><th style=\"text-align:right\">Estado</th></tr></thead><tbody>" + filas + "</tbody></table>" +
+      "</div></div>"
+    );
+  }
+
+  function pantallaCobranza() {
+    const filas = porCobrar().map((f) =>
+      '<tr class="' + (f.fresh ? "fresh" : "") + '">' +
+      '<td><div class="who"><span class="avatar">' + f.cliente.slice(0, 2).toUpperCase() + "</span><div><b>" + f.cliente + "</b><small>" + f.num + " · " + (f.dias >= 15 ? f.dias + " días de atraso" : "vence en " + (30 - f.dias) + " días") + "</small></div></div></td>" +
+      '<td class="num money">' + fmt(f.monto) + "</td>" +
+      '<td style="text-align:right">' +
+      (f.cliente === "Clínica del Parque"
+        ? '<button class="btn small primary" data-act="cobrar" data-num="' + f.num + '">Registrar pago</button>'
+        : '<button class="btn small ghost" data-act="recordar" data-num="' + f.num + '">Recordar</button>') +
+      "</td></tr>"
+    ).join("");
+
+    return (
+      '<div class="banner info">' + ico("spark", 13) + "<div><b>La IA ya hizo la cuenta:</b> si registras el pago de la Clínica del Parque, entran " + fmt(4250) + " al banco y esa factura queda saldada. Nada se registra hasta que lo apruebes.</div></div>" +
+      '<div class="panel"><div class="panel-head"><h3>Quién te debe</h3><span class="sub">' + porCobrar().length + " facturas abiertas</span></div>" +
+      '<div class="panel-body">' + (porCobrar().length ? "<table><thead><tr><th>Cliente</th><th class=\"num\">Debe</th><th></th></tr></thead><tbody>" + filas + "</tbody></table>" : '<div class="empty">No te deben nada. Todo cobrado.</div>') + "</div></div>"
+    );
+  }
+
+  function pantallaBanco() {
+    const pend = pendientesBanco();
+    const dudas = sinExplicar();
+    const hechas = S.bancoLineas.filter((l) => l.estado === "registrada").length;
+    const dif = diferenciaBanco();
+
+    const filas = S.bancoLineas.map((l) => {
+      const sub =
+        l.estado === "propuesta"
+          ? "El sistema propone la cuenta"
+          : l.estado === "duda"
+            ? l.id === 3
+              ? "Mismo monto y misma fecha que el del 12: parece cobrado dos veces"
+              : "Está en tu libro; todavía no aparece en el extracto"
+            : "Registrada en el libro";
+      const derecha =
+        l.estado === "propuesta"
+          ? '<span style="display:flex;gap:5px;align-items:center"><span class="chip sug">' + l.cuenta + '</span><button class="btn small" data-act="aprobar" data-id="' + l.id + '">Aprobar</button></span>'
+          : l.estado === "duda"
+            ? '<span class="chip warnchip">' + ico("warn", 10) + " Sin explicar</span>"
+            : '<span class="chip done">' + ico("check", 10) + " " + l.cuenta + "</span>";
+      return (
+        '<div class="bank-row"><span class="date">' + l.fecha + "</span>" +
+        '<span class="det">' + l.detalle + "<small>" + sub + "</small></span>" +
+        '<span class="money ' + (l.monto < 0 ? "neg" : "pos") + '">' + fmt(l.monto) + "</span>" + derecha + "</div>"
+      );
+    }).join("");
+
+    let banner;
+    if (pend.length) {
+      banner =
+        '<div class="banner warn">' + ico("warn", 13) +
+        "<div><b>" + (pend.length === 1 ? "Falta 1 línea por revisar." : "Faltan " + pend.length + " líneas por revisar.") +
+        "</b> Mientras haya pendientes, el saldo del banco no cierra con el libro.</div></div>";
+    } else if (S.difExplicada) {
+      banner =
+        '<div class="banner ok">' + ico("check", 13) +
+        "<div><b>Diferencia explicada.</b> Son " + fmt(-dif) + ": un pago que el banco cobró dos veces y un cheque que todavía no pasa. Tu libro está bien; el banco va un paso atrás.</div></div>";
+    } else if (dif !== 0) {
+      banner = S.explicacionAbierta
+        ? ""
+        : '<div class="banner warn">' + ico("warn", 13) +
+          "<div><b>Ya aprobaste todo, pero sigue sin cuadrar: " + fmt(-dif) + ".</b> No es un error tuyo: " +
+          '<button class="btn small" data-act="explicar" style="margin-left:5px">Explicar diferencia</button></div></div>';
+    } else {
+      banner =
+        '<div class="banner ok">' + ico("check", 13) +
+        "<div><b>El mes cuadra.</b> El extracto del banco y tu libro dan lo mismo. No queda nada suelto.</div></div>";
+    }
+
+    return (
+      '<div class="bank-stats">' +
+      '<span class="chip">Extracto de noviembre · 42 líneas</span>' +
+      '<span class="chip done">37 ya cuadran</span>' +
+      (pend.length ? '<span class="chip sug">' + pend.length + " por revisar</span>" : "") +
+      (dudas.length && !S.difExplicada ? '<span class="chip warnchip">' + dudas.length + " sin explicar</span>" : "") +
+      '<span class="chip ' + (dif === 0 || S.difExplicada ? "done" : "") + '">Diferencia ' + fmt(dif) + "</span>" +
+      "</div>" +
+      banner +
+      (S.explicacionAbierta ? panelExplicacion() : "") +
+      '<div class="panel"><div class="panel-head"><h3>Bandeja bancaria</h3><span class="sub">' + hechas + " de " + S.bancoLineas.length + " revisadas</span>" +
+      '<div class="right"><span class="badge">Solo lectura del banco</span></div></div>' +
+      '<div class="panel-body">' + filas + "</div></div>" +
+      '<p class="form-note" style="margin:10px 2px 0">Las reglas aprenden de lo que apruebas: la próxima vez esa misma línea se clasifica sola. Y si algo no cuadra, te dice de dónde sale.</p>'
+    );
+  }
+
+  /** El momento «cuadró, la explicación no»: la app dice de dónde sale la diferencia. */
+  function panelExplicacion() {
+    return (
+      '<div class="panel explain"><div class="panel-head"><h3>De dónde sale la diferencia</h3>' +
+      '<span class="sub">' + fmt(-diferenciaBanco()) + " explicados, línea por línea</span></div>" +
+      '<div class="panel-body">' +
+      '<div class="why"><b>1 · Un pago cobrado dos veces · ' + fmt(90) + "</b>" +
+      "<span>Papelería El Trazo, 13 de noviembre. Es el mismo pago del 12: mismo monto y misma referencia. Lo cobró el banco; tú no pagaste dos veces. Reclámalo en el banco.</span></div>" +
+      '<div class="why"><b>2 · Un cheque que todavía no pasa · ' + fmt(240) + "</b>" +
+      "<span>Cheque 1043, girado el 28. Está en tu libro desde ese día y todavía no aparece en el extracto. Se acomoda solo cuando el proveedor lo cobre.</span></div>" +
+      '<p class="form-note" style="margin-top:9px">Nada se concilia solo: el libro no se toca hasta que tú lo decidas.</p>' +
+      '<div class="form-foot"><div class="right">' +
+      '<button class="btn small ghost" data-act="cerrar-explicacion">Cerrar</button>' +
+      '<button class="btn small primary" data-act="anotar-explicacion">Anotar la explicación</button>' +
+      "</div></div></div></div>"
+    );
+  }
+
+  function pantallaBodega() {
+    const dif = S.bolsasLibro - S.bolsasContadas;
+    return (
+      '<div class="two">' +
+      '<div class="stock"><div class="lbl">En el libro</div><div class="big">' + S.bolsasLibro + ' <small>bolsas de café</small></div>' +
+      '<div style="margin-top:8px;color:var(--muted);font-size:11px">' + fmt(S.bolsasLibro * CUENTA_BOLSA) + " a costo promedio</div></div>" +
+      '<div class="stock"><div class="lbl">Contado hoy</div><div class="big">' + S.bolsasContadas + ' <small>bolsas</small></div>' +
+      '<div class="stepper"><button data-act="menos" aria-label="Una bolsa menos">−</button><output>' + S.bolsasContadas + "</output><button data-act=\"mas\" aria-label=\"Una bolsa más\">+</button></div>" +
+      "</div></div>" +
+      '<div style="margin-top:11px">' +
+      (dif === 0
+        ? '<div class="banner ok">' + ico("check", 13) + "<div><b>Cuadra con el libro.</b> No hay nada que ajustar.</div></div>"
+        : '<div class="banner warn">' + ico("warn", 13) + "<div><b>Faltan " + dif + " bolsas.</b> Son " + fmt(dif * CUENTA_BOLSA) + ". Al registrar el conteo queda el ajuste en el libro, con su explicación.</div></div>") +
+      '<div class="panel"><div class="panel-head"><h3>Conteo de noviembre</h3><span class="sub">Café de especialidad · bolsa de 5 lb</span>' +
+      '<div class="right"><button class="btn small primary" data-act="conteo"' + (dif === 0 ? " disabled" : "") + ">Registrar conteo</button></div></div>" +
+      '<div class="panel-body"><table><thead><tr><th>Producto</th><th class="num">Libro</th><th class="num">Contado</th><th class="num">Diferencia</th></tr></thead><tbody>' +
+      '<tr><td>Café de especialidad (bolsa 5 lb)</td><td class="num">' + S.bolsasLibro + '</td><td class="num">' + S.bolsasContadas + '</td><td class="num money ' + (dif ? "neg" : "") + '">' + (dif ? "−" + dif : "0") + "</td></tr>" +
+      '<tr><td>Cerámica taza 300 ml</td><td class="num">36</td><td class="num">36</td><td class="num money">0</td></tr>' +
+      '<tr><td>Filtros V60 (caja)</td><td class="num">14</td><td class="num">13</td><td class="num money neg">−1</td></tr>' +
+      "</tbody></table></div></div></div>"
+    );
+  }
+
+  function pantallaBalance() {
+    const A = activos(), P = pasivos(), PN = patrimonio();
+    const linea = (n, v) => '<div class="bal-line"><span>' + n + "</span><b>" + fmt(v) + "</b></div>";
+
+    /* Octubre, para comparar: el cierre muestra solo lo que se movió. */
+    const filasCierre = [
+      ["Bancos", 7400, S.banco, "Cobros del mes"],
+      ["Por cobrar", 1800, S.cartera, "Facturas nuevas"],
+      ["Inventario", 980, S.inventario, "Conteo de bodega"],
+      ["Resultado del mes", 1200, S.resultado, "Ventas menos gastos"]
+    ].filter((r) => r[2] !== r[1]);
+
+    const cierre = filasCierre.length
+      ? "<table><thead><tr><th>Cuenta</th><th class=\"num\">Octubre</th><th class=\"num\">Noviembre</th><th class=\"num\">Cambio</th><th>Qué la movió</th></tr></thead><tbody>" +
+        filasCierre.map((r) => {
+          const d = r[2] - r[1];
+          return (
+            "<tr><td><b>" + r[0] + '</b></td><td class="num">' + fmt(r[1]) + '</td><td class="num money">' + fmt(r[2]) +
+            '</td><td class="num money ' + (d < 0 ? "neg" : "pos") + '">' + (d > 0 ? "+" : "") + fmt(d) +
+            '</td><td><small style="color:var(--dim)">' + r[3] + "</small></td></tr>"
+          );
+        }).join("") + "</tbody></table>"
+      : '<div class="empty">Sin cambios frente a octubre.</div>';
+
+    return (
+      '<div class="panel"><div class="panel-head"><h3>Cierre del mes</h3><span class="sub">Noviembre contra octubre · solo lo que cambió</span></div>' +
+      '<div class="panel-body">' + cierre +
+      '<p class="form-note" style="margin-top:9px">No te muestro las 40 cuentas: solo las que se movieron y qué asiento las movió. Las que no cambiaron no te hacen perder el tiempo.</p>' +
+      "</div></div>" +
+      '<div class="two" style="grid-template-columns:1fr 1fr;margin-top:11px">' +
+      '<div class="panel tight"><div class="panel-head"><h3>Lo que tiene</h3><span class="sub">Activos</span></div><div class="panel-body">' +
+      linea("Caja", S.caja) + linea("Bancos", S.banco) + linea("Por cobrar", S.cartera) + linea("Inventario", S.inventario) + linea("Equipos y mobiliario", S.equipos) +
+      '<div class="bal-total"><span>Total activos</span><b>' + fmt(A) + "</b></div></div></div>" +
+      '<div class="panel tight"><div class="panel-head"><h3>Lo que debe</h3><span class="sub">Pasivos y patrimonio</span></div><div class="panel-body">' +
+      linea("Proveedores", S.proveedores) + linea("IVA por pagar", S.iva) + linea("Tarjeta de crédito", S.tarjeta) +
+      '<div class="bal-total" style="border-top:1px solid var(--border);margin-top:4px;padding-top:7px"><span>Total pasivos</span><b>' + fmt(P) + "</b></div>" +
+      linea("Aportes de los socios", S.aportes) + linea("Resultado del mes", S.resultado) +
+      '<div class="bal-total" style="border-top:1px solid var(--border);margin-top:4px;padding-top:7px"><span>Total patrimonio</span><b>' + fmt(PN) + "</b></div></div></div>" +
+      "</div>" +
+      '<div class="check">' + ico("check", 14) + "<span>Cuadra: activos " + fmt(A) + " = pasivos " + fmt(P) + " + patrimonio " + fmt(PN) + "</span></div>" +
+      '<p class="form-note" style="margin:9px 2px 0">Moneda de esta empresa: dólar (US$). Cada espacio elige la suya —pesos, soles, reales— y todos los números se muestran en ella.</p>'
+    );
+  }
+
+  function pantallaPreguntar() {
+    const respuestas = {
+      gane: "En noviembre ganaste <b>" + fmt(S.resultado) + "</b>: facturaste " + fmt(S.facturado) + " y tuviste " + fmt(S.facturado - S.resultado) + " en costos y gastos. Es la ganancia del mes, antes de impuestos.",
+      debe: (function () {
+        const top = porCobrar().slice().sort((a, b) => b.monto - a.monto)[0];
+        if (!top) return "No te debe nadie: todas las facturas del mes están cobradas.";
+        const otros = porCobrar().filter((f) => f !== top).map((f) => f.cliente + " " + fmt(f.monto));
+        return "El que más te debe es <b>" + top.cliente + "</b>: " + fmt(top.monto) + ", con " + top.dias + " días de atraso." + (otros.length ? " Después: " + otros.join(", ") + "." : "");
+      })(),
+      banco: "En el banco hay <b>" + fmt(S.banco) + "</b>. " + (diferenciaBanco() === 0 ? "El extracto ya cuadra con el libro, no falta nada por revisar." : "Todavía tienes " + pendientesBanco().length + " líneas del extracto sin revisar, por " + fmt(-diferenciaBanco()) + "."),
+      bodega: "En el depósito hay <b>" + S.bolsasLibro + " bolsas de café</b> por " + fmt(S.bolsasLibro * CUENTA_BOLSA) + ". " + (S.bolsasLibro === S.bolsasContadas ? "El conteo cuadró con el libro." : "El último conteo dio " + S.bolsasContadas + " y ya quedó registrada la diferencia.")
+    };
+    const burbujas = S.chat.map((m) => '<div class="bubble ' + (m.de === "yo" ? "me" : "ai") + '">' + m.texto + (m.fuente ? '<span class="src">' + m.fuente + "</span>" : "") + "</div>").join("");
+    return (
+      '<div class="panel"><div class="panel-head"><h3>Pregúntale a tus números</h3><span class="sub">Sin fórmulas, en tus palabras</span></div>' +
+      '<div class="panel-body"><div class="chat" id="chat">' +
+      (burbujas || '<div class="empty">Escribe o toca una pregunta para empezar.</div>') +
+      "</div>" +
+      '<div class="chips">' +
+      '<button class="chip-btn" data-act="preguntar" data-q="gane">¿Cuánto gané este mes?</button>' +
+      '<button class="chip-btn" data-act="preguntar" data-q="debe">¿Quién me debe más?</button>' +
+      '<button class="chip-btn" data-act="preguntar" data-q="banco">¿Cuánta plata tengo en el banco?</button>' +
+      '<button class="chip-btn" data-act="preguntar" data-q="bodega">¿Qué hay en la bodega?</button>' +
+      "</div></div></div>" +
+      '<p class="form-note" style="margin:10px 2px 0">Responde con los números de tu libro, no con inventos: si un dato no está registrado, lo dice.</p>'
+    );
+  }
+
+  function renderFoot() {
+    const p = PASOS[paso];
+    const falta = !S.hecho[paso] && p.accion;
+    $("footbar").innerHTML =
+      '<span class="count">Paso ' + (paso + 1) + " de 6</span>" +
+      (falta ? '<span class="miss">Falta: ' + p.falta + "</span>" : S.hecho[paso] ? '<span class="badge ok" style="margin-left:2px">Listo</span>' : "") +
+      '<div class="right">' +
+      '<button class="btn small ghost" data-act="atras"' + (paso === 0 ? " disabled" : "") + ">Atrás</button>" +
+      (paso < 5
+        ? '<button class="btn small primary" data-act="siguiente">Siguiente: ' + PASOS[paso + 1].nav + " →</button>"
+        : '<button class="btn small" data-act="reiniciar">Volver al inicio</button>') +
+      "</div>";
+  }
+
+  /** El balance solo se mira: se da por visto al llegar. */
+  function marcarPasoVisto() {
+    if (PASOS[paso].mirar) S.hecho[paso] = true;
+  }
+
+  function render() {
+    marcarPasoVisto();
+    renderRail();
+    renderMain();
+    renderGuion();
+    renderFoot();
+    $("mesLabel").textContent = "Noviembre 2026";
+    localizeDOM(document.body);
+  }
+
+  /* ── Avisos ─────────────────────────────────────────────────────────── */
+  let toastTimer = null;
+  function toast(txt) {
+    const el = $("toast");
+    el.textContent = localizeText(txt);
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  /* ── Acciones ───────────────────────────────────────────────────────── */
+  const ACC = {
+    grupo(btn) {
+      const abierto = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!abierto));
+      btn.nextElementSibling.hidden = abierto;
+    },
+    nav(btn) {
+      const v = btn.dataset.view;
+      const i = PASOS.findIndex((p) => p.view === v);
+      if (i >= 0) { paso = i; render(); }
+      else toast("Esta pantalla no entra en el recorrido del demo: el guion va por Facturas, Por cobrar, Banco, Bodega, Balance y Preguntar.");
+    },
+    paso(li) { paso = Number(li.dataset.step); render(); },
+    siguiente() { if (paso < 5) { paso++; render(); } },
+    atras() { if (paso > 0) { paso--; render(); } },
+    tema() {
+      const dark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    },
+    reiniciar() { S = inicio(); paso = 0; detenerAuto(); render(); toast("Demo reiniciado."); },
+    "nueva-factura"() { S.formAbierto = true; render(); },
+    "cancelar-factura"() { S.formAbierto = false; render(); },
+    "registrar-factura"() {
+      S.formAbierto = false;
+      S.facturas.unshift({ num: "FV-1042", cliente: "Clínica del Parque", monto: 4250, estado: "pendiente", dias: 0, fresh: true });
+      S.facturado += 4250;
+      S.cartera += 4250;
+      S.resultado += 4250;
+      S.hecho[0] = true;
+      render();
+      toast("Factura FV-1042 registrada por $ 4,250. Queda por cobrar en 30 días.");
+    },
+    cobrar(btn) {
+      const num = btn.dataset.num;
+      const f = S.facturas.find((x) => x.num === num);
+      if (!f) return;
+      f.estado = "pagada";
+      f.fresh = false;
+      f.dias = 0;
+      S.cartera -= f.monto;
+      S.banco += f.monto;
+      S.pagadoMes += f.monto;
+      S.hecho[1] = true;
+      render();
+      toast("Pago de " + f.cliente + " registrado: " + fmt(f.monto) + " al banco. La factura quedó saldada.");
+    },
+    recordar(btn) {
+      const f = S.facturas.find((x) => x.num === btn.dataset.num);
+      toast("Recordatorio preparado para " + f.cliente + ". Se envía cuando tú lo apruebes.");
+    },
+    aprobar(btn) {
+      const l = S.bancoLineas.find((x) => x.id === Number(btn.dataset.id));
+      if (!l || l.estado !== "propuesta") return;
+      l.estado = "registrada";
+      S.banco += l.monto;
+      S.resultado += l.monto;
+      if (pendientesBanco().length === 0 && S.difExplicada) S.hecho[2] = true;
+      render();
+      toast(
+        pendientesBanco().length === 0
+          ? "Aprobaste las 3 líneas. Pero sigue sin cuadrar: hay " + fmt(-diferenciaBanco()) + " sin explicar."
+          : "Aprobado: " + l.cuenta + " por " + fmt(l.monto) + (pendientesBanco().length === 1 ? ". Queda 1 línea." : ". Quedan " + pendientesBanco().length + " líneas.")
+      );
+    },
+    explicar() {
+      S.explicacionAbierta = true;
+      render();
+      toast("La diferencia tiene nombre y apellido: no es un error de tu libro.");
+    },
+    "cerrar-explicacion"() {
+      S.explicacionAbierta = false;
+      render();
+    },
+    "anotar-explicacion"() {
+      S.explicacionAbierta = false;
+      S.difExplicada = true;
+      S.hecho[2] = true;
+      render();
+      toast("Diferencia explicada y anotada. El libro queda como está: la explicación va con el asiento.");
+    },
+    mas() { S.bolsasContadas = Math.min(S.bolsasLibro + 2, S.bolsasContadas + 1); render(); },
+    menos() { S.bolsasContadas = Math.max(0, S.bolsasContadas - 1); render(); },
+    conteo() {
+      const dif = S.bolsasLibro - S.bolsasContadas;
+      if (!dif) return;
+      S.inventario -= dif * CUENTA_BOLSA;
+      S.resultado -= dif * CUENTA_BOLSA;
+      S.bolsasLibro = S.bolsasContadas;
+      S.hecho[3] = true;
+      render();
+      toast("Conteo registrado. Se ajustaron " + dif + " bolsas (" + fmt(dif * CUENTA_BOLSA) + ") en el libro.");
+    },
+    preguntar(btn) {
+      const q = btn.dataset.q;
+      const preguntas = {
+        gane: "¿Cuánto gané este mes?",
+        debe: "¿Quién me debe más?",
+        banco: "¿Cuánta plata tengo en el banco?",
+        bodega: "¿Qué hay en la bodega?"
+      };
+      S.chat.push({ de: "yo", texto: preguntas[q] });
+      S.hecho[5] = true;
+      render();
+      const respuestas = {
+        gane: "En noviembre ganaste <b>" + fmt(S.resultado) + "</b>: facturaste " + fmt(S.facturado) + " y tuviste " + fmt(S.facturado - S.resultado) + " en costos y gastos.",
+        debe: (function () {
+          const top = porCobrar().slice().sort((a, b) => b.monto - a.monto)[0];
+          if (!top) return "No te debe nadie: todas las facturas del mes están cobradas.";
+          const otros = porCobrar().filter((f) => f !== top).map((f) => f.cliente + " " + fmt(f.monto));
+          return "El que más te debe es <b>" + top.cliente + "</b>: " + fmt(top.monto) + ", con " + top.dias + " días de atraso." + (otros.length ? " Después: " + otros.join(", ") + "." : "");
+        })(),
+        banco: "En el banco hay <b>" + fmt(S.banco) + "</b>. " + (diferenciaBanco() === 0 ? "El extracto ya cuadra con el libro." : "Todavía hay " + pendientesBanco().length + " líneas del extracto sin revisar."),
+        bodega: "En el depósito hay <b>" + S.bolsasLibro + " bolsas de café</b> por " + fmt(S.bolsasLibro * CUENTA_BOLSA) + "."
+      };
+      setTimeout(() => {
+        S.chat.push({ de: "ia", texto: respuestas[q], fuente: "Leído de tu libro · noviembre 2026" });
+        render();
+      }, 520);
+    },
+    auto() { auto ? detenerAuto() : arrancarAuto(); }
+  };
+
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("[data-act]");
+    if (!el) return;
+    const act = el.dataset.act;
+    if (act === "auto") { ACC.auto(); return; }
+    if (auto && act !== "tema" && act !== "reiniciar") detenerAuto();
+    if (ACC[act]) ACC[act](el);
+  });
+
+  /* ── Reproducción automática ────────────────────────────────────────── */
+  function detenerAuto() {
+    auto = false;
+    clearTimeout(autoTimer);
+    const b = $("autoBtn");
+    if (b) b.textContent = localizeText("▶ Reproducir solo");
+  }
+  function arrancarAuto() {
+    auto = true;
+    $("autoBtn").textContent = localizeText("❚❚ Pausar");
+    paso = 0; S = inicio(); render();
+    const guion = [
+      () => ACC["registrar-factura"](),
+      () => ACC.cobrar(document.querySelector('[data-act="cobrar"]')),
+      () => { ACC.aprobar(document.querySelector('[data-act="aprobar"]')); },
+      () => ACC.conteo(),
+      () => {},
+      () => ACC.preguntar(document.querySelector('[data-act="preguntar"]'))
+    ];
+    let i = 0;
+    function tick() {
+      if (!auto) return;
+      if (i > 0 && i <= 3 && PASOS[i - 1].view === "bank") {
+        // en el banco hay tres líneas: se aprueban de a una y después se explica la diferencia
+        const btn = document.querySelector('[data-act="aprobar"]');
+        if (btn) { ACC.aprobar(btn); autoTimer = setTimeout(tick, 1400); return; }
+        const exp = document.querySelector('[data-act="explicar"]');
+        if (exp) { ACC.explicar(); autoTimer = setTimeout(tick, 2800); return; }
+        const anotar = document.querySelector('[data-act="anotar-explicacion"]');
+        if (anotar) { ACC["anotar-explicacion"](); autoTimer = setTimeout(tick, 1800); return; }
+      }
+      if (i >= guion.length) {
+        autoTimer = setTimeout(() => { paso = 0; S = inicio(); render(); if (auto) tick0(); }, 3600);
+        return;
+      }
+      if (i > 0) { paso = Math.min(5, i); render(); }
+      autoTimer = setTimeout(() => {
+        if (!auto) return;
+        try { guion[i](); } catch (err) { /* el guion sigue */ }
+        i++;
+        autoTimer = setTimeout(tick, 2200);
+      }, i === 0 ? 900 : 1800);
+    }
+    function tick0() { i = 0; tick(); }
+    tick();
+  }
+
+  // Cursor visible solo para grabar el video (no lo usa nadie en la web).
+  if (new URLSearchParams(location.search).get("cursor") === "1") {
+    const dot = document.createElement("div");
+    dot.className = "icursor";
+    document.body.appendChild(dot);
+    let vivo = false;
+    let quieto = null;
+    const mover = (e) => {
+      dot.style.left = e.clientX + "px";
+      dot.style.top = e.clientY + "px";
+      if (!vivo) { vivo = true; dot.classList.add("on"); }
+      clearTimeout(quieto);
+      quieto = setTimeout(() => dot.classList.remove("on"), 1600);
+    };
+    document.addEventListener("mousemove", mover);
+    document.addEventListener("mousedown", () => dot.classList.add("down"));
+    document.addEventListener("mouseup", () => dot.classList.remove("down"));
+  }
+
+  if (new URLSearchParams(location.search).get("embed") === "1") {
+    document.body.classList.add("embed");
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

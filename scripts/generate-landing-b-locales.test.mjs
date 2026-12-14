@@ -66,6 +66,30 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector('[data-lhref="/casos-de-uso"]')?.getAttribute("href")).toBe("/en/casos-de-uso");
   });
 
+  it("links to the standalone accounting demo and embeds it in the accounting section in both locales", () => {
+    for (const locale of ["es", "en"]) {
+      const document = documentFor(locale);
+      const links = [...document.querySelectorAll("[data-accounting-demo-link]")];
+      const frame = document.querySelector("#contabilidad iframe[data-accounting-demo-frame]");
+
+      expect(links).toHaveLength(2);
+      expect(links.map((link) => link.getAttribute("href"))).toEqual(
+        Array(2).fill(`/contabilidad/demo-contabilidad.html?lang=${locale}`),
+      );
+      expect(links.map((link) => link.textContent.trim())).toEqual(
+        locale === "en" ? ["View demo", "Open the full demo"] : ["Ver el demo", "Ver el demo completo ↗"],
+      );
+      expect(frame?.getAttribute("src")).toBe(`/contabilidad/demo-contabilidad.html?embed=1&lang=${locale}`);
+      expect(frame?.getAttribute("title")).toBe(
+        locale === "en" ? "Interactive accounting demo for Café Nativa" : "Demo interactivo de contabilidad de TS para Café Nativa",
+      );
+      expect(frame?.getAttribute("loading")).toBe("lazy");
+      expect(frame?.getAttribute("style")).toContain("height:700px");
+      expect(document.querySelector('#capacidades .dcard[href*="demo-contabilidad"]')).toBeNull();
+      expect(document.querySelector('#capacidades .dcard[href="/landing-b/demos/demo-contexto.html"]')).not.toBeNull();
+    }
+  });
+
   it("removes the Private Browser and Your Files sections while keeping the section bar horizontally scrollable", () => {
     for (const locale of ["es", "en"]) {
       const document = documentFor(locale);
