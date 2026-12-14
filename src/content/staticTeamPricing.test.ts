@@ -9,11 +9,11 @@ describe("Team on the actual static production landing", () => {
   it("publishes the approved announcement without enabling checkout or signup", () => {
     expect(card).toContain("$59");
     expect(card).toContain("USD / empleado / mes");
-    expect(card).toContain("$59 USD por empleado al mes. Pro y Max no cambian. Hoy Team permite conectar equipos y gestionar invitaciones; el checkout de Stripe llegará en el lanzamiento.");
+    expect(card).toContain("$59 USD por empleado al mes. Pro y Max no cambian. El pago de Team es por Stripe. Toda cuenta nueva inicia automáticamente la prueba Team de 7 días (168 horas), sin tarjeta.");
     expect(card).toContain("Para equipos de 1 a 64 personas");
     expect(card).toContain("Cada integrante conserva sus espacios privados separados");
-    expect(card).toContain("La transferencia de conversaciones y documentos llegará en el lanzamiento");
-    expect(card).toContain("Checkout de Stripe previsto para el lanzamiento");
+    expect(card).toContain("Compartir conversaciones revisadas ya está disponible; el pago de Team es por Stripe");
+    expect(card).toContain("Checkout de Stripe disponible hoy: $59 USD por empleado al mes");
     expect(card).toContain("Disponible para conectar equipos y gestionar invitaciones.");
     expect(card).not.toContain("toda cuenta nueva iniciará automáticamente una prueba Team");
     expect(card).not.toContain("no habrá cobro automático");
@@ -30,8 +30,8 @@ describe("Team on the actual static production landing", () => {
       if (!text || text === "Team" || text === "$59") continue;
       expect(i18n).toContain(JSON.stringify(text) + ": ");
     }
-    expect(i18n).toContain("Team currently supports connecting teams and managing invitations; Stripe checkout is planned for launch.");
-    expect(i18n).toContain("Conversation and document transfer is planned for launch");
+    expect(i18n).toContain("Team billing is through Stripe. Every new account automatically starts a 7-day (168-hour) Team trial, with no card.");
+    expect(i18n).toContain("Reviewed conversations are available to share; Team billing is through Stripe.");
     expect(i18n).toContain("Available for connecting teams and managing invitations.");
     expect(i18n).toContain("For teams of 1–64 people");
   });
