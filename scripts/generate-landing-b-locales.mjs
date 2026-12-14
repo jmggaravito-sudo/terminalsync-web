@@ -174,6 +174,19 @@ export function renderLandingLocale(sourceHtml, i18nSource, locale) {
     const frame = card.querySelector("iframe");
     if (frame) frame.setAttribute("src", demoUrl);
   });
+  document.querySelectorAll("[data-accounting-demo-en]").forEach((element) => {
+    if (locale === "en") element.textContent = element.getAttribute("data-accounting-demo-en") || element.textContent;
+  });
+  document.querySelectorAll("[data-accounting-demo-link]").forEach((link) => {
+    link.setAttribute("href", `/contabilidad/demo-contabilidad.html?lang=${locale}`);
+    const label = link.getAttribute(locale === "en" ? "data-accounting-demo-label-en" : "data-accounting-demo-label-es");
+    if (label) link.textContent = label;
+  });
+  document.querySelectorAll("[data-accounting-demo-frame]").forEach((frame) => {
+    frame.setAttribute("src", `/contabilidad/demo-contabilidad.html?embed=1&lang=${locale}`);
+    const title = frame.getAttribute(locale === "en" ? "data-accounting-demo-title-en" : "data-accounting-demo-title-es");
+    if (title) frame.setAttribute("title", title);
+  });
   document.querySelectorAll("[data-live-search] .tile img").forEach((image) => {
     const alt =
       image.getAttribute(locale === "en" ? "data-alt-en" : "data-alt-es") ||
