@@ -61,6 +61,31 @@ Plugin runs follow `docs/integration-loop-two-pr-policy.md`: **landing PR first,
 
 ## Run log
 
+### 2026-12-14 — automated run, no focus input given
+
+**Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-evaluated, `available` skill, picked so the connector's verbatim tools feed the skill's actual input (no invented capability). Both connectors are the **TS-curated community MCPs** over official invoicing APIs (`marketplaceSource: "ts-curated"`) — pieces already past the Connector Loop gate and serving the ES/MX empresario market the catalog had no plugin for:
+
+- **quipu** (`operations`) — Quipu connector (TS community MCP over the Quipu v1 API: contacts, income invoices, book entries; writes confirmation-gated under Veri*Factu) + Overdue Invoice Chaser (`cobros-vencidos`). The connector's own doc example is the job — *"Find the client Fisioterapia Ana and tell me if she has unpaid invoices."* — and its read tools (`list_contacts` filtered by tax_id/kind/country/email, `list_invoices` by `q`/`period`, `get_invoice` with lines) supply exactly what the skill asks for (client, amount, number, due date, days late). Disclosed in the body: the connector has **no send tool** — the owner sends the drafted ladder from their own email/WhatsApp (unlike the PayPal pack, which has `send_invoice_reminder`); finding the overdue ones is search, not a dedicated overdue filter; a chase never creates an invoice (the invoice already exists) so this pack only reads; and the pack is a community project, not endorsed by Quipu/TeamSystem.
+- **facturapi** (`sales`) — Facturapi connector (TS community MCP over the Facturapi v2 API: customers, CFDI 4.0 invoices; `create_invoice` with `sk_live_` requires the separate `confirm_stamp_sat=true` confirmation, `status: "draft"` stamps nothing) + Quotes & Estimates (`cotizaciones`). The connector's own doc example is the job — *"Create a draft invoice for XABI010101: two consulting hours at $850 plus VAT."* — and the draft CFDI is the honest landing surface for the quote: it doesn't stamp or reach the SAT until the owner converts it after acceptance. Mirrors the shipped `siigo` + `cotizaciones` shape. Disclosed in the body: Facturapi has no quote object and **no product-catalog tool in this connector version** (README: product writes left out), so the price reference comes from invoice history or what the owner dictates — the skill never invents a price; stamping is irreversible (credit memo only) and is treated as a per-invoice decision; test keys never reach the SAT; community project, not endorsed by Facturapi.
+
+**Deferred / SKIP, documented for the other Loops:**
+
+- **holded + cobros-vencidos** — unchanged from 2026-10-19: the connector's docs publish no flat tool list, so the pairing still can't be written with verbatim-tool evidence.
+- **mercado-pago + cobros-vencidos** — standing rejection (2026-10-19): no invoice object in the documented tools. Also not pursued for `ltv-cohortes` this run: the documented toolset (`search_payments`, `get_order`, `create_application`, `save_webhook`, `quality_checklist`, …) is dev-integration tooling around payments, not a customer purchase-history surface.
+- **brevo** — connector `available` (193 tools across 27 modules) but no publishable skill pairs email marketing: `lifecycle-email` still `catalogReady: false` and `copywriter` still `soon` + `hidden` (re-verified via frontmatter this run). Skill Loop task.
+- **conekta** — connector still `status: soon` (endpoint NXDOMAIN per SOURCES.md, re-verified 2026-10-25) → no Plugin until it flips.
+- **factorial** — connector `status: soon` → no Plugin.
+- **fintoc** — connector `available`, but its documented surface (payment intents, subscriptions, movements; invoices are create/finalize/annul, and *paying* an invoice is dashboard-only per the vendor's own exclusion list) has no overdue-invoice lookup, so pairing `cobros-vencidos` would overclaim. Skill Loop candidate: a collections skill built on what Fintoc actually exposes.
+- **wompi + cobros-vencidos** — rejected: the connector's surface is transactions + payment links (4 tools); there is no invoice record (client, invoice number, due date, days late) — the skill's required input doesn't exist there. Same shape as the mercado-pago rejection.
+- **fijacion-de-precios** — no connector supplies the per-product cost data it needs: quipu's book entries are accounting-level, not per-product costs, and facturapi has no product tooling this version. Deferred until a connector with a real cost/price surface ships.
+- Standing blockers re-verified via frontmatter (unchanged): `lifecycle-email`, `meeting-notes`, `brand-guidelines`, `brand-voice`, `referral-program`, `notebooklm-source-architect` still `catalogReady: false`; `email-drafter`, `copywriter`, `deep-research`, `learn`, `slack-summarizer` still `soon` + `hidden` → typeform, bird, calendly, zoom, canva, intercom, kit, klaviyo remain Skill Loop tasks.
+
+**Logos:** no new debt. Both plugins embed their connector's committed PNG in `public/plugins/<slug>.svg` (`quipu.png` 180×180, `facturapi.png` 48×48) — same embed pattern as `tiendanube`. No entry added to "Logos pendientes".
+
+Validation: `npm test -- --run src/lib/plugins.integrity.test.ts src/lib/plugins.test.ts src/lib/logoAssets.test.ts` (17/17 pass) + `tsc --noEmit` (clean).
+
+App PR: no aplica — la app consume el catálogo. Both reuse shapes the desktop already renders: plain `connectorSlug` + `skillSlugs` composition over npx+secret connectors (like `square` in `seo-audit` / `firecrawl`), which the generic plugin renderer handles.
+
 ### 2026-10-19 — automated run, no focus input given
 
 **Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-evaluated, `available` skill, picked so the connector's verbatim tools feed the skill's actual steps (no invented capability):
