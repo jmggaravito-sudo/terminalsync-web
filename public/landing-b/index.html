@@ -128,7 +128,9 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 /* ── barra de secciones pegajosa ── */
 .subnav{position:sticky;top:66px;z-index:30;background:var(--pane-2);backdrop-filter:blur(12px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .subnav-in{display:flex;align-items:center;gap:4px;height:54px;position:relative}
-.subnav-scroll{display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.subnav-scroll{display:flex;align-items:center;flex:1;min-width:0;gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.subnav-scroll a{flex:none;scroll-snap-align:start}
+.subnav-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}
 .subnav-scroll::-webkit-scrollbar{display:none}
 .subnav-in::-webkit-scrollbar{display:none}
 .subnav a{height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;font-size:14px;font-weight:550;color:var(--fg-2);white-space:nowrap}
@@ -500,16 +502,14 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 
 <div class="subnav">
   <div class="wrap subnav-in">
-    <div class="subnav-scroll">
+    <div class="subnav-scroll" tabindex="0" role="region" aria-label="Secciones de la página">
     <a href="#capacidades" class="on">Explora los demos</a>
     <a href="#integraciones">+800 conectores</a>
     <a href="#prospeccion">Prospección</a>
     <a href="#inbox">Inbox</a>
-    <a href="#navegador">Navegador privado</a>
     <a href="#estudio">Estudio creativo</a>
     <a href="#meta">Meta Ads</a>
     <a href="#contabilidad">Contabilidad</a>
-    <a href="#archivos">Tus archivos</a>
     <a href="#memoria">Memoria</a>
     <a href="#team">Team</a>
     <a href="#precios">Precios</a>
@@ -759,37 +759,6 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
-<section class="sec" id="navegador">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Navegador privado integrado</span>
-      <h2>Tu navegador, dentro de cada workspace.</h2>
-      <p class="sub">Cada espacio de trabajo tiene su propia ventana de navegación aislada, con el nombre del proyecto. Sin mezclar pestañas: cada workspace navega en su propio rincón.</p>
-    </div>
-    <div class="split rev">
-      <div class="split-tx">
-        <p class="product-label">Navegador privado integrado</p>
-        <ul class="split-list">
-          <li><b>Entra donde ya tienes sesión.</b> Usa tu perfil habitual con tus cuentas ya logueadas. TS nunca ve tus contraseñas ni tus cuentas.</li>
-          <li><b>Abre una página en un clic.</b> Las páginas de tu biblioteca se abren vivas en ese espacio, con barra de URL.</li>
-          <li><b>Guarda lo que navegas como contexto.</b> Importa una página abierta directamente al espacio, sin copiar y pegar.</li>
-          <li><b>Busca describiendo, no adivinando.</b> Di qué sitio buscas, el país y el idioma para encontrar candidatos.</li>
-          <li><b>Todo se cierra limpio.</b> Al cerrar el espacio, tu navegador principal queda exactamente como estaba.</li>
-        </ul>
-      </div>
-      <div class="win">
-        <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Proyecto Norte · ventana privada</span></div>
-        <div style="padding:16px;display:grid;gap:12px">
-          <div class="file"><span class="ext">URL</span>https://proveedor.example/catalogo<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">Sesión activa</span></div>
-          <div style="min-height:150px;border:1px solid var(--line);border-radius:var(--r);background:linear-gradient(145deg,#f7f5ff,#fff 58%,#eef8f5);padding:22px;display:grid;align-content:center;gap:10px">
-            <b style="font-size:17px">Catálogo del proveedor</b><span style="font-size:13px;color:var(--fg-2)">Esta ventana pertenece solo a Proyecto Norte.</span><span class="cc act" style="width:max-content">Guardar en Contexto</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <section class="sec alt" id="estudio">
   <div class="wrap">
     <div class="head">
@@ -894,40 +863,6 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <article class="card"><h3>Multiempresa, multimoneda y privada</h3><p>Separa empresas en pesos o dólares. Todo queda cifrado en tu equipo y puedes exportarlo a Excel cuando quieras.</p></article>
     </div>
     <p class="price-note">Ningún robot mueve tu plata: toda conciliación bancaria la aprueba el dueño. Impuestos y nómina llegarán en próximas etapas.</p>
-  </div>
-</section>
-
-<section class="sec alt" id="archivos">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Tus archivos, donde ya viven</span>
-      <h2>No vuelvas a subir un archivo dos veces.</h2>
-      <p class="sub">Conecta la carpeta de tu proyecto una sola vez. TS entiende tus documentos, recuerda el contexto y trabaja siempre sobre la versión más reciente. No llevas tus archivos a la IA: la IA llega hasta donde ya trabajas.</p>
-    </div>
-    <div class="split rev">
-      <div class="split-tx">
-        <ul class="split-list">
-          <li><b>Conecta una sola vez.</b> Carpetas del equipo, Google Drive, iCloud o un repositorio.</li>
-          <li><b>Siempre la última versión.</b> Si cambias el archivo, la IA ya lo sabe.</li>
-          <li><b>Lo que se guarda va cifrado</b> a tu propia nube, no a la nuestra.</li>
-        </ul>
-      </div>
-      <div class="win">
-        <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">/proyectos/Martínez</span></div>
-        <div style="padding:22px;display:grid;gap:10px">
-          <div class="mock" style="position:static;inset:auto;border:none;padding:0;gap:10px">
-            <div class="file"><span class="ext">DOC</span>Propuesta.docx<span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--violet-ink)">v. actual</span></div>
-            <div class="file"><span class="ext">XLS</span>Presupuesto.xlsx<span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--violet-ink)">v. actual</span></div>
-            <div class="file"><span class="ext">PDF</span>Contrato.pdf<span style="margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--violet-ink)">v. actual</span></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:10px;margin:4px 0"><span style="flex:1;height:1px;background:var(--line)"></span><span style="font-family:var(--mono);font-size:10.5px;color:var(--fg-3)">conectada una vez</span><span style="flex:1;height:1px;background:var(--line)"></span></div>
-          <div style="display:flex;align-items:center;gap:11px;padding:13px 15px;border:1px solid var(--violet);border-radius:var(--r);background:var(--violet-soft)">
-            <span style="width:30px;height:30px;border-radius:var(--r-sm);background:var(--violet);color:#fff;display:grid;place-items:center;flex:none"><i data-lucide="sparkles" width="15" height="15"></i></span>
-            <span><b style="display:block;font-size:14px">TS</b><span style="font-size:12.5px;color:var(--fg-2)">lee la última versión, sin subir nada</span></span>
-          </div>
-        </div>
-      </div>
-    </div>
   </div>
 </section>
 

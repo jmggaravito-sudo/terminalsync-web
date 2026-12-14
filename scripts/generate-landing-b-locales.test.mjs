@@ -50,12 +50,10 @@ describe("localized static Landing B artifacts", () => {
     expect(document.body.textContent).not.toMatch(/TerminalSync|Terminal Sync/);
     expect(document.querySelector("#windows h2")?.textContent).toBe("Windows is in active development.");
     expect(document.querySelector("#prospeccion h2")?.textContent).toBe("Find your next customer before your competition does.");
-    expect(document.querySelector("#navegador .eyebrow")?.textContent).toBe("Built-in private browser");
     expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Complete double-entry accounting in one place — without being an accountant.");
-    expect(document.querySelector("#plan-team .price-note")?.textContent || document.querySelector("#team .price-note")?.textContent).toContain("Currently supports connecting teams");
-    expect(document.querySelector("#plan-team .for")?.textContent).toContain("Team currently supports connecting teams and managing invitations");
+    expect(document.querySelector("#plan-team .price-note")?.textContent || document.querySelector("#team .price-note")?.textContent).toContain("Today it supports connecting teams and managing invitations");
+    expect(document.querySelector("#plan-team .for")?.textContent).toContain("Every new account automatically starts a 7-day (168-hour) Team trial");
     expect(document.querySelector(".final .plat")?.textContent).toContain("Windows is in active development");
-    expect(document.querySelector("#archivos .win .t")?.textContent).toContain("/projects/Martínez");
     expect(document.body.textContent).not.toMatch(/Activepieces|\bTreg\b|\bEgo(?: Lite)?\b/i);
     expect(document.querySelector('link[rel="canonical"]')?.href).toBe("https://terminalsync.ai/en");
     expect(document.querySelector('link[rel="alternate"][hreflang="en"]')?.href).toBe("https://terminalsync.ai/en");
@@ -66,6 +64,22 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector('meta[name="robots"]')).toBeNull();
     expect(document.querySelector('.lang a[data-lang="en"]')?.getAttribute("href")).toBe("/en");
     expect(document.querySelector('[data-lhref="/casos-de-uso"]')?.getAttribute("href")).toBe("/en/casos-de-uso");
+  });
+
+  it("removes the Private Browser and Your Files sections while keeping the section bar horizontally scrollable", () => {
+    for (const locale of ["es", "en"]) {
+      const document = documentFor(locale);
+      const styles = [...document.querySelectorAll("style")].map((style) => style.textContent).join("\n");
+
+      expect(document.querySelector("#navegador")).toBeNull();
+      expect(document.querySelector("#archivos")).toBeNull();
+      expect(document.querySelector('.subnav-scroll a[href="#navegador"]')).toBeNull();
+      expect(document.querySelector('.subnav-scroll a[href="#archivos"]')).toBeNull();
+      expect(document.querySelector(".subnav-scroll")?.getAttribute("tabindex")).toBe("0");
+      expect(document.querySelector(".subnav-scroll")?.getAttribute("aria-label")).toBe(locale === "en" ? "Page sections" : "Secciones de la página");
+      expect(styles).toMatch(/\.subnav-scroll\{[^}]*flex-wrap:\s*nowrap[^}]*overflow-x:\s*auto/);
+      expect(styles).toMatch(/\.subnav-scroll a\{[^}]*flex:\s*none/);
+    }
   });
 
   it("shows all three pricing plans side by side on desktop and keeps the menu accessible on narrow screens", () => {
