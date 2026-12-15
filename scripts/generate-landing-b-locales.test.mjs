@@ -90,6 +90,31 @@ describe("localized static Landing B artifacts", () => {
     }
   });
 
+  it("renders continuous integration logo rows with reduced-motion and accessibility support", () => {
+    for (const locale of ["es", "en"]) {
+      const document = documentFor(locale);
+      const marquee = document.querySelector("#integraciones #ap-fallback.logo-marquee");
+      const tracks = [...(marquee?.querySelectorAll(".logo-track") ?? [])];
+      const styles = [...document.querySelectorAll("style")].map((style) => style.textContent).join("\n");
+
+      expect(tracks).toHaveLength(2);
+      expect(tracks[0]?.classList.contains("logo-track--left")).toBe(true);
+      expect(tracks[1]?.classList.contains("logo-track--right")).toBe(true);
+      for (const track of tracks) {
+        const rows = [...track.querySelectorAll(".tiles-row")];
+        expect(rows).toHaveLength(2);
+        expect(rows[0]?.querySelectorAll(".tile img")).toHaveLength(9);
+        expect(rows[1]?.querySelectorAll('.tile img[alt=""]')).toHaveLength(9);
+        expect(rows[1]?.getAttribute("aria-hidden")).toBe("true");
+      }
+      expect(styles).toContain(".logo-track--left{animation:logo-left 58s linear infinite}");
+      expect(styles).toContain(".logo-track--right{animation:logo-right 58s linear infinite}");
+      expect(styles).toContain(".logo-marquee:hover .logo-track,.logo-marquee:focus-within .logo-track{animation-play-state:paused}");
+      expect(styles).toContain('@media (prefers-reduced-motion:reduce)');
+      expect(styles).toContain('.logo-track .tiles-row[aria-hidden="true"]{display:none}');
+    }
+  });
+
   it("removes the Private Browser and Your Files sections while keeping the section bar horizontally scrollable", () => {
     for (const locale of ["es", "en"]) {
       const document = documentFor(locale);
