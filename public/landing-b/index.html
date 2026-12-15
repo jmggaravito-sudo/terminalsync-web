@@ -257,20 +257,24 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .tile{width:62px;height:62px;flex:none;border-radius:15px;background:var(--surface);border:1px solid var(--line);display:grid;place-items:center;transition:transform .18s ease,border-color .18s ease}
 .tile img{width:28px;height:28px}
 .tile:hover{transform:translateY(-3px);border-color:var(--fg-3)}
-.tile.edge{opacity:.38}
-@media (max-width:720px){.tile.edge{display:none}.tile{width:52px;height:52px;border-radius:13px}.tile img{width:23px;height:23px}.tiles-row{flex-wrap:wrap}}
-/* ── Catálogo de conectores nativos de TS ── */
-.ap-marquee{max-width:1080px;margin:34px auto 0;overflow:hidden;
+@media (max-width:720px){.tile{width:52px;height:52px;border-radius:13px}.tile img{width:23px;height:23px}.tiles-row{flex-wrap:wrap}}
+/* ── Logos de integraciones: cintas continuas en sentidos opuestos ── */
+.logo-marquee{max-width:1080px;margin:44px auto 0;overflow:hidden;display:flex;flex-direction:column;gap:14px;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
   mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.ap-row{display:flex;gap:14px;width:max-content;padding:2px 0}
-.ap-row+.ap-row{margin-top:14px}
-.ap-row--l{animation:ap-left 58s linear infinite}
-.ap-row--r{animation:ap-right 58s linear infinite}
-@keyframes ap-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@keyframes ap-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.ap-marquee:hover .ap-row{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){.ap-row--l,.ap-row--r{animation:none}}
+.logo-track{display:flex;align-self:flex-start;align-items:center;width:max-content;flex:none}
+.logo-track .tiles-row{width:max-content;flex:none;justify-content:flex-start;flex-wrap:nowrap;padding:2px 14px 2px 0}
+.logo-track--left{animation:logo-left 58s linear infinite}
+.logo-track--right{animation:logo-right 58s linear infinite}
+@keyframes logo-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes logo-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.logo-marquee:hover .logo-track,.logo-marquee:focus-within .logo-track{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){
+  .logo-track--left,.logo-track--right{animation:none}
+  .logo-track .tiles-row[aria-hidden="true"]{display:none}
+  .logo-marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+}
+/* ── Catálogo de conectores nativos de TS ── */
 .ap-tile{width:112px;padding:13px 8px 10px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;flex:none;transition:border-color .18s ease,transform .18s ease}
 .ap-tile:hover{transform:translateY(-3px);border-color:var(--fg-3)}
 .ap-tile .nm{font-size:11.5px;font-weight:600;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
@@ -613,28 +617,54 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <div class="stack-card"><span>Editores de imagen y video</span><b>Estudio creativo con cotización previa antes de generar.</b></div>
       <div class="stack-card"><span>Automatizadores complejos</span><b>+800 conectores nativos de TS, listos sin configurar código.</b></div>
     </div>
-    <div class="tiles-rows" id="ap-fallback">
-      <div class="tiles-row">
-        <span class="tile"><img src="https://cdn.simpleicons.org/meta" alt="Meta" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/facebook" alt="Facebook" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/instagram" alt="Instagram" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/whatsapp" alt="WhatsApp" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/gmail" alt="Gmail" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/googledrive" alt="Google Drive" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/googlesheets" alt="Google Sheets" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/notion/565b64" alt="Notion" /></span>
-        <span class="tile edge"><img src="https://cdn.simpleicons.org/stripe" alt="Stripe" /></span>
+    <div class="logo-marquee" id="ap-fallback">
+      <div class="logo-track logo-track--left">
+        <div class="tiles-row">
+          <span class="tile"><img src="https://cdn.simpleicons.org/meta" alt="Meta" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/facebook" alt="Facebook" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/instagram" alt="Instagram" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/whatsapp" alt="WhatsApp" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/gmail" alt="Gmail" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googledrive" alt="Google Drive" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googlesheets" alt="Google Sheets" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/notion/565b64" alt="Notion" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/stripe" alt="Stripe" /></span>
+        </div>
+        <div class="tiles-row" aria-hidden="true">
+          <span class="tile"><img src="https://cdn.simpleicons.org/meta" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/facebook" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/instagram" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/whatsapp" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/gmail" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googledrive" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googlesheets" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/notion/565b64" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/stripe" alt="" /></span>
+        </div>
       </div>
-      <div class="tiles-row">
-        <span class="tile edge"><img src="https://cdn.simpleicons.org/telegram" alt="Telegram" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/googlecalendar" alt="Google Calendar" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/airtable" alt="Airtable" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/github/565b64" alt="GitHub" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/supabase" alt="Supabase" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/postgresql" alt="PostgreSQL" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/webflow" alt="Webflow" /></span>
-        <span class="tile"><img src="https://cdn.simpleicons.org/googlemaps" alt="Google Maps" /></span>
-        <span class="tile edge"><img src="https://cdn.simpleicons.org/brave" alt="Brave Search" /></span>
+      <div class="logo-track logo-track--right">
+        <div class="tiles-row">
+          <span class="tile"><img src="https://cdn.simpleicons.org/telegram" alt="Telegram" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googlecalendar" alt="Google Calendar" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/airtable" alt="Airtable" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/github/565b64" alt="GitHub" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/supabase" alt="Supabase" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/postgresql" alt="PostgreSQL" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/webflow" alt="Webflow" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googlemaps" alt="Google Maps" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/brave" alt="Brave Search" /></span>
+        </div>
+        <div class="tiles-row" aria-hidden="true">
+          <span class="tile"><img src="https://cdn.simpleicons.org/telegram" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googlecalendar" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/airtable" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/github/565b64" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/supabase" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/postgresql" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/webflow" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/googlemaps" alt="" /></span>
+          <span class="tile"><img src="https://cdn.simpleicons.org/brave" alt="" /></span>
+        </div>
       </div>
     </div>
     <p style="text-align:center;margin-top:30px"><button class="btn btn-ghost btn-sm" type="button" data-dialog-open="connectorsDialog">Explorar los +800 conectores disponibles →</button></p>
