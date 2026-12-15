@@ -1182,7 +1182,9 @@
   }
 
   window.TS_setLang = apply;
-  window.TS_getLang = function () { return current; };
+  window.TS_getLang = function () { return current; 
+    "SIN TARJETA DE CRÉDITO · SIN COBRO AUTOMÁTICO": "NO CREDIT CARD REQUIRED · NO AUTOMATIC CHARGE",
+};
 
   document.addEventListener('DOMContentLoaded', function () {
     // The path wins over stored preferences; the document lang covers direct static-file access.
