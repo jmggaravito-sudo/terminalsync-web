@@ -6,7 +6,7 @@ const i18n = readFileSync("public/landing-b/i18n.js", "utf8");
 const card = html.match(/<article[^>]+id="plan-team"[\s\S]*?<\/article>/)?.[0] ?? "";
 
 describe("Team on the actual static production landing", () => {
-  it("publishes the approved announcement without enabling checkout or signup", () => {
+  it("features the highlighted Team card with the free-trial CTA and the Stripe disclosure", () => {
     expect(card).toContain("$59");
     expect(card).toContain("USD / empleado / mes");
     expect(card).toContain("$59 USD por empleado al mes. Pro y Max no cambian. El pago de Team es por Stripe. Toda cuenta nueva inicia automáticamente la prueba Team de 7 días (168 horas), sin tarjeta.");
@@ -21,7 +21,12 @@ describe("Team on the actual static production landing", () => {
     expect(card).toContain("Stripe");
     expect(card).toContain("Pro y Max no cambian");
     expect(card).not.toContain("Mercado");
-    expect(card).not.toMatch(/<(?:a|button|form)\b|href=|data-cta=/);
+    // JM 2026-12-15: Team es la tarjeta destacada y lleva CTA de prueba como los demás.
+    expect(card).toContain('class="price team hl"');
+    expect(card).toContain('<span class="ribbon">7 días gratis</span>');
+    expect(card).toContain('<a class="btn btn-primary" href="/api/download" data-cta="pricing-b-team">Probar 7 días gratis</a>');
+    expect(card).toContain("SIN TARJETA DE CRÉDITO · SIN COBRO AUTOMÁTICO");
+    expect(i18n).toContain('"SIN TARJETA DE CRÉDITO · SIN COBRO AUTOMÁTICO": "NO CREDIT CARD REQUIRED · NO AUTOMATIC CHARGE"');
     expect(html).toContain("grid-column:1/-1");
   });
   it("translates every new Spanish text node using the existing English dictionary", () => {

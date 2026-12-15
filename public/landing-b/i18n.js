@@ -16,6 +16,7 @@
     "Compartir respuestas o documentos requiere aprobación antes de enviarlos": "Sharing answers or documents requires approval before sending",
     "Al terminar la prueba de 7 días (168 horas), eliges si continúas; no habrá cobro automático": "After the 7-day (168-hour) trial, choose whether to continue; there will be no automatic charge",
     "La prueba Team ya está disponible y el pago de Team es exclusivamente por Stripe": "The Team trial is live and Team billing is exclusively through Stripe",
+    "SIN TARJETA DE CRÉDITO · SIN COBRO AUTOMÁTICO": "NO CREDIT CARD REQUIRED · NO AUTOMATIC CHARGE",
     "Próximamente · aún sin prueba ni checkout": "Coming soon · no trial or checkout yet",
     // ── landing-formato-b ──
     "Cada espacio sabe de lo suyo.": "Each workspace knows its own.",
