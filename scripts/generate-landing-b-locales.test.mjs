@@ -51,7 +51,8 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector("#windows h2")?.textContent).toBe("Windows is in active development.");
     expect(document.querySelector("#prospeccion h2")?.textContent).toBe("Find your next customer before your competition does.");
     expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Full control of your finances, without relying on anyone or needing accounting expertise.");
-    expect(document.querySelector("#plan-team .price-note")?.textContent || document.querySelector("#team .price-note")?.textContent).toContain("Today it supports connecting teams and managing invitations");
+    expect(document.querySelector("#team")).toBeNull();
+    expect(document.querySelector("#plan-team")?.textContent).toContain("Available for connecting teams and managing invitations");
     expect(document.querySelector("#plan-team .for")?.textContent).toContain("Every new account automatically starts a 7-day (168-hour) Team trial");
     expect(document.querySelector(".final .plat")?.textContent).toContain("Windows is in active development");
     expect(document.body.textContent).not.toMatch(/Activepieces|\bTreg\b|\bEgo(?: Lite)?\b/i);
