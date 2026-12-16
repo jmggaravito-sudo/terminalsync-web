@@ -50,7 +50,7 @@ describe("localized static Landing B artifacts", () => {
     expect(document.body.textContent).not.toMatch(/TerminalSync|Terminal Sync/);
     expect(document.querySelector("#windows h2")?.textContent).toBe("Windows is in active development.");
     expect(document.querySelector("#prospeccion h2")?.textContent).toBe("Find your next customer before your competition does.");
-    expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Complete double-entry accounting in one place — without being an accountant.");
+    expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Full control of your finances, without relying on anyone or needing accounting expertise.");
     expect(document.querySelector("#plan-team .price-note")?.textContent || document.querySelector("#team .price-note")?.textContent).toContain("Today it supports connecting teams and managing invitations");
     expect(document.querySelector("#plan-team .for")?.textContent).toContain("Every new account automatically starts a 7-day (168-hour) Team trial");
     expect(document.querySelector(".final .plat")?.textContent).toContain("Windows is in active development");
@@ -87,6 +87,33 @@ describe("localized static Landing B artifacts", () => {
       expect(frame?.getAttribute("style")).toContain("height:700px");
       expect(document.querySelector('#capacidades .dcard[href*="demo-contabilidad"]')).toBeNull();
       expect(document.querySelector('#capacidades .dcard[href="/landing-b/demos/demo-contexto.html"]')).not.toBeNull();
+    }
+  });
+
+  it("places benefit-led accounting below demos and above connectors with responsive card copy", () => {
+    for (const locale of ["es", "en"]) {
+      const document = documentFor(locale);
+      const demos = document.querySelector("#capacidades");
+      const accounting = document.querySelector("#contabilidad");
+      const integrations = document.querySelector("#integraciones");
+      const sectionLinks = [...document.querySelectorAll(".subnav-scroll a")].map((link) => link.getAttribute("href"));
+      const styles = [...document.querySelectorAll("style")].map((style) => style.textContent).join("\n");
+      const cardTitles = [...document.querySelectorAll("#contabilidad .accounting-cards > .card h3")].map((heading) => heading.textContent.trim());
+      const accountingCopy = accounting?.textContent ?? "";
+
+      expect(demos?.compareDocumentPosition(accounting) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      expect(accounting?.compareDocumentPosition(integrations) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      expect(sectionLinks.indexOf("#capacidades")).toBeLessThan(sectionLinks.indexOf("#contabilidad"));
+      expect(sectionLinks.indexOf("#contabilidad")).toBeLessThan(sectionLinks.indexOf("#integraciones"));
+      expect(document.querySelector('#capacidades .dcard[data-demo-module="accounting"]')).not.toBeNull();
+      expect(cardTitles).toEqual(locale === "en"
+        ? ["Get started in 5 minutes, without starting from scratch", "Get paid faster and never run out of stock", "Reconcile your bank accounts in one click, not hours", "Multi-company, multi-currency, 100% yours"]
+        : ["Arranca en 5 minutos, sin empezar de cero", "Cobra más rápido y nunca te quedes sin stock", "Concilia tus bancos en un clic, no en horas", "Multi-empresa, multimoneda y 100% tuya"]);
+      expect(accountingCopy).not.toMatch(/QuickBooks|Alegra|Plaid|Prometeo/i);
+      expect(styles).toContain(".accounting-section .head h2{white-space:normal;text-wrap:pretty;max-width:34ch}");
+      expect(styles).toContain(".accounting-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:34px}");
+      expect(styles).toContain("@media(max-width:1050px){.accounting-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}");
+      expect(styles).toContain("@media(max-width:600px){.accounting-cards{grid-template-columns:1fr}.accounting-section .head h2{max-width:unset}}");
     }
   });
 
