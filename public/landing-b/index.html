@@ -123,6 +123,30 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .space-proof-open span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgb(20 22 30/.78);box-shadow:0 10px 26px -10px rgb(0 0 0/.7);opacity:0;transform:scale(.9);transition:opacity .18s ease,transform .18s ease}
 .space-proof-open:hover span,.space-proof-open:focus-visible span{opacity:1;transform:scale(1)}
 .space-proof-open:focus-visible{outline:3px solid var(--accent);outline-offset:-5px}
+.dept-sec{border-top:1px solid var(--line)}
+.dept{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;margin-top:34px;align-items:stretch}
+.dept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dept-tile{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:560;text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.dept-tile:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.dept-tile[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dept-tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dept-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent-2)}
+.dept-panel{display:flex;flex-direction:column;gap:18px;padding:24px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:0 24px 60px -40px rgb(24 26 31/.35)}
+.dept-ph{display:flex;align-items:center;gap:10px;font-size:19px}
+.dept-dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.dept-cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px}
+.dept-lbl{margin:0 0 10px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.dept-knows{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.dept-knows li{padding:8px 11px;border-radius:9px;background:var(--surface-2);font-size:14px;color:var(--fg-2)}
+.dept-asks{display:grid;gap:8px}
+.dept-ask{justify-self:end;max-width:100%;padding:9px 13px;border-radius:14px 14px 4px 14px;background:var(--accent);color:var(--accent-ink);font-size:14px;line-height:1.4;opacity:0;transform:translateY(6px);animation:deptIn .35s ease forwards}
+.dept-result{margin:auto 0 0;padding:12px 14px;border-radius:11px;background:var(--violet-soft);color:var(--violet-ink);font-size:14.5px;font-weight:560}
+.dept-foot{margin-top:26px;max-width:70ch;font-size:16px;color:var(--fg-2)}
+.dept-foot b{color:var(--fg)}
+@keyframes deptIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dept-ask{animation:none;opacity:1;transform:none}.dept-tile{transition:none}}
+@media (max-width:900px){.dept{grid-template-columns:1fr}}
+@media (max-width:520px){.dept-cols{grid-template-columns:1fr}.dept-tile{padding:12px;font-size:14px}.dept-ico{width:34px;height:34px}}
 @media (max-width:760px){.space-proof-grid{grid-template-columns:1fr}.space-proof-copy{max-width:62ch}}
 
 /* ── barra de secciones pegajosa ── */
@@ -196,6 +220,7 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .dcard-win iframe{position:absolute;top:0;left:0;width:250%;height:250%;border:0;transform:scale(.4);transform-origin:top left;pointer-events:none;background:#fff}
 .dcard-win--phone{background:linear-gradient(170deg,#f6f4ff,#ece6ff)}
 .dcard-win--tall{aspect-ratio:16/13}
+@media (min-width:1050px){.dgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dgrid>.dcard{grid-column:span 2}}
 .dcard-win--tall iframe{width:340%;height:340%;transform:scale(.294)}
 .dcard-win--phone iframe{width:106.5%;height:213%;transform:scale(.47);left:50%;margin-left:-25.03%}
 .dcard-try{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgb(255 255 255/.86);backdrop-filter:blur(3px);display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(11,12,20,.45);transition:background .18s,transform .18s}
@@ -495,6 +520,36 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
+<section class="sec dept-sec" id="departamentos">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Tu empresa en espacios de trabajo</span>
+      <h2>Tu empresa, organizada como tu empresa.</h2>
+      <p class="sub">Crea un espacio por departamento, cliente o proyecto, o uno para tus cosas personales. Cada espacio guarda sus archivos, sus reglas y su memoria, y la IA trabaja con lo que ese espacio sabe.</p>
+    </div>
+    <div class="dept">
+      <div class="dept-grid" role="tablist" aria-label="Departamentos de ejemplo">
+        <button type="button" class="dept-tile" role="tab" data-dept="marketing" aria-selected="false"><span class="dept-ico"><i data-lucide="megaphone" width="20" height="20"></i></span><span class="dept-name">Marketing y Publicidad</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="ventas" aria-selected="false"><span class="dept-ico"><i data-lucide="handshake" width="20" height="20"></i></span><span class="dept-name">Ventas</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="finanzas" aria-selected="false"><span class="dept-ico"><i data-lucide="calculator" width="20" height="20"></i></span><span class="dept-name">Finanzas y Contabilidad</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="rrhh" aria-selected="false"><span class="dept-ico"><i data-lucide="users" width="20" height="20"></i></span><span class="dept-name">Recursos Humanos</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="legal" aria-selected="false"><span class="dept-ico"><i data-lucide="scale" width="20" height="20"></i></span><span class="dept-name">Legal y Contratos</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="obras" aria-selected="false"><span class="dept-ico"><i data-lucide="ruler" width="20" height="20"></i></span><span class="dept-name">Proyectos y Obras</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="atencion" aria-selected="false"><span class="dept-ico"><i data-lucide="message-circle" width="20" height="20"></i></span><span class="dept-name">Atención al cliente</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="personal" aria-selected="false"><span class="dept-ico"><i data-lucide="heart" width="20" height="20"></i></span><span class="dept-name">Mis cosas</span></button>
+      </div>
+      <div class="dept-panel" id="deptPanel" role="tabpanel" aria-live="polite">
+        <div class="dept-ph"><span class="dept-dot"></span><b id="deptTitle"></b></div>
+        <div class="dept-cols">
+          <div><p class="dept-lbl" id="deptKnowsLbl"></p><ul class="dept-knows" id="deptKnows"></ul></div>
+          <div><p class="dept-lbl" id="deptAsksLbl"></p><div class="dept-asks" id="deptAsks"></div></div>
+        </div>
+        <p class="dept-result" id="deptResult"></p>
+      </div>
+    </div>
+    <p class="dept-foot"><b>Cada espacio sabe lo suyo. Tú diriges.</b> Y cuando Ventas necesita un dato de Finanzas, se lo pregunta directamente, sin copiar ni pegar.</p>
+  </div>
+</section>
 <section class="space-proof" id="espacio">
   <div class="wrap">
     <div class="head">
@@ -516,9 +571,9 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 <div class="subnav">
   <div class="wrap subnav-in">
     <div class="subnav-scroll" tabindex="0" role="region" aria-label="Secciones de la página">
+    <a href="#departamentos">Tu empresa</a>
     <a href="#capacidades" class="on">Explora los demos</a>
     <a href="#contabilidad">Contabilidad</a>
-    <a href="/contabilidad/demo-contabilidad.html?lang=es" data-accounting-demo-link data-accounting-demo-label-en="View demo">Ver el demo</a>
     <a href="#integraciones">+800 conectores</a>
     <a href="#prospeccion">Prospección</a>
     <a href="#inbox">Inbox</a>
@@ -541,70 +596,35 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <p class="sub">Pide lo que necesitas en tus propias palabras — como hablar con alguien de tu equipo. TS organiza la información, prepara el trabajo y te lo deja listo para aprobar.</p>
     </div>
     <div class="dgrid">
-      <a class="dcard" href="/landing-b/demos/demo-contexto.html">
-        <span class="dcard-win dcard-win--tall"><iframe src="/landing-b/demos/demo-contexto.html" title="Cada espacio de trabajo tiene su propio contexto." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Cada espacio sabe de lo suyo.</h3>
-        <span class="dcard-pill"><i data-lucide="globe" width="13" height="13"></i>Contexto</span>
-      </a>
       <a class="dcard" href="/landing-b/demos/demo-resultados.html">
         <span class="dcard-win"><iframe src="/landing-b/demos/demo-resultados.html" title="No es un chat. Es trabajo terminado." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
         <h3>No es un chat. Es trabajo terminado.</h3>
         <span class="dcard-pill"><i data-lucide="file-check-2" width="13" height="13"></i>Trabajo terminado</span>
       </a>
-      <a class="dcard" href="/landing-b/demos/demo-varios-agentes.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-varios-agentes.html" title="La IA trabaja en varias tareas a la vez." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>La IA trabaja en varias tareas a la vez.</h3>
-        <span class="dcard-pill"><i data-lucide="users" width="13" height="13"></i>La IA</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-sync-dispositivos.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-sync-dispositivos.html" title="Empieza en el portátil. Sigue en la oficina." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Empieza en el portátil. Sigue en la oficina.</h3>
-        <span class="dcard-pill"><i data-lucide="laptop" width="13" height="13"></i>Continuidad</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-conectores.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-conectores.html" title="Dale nuevas habilidades a TS." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Dale nuevas habilidades a TS.</h3>
-        <span class="dcard-pill"><i data-lucide="plug" width="13" height="13"></i>Integraciones</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-mensajeria.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-mensajeria.html" title="Empieza en tu computador. Sigue en WhatsApp y Telegram." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Empieza en tu computador. Sigue en WhatsApp y Telegram.</h3>
-        <span class="dcard-pill"><i data-lucide="message-circle" width="13" height="13"></i>Mensajería</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-asistente-prompts.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-asistente-prompts.html" title="Un asistente que te ayuda a pedir mejor." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Un asistente que te ayuda a pedir mejor.</h3>
-        <span class="dcard-pill"><i data-lucide="sparkles" width="13" height="13"></i>Asistente de ideas</span>
+      <a class="dcard" href="/landing-b/demos/demo-contexto.html">
+        <span class="dcard-win dcard-win--tall"><iframe src="/landing-b/demos/demo-contexto.html" title="Cada espacio de trabajo tiene su propio contexto." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Cada espacio sabe de lo suyo.</h3>
+        <span class="dcard-pill"><i data-lucide="globe" width="13" height="13"></i>Contexto</span>
       </a>
       <a class="dcard" href="/landing-b/demos/demo-pregunta-otro-espacio.html">
         <span class="dcard-win"><iframe src="/landing-b/demos/demo-pregunta-otro-espacio.html" title="Tus espacios se preguntan entre ellos." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
         <h3>Tus espacios se preguntan entre ellos.</h3>
         <span class="dcard-pill"><i data-lucide="messages-square" width="13" height="13"></i>Pregunta a otro espacio</span>
       </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=prospecting&amp;lang=es" data-demo-module="prospecting">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=prospecting&amp;lang=es" title="Prospección en vivo con TS." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Prospección en vivo</h3>
-        <span class="dcard-pill"><i data-lucide="radar" width="13" height="13"></i>Motor de prospección</span>
+      <a class="dcard" href="/landing-b/demos/demo-firma.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-firma.html" title="Firma electrónica en cuatro pasos, con sello verificable." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Contratos firmados sin imprimir nada.</h3>
+        <span class="dcard-pill"><i data-lucide="pen-line" width="13" height="13"></i>Firma electrónica</span>
       </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=browser&amp;lang=es" data-demo-module="browser">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=browser&amp;lang=es" title="Navegador privado por espacio de trabajo." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Navegador privado por espacio</h3>
-        <span class="dcard-pill"><i data-lucide="lock-keyhole" width="13" height="13"></i>Navegador privado</span>
+      <a class="dcard" href="/landing-b/demos/demo-varios-agentes.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-varios-agentes.html" title="La IA trabaja en varias tareas a la vez." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>La IA trabaja en varias tareas a la vez.</h3>
+        <span class="dcard-pill"><i data-lucide="users" width="13" height="13"></i>Multitarea</span>
       </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=creative&amp;lang=es" data-demo-module="creative">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=creative&amp;lang=es" title="Imágenes y video con cotización previa." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Imágenes y video con precio previo</h3>
-        <span class="dcard-pill"><i data-lucide="image" width="13" height="13"></i>Estudio creativo</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=ads&amp;lang=es" data-demo-module="ads">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=ads&amp;lang=es" title="Campaña de Meta Ads en pausa hasta tu aprobación." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Meta Ads: todo nace en pausa</h3>
-        <span class="dcard-pill"><i data-lucide="pause-circle" width="13" height="13"></i>Aprobación humana</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=accounting&amp;lang=es" data-demo-module="accounting">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=accounting&amp;lang=es" title="Contabilidad de partida doble y conciliación." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Contabilidad de partida doble</h3>
-        <span class="dcard-pill"><i data-lucide="scale" width="13" height="13"></i>Finanzas</span>
+      <a class="dcard" href="/landing-b/demos/demo-mensajeria.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-mensajeria.html" title="Empieza en tu computador. Sigue en WhatsApp y Telegram." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Empieza en tu computador. Sigue en WhatsApp y Telegram.</h3>
+        <span class="dcard-pill"><i data-lucide="message-circle" width="13" height="13"></i>Mensajería</span>
       </a>
     </div>
   </div>
@@ -615,13 +635,13 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     <div class="head center">
       <span class="eyebrow">TS Contabilidad</span>
       <h2>Control total de tu dinero, sin depender de nadie ni saber de contabilidad.</h2>
-      <p class="sub">Conecta tus bancos, cobra a tiempo y conoce tu ganancia real cada día. Contabilidad profesional automatizada que vive cifrada en tu propio computador, no en la nube de terceros.</p>
+      <p class="sub">Sube tu extracto o conecta tu banco (beta), cobra a tiempo y conoce tu ganancia real cada día. Contabilidad profesional automatizada que vive cifrada en tu propio computador, no en la nube de terceros.</p>
     </div>
     <div class="cards accounting-cards">
       <article class="card"><h3>Arranca en 5 minutos, sin empezar de cero</h3><p>Trae tus históricos desde Excel o tu sistema anterior sin duplicar datos. ¿Es tu primera vez? Responde 5 preguntas y dejamos tu estructura financiera lista al instante.</p></article>
       <article class="card"><h3>Cobra más rápido y nunca te quedes sin stock</h3><p>Identifica al segundo quién te debe y con cuántos días de mora. Tu inventario y costos reales se actualizan solos con cada venta o compra que registras.</p></article>
       <article class="card"><h3>Concilia tus bancos en un clic, no en horas</h3><p>Conecta tus cuentas o sube tu extracto: el sistema clasifica los movimientos automáticamente y tú solo apruebas. Sin digitación manual ni errores humanos.</p></article>
-      <article class="card"><h3>Multi-empresa, multimoneda y 100% tuya</h3><p>Gestiona negocios en pesos o dólares desde un solo lugar. Tus números quedan blindados localmente en tu equipo y puedes exportarlos cuando quieras.</p></article>
+      <article class="card"><h3>Multi-empresa, multimoneda y 100% tuya</h3><p>Gestiona negocios en pesos o dólares desde un solo lugar. Tus números quedan blindados localmente en tu dispositivo y puedes exportarlos cuando quieras.</p></article>
     </div>
     <p class="price-note">Tú siempre tienes el control: ninguna conciliación o movimiento se aprueba sin tu clic. Próximamente: módulos automáticos de impuestos y nómina.</p>
     <div class="card" style="margin-top:28px;padding:clamp(16px,3vw,24px)">
@@ -951,7 +971,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     <div class="head center">
       <span class="eyebrow">Precios</span>
       <h2>Simple, como debe ser.</h2>
-      <p class="sub">Prueba 7 días gratis. Pro y Max incluyen la IA: no necesitas pagar otra herramienta de IA. Si cancelas antes del día 7, no se cobra nada.</p>
+      <p class="sub">Prueba 7 días gratis con toda la app incluida y sin tarjeta. Pro y Max incluyen la IA: no necesitas pagar otra herramienta de IA.</p>
     </div>
     <div class="prices">
       <div class="price">
@@ -974,7 +994,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
         <span class="ribbon">Más popular</span>
         <div class="tier">Max</div>
         <div class="amt">$54<i> / mes</i></div>
-        <p class="for">Para equipos que necesitan más espacios y varios dispositivos.</p>
+        <p class="for">Para quien maneja varios negocios y necesita más espacios y dispositivos.</p>
         <ul>
           <li class="more">IA incluida. No necesitas pagar otra IA aparte.</li>
           <li>Todo lo de Pro, más:</li>
@@ -1011,17 +1031,17 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   <div class="wrap">
     <div class="head center"><span class="eyebrow">Preguntas frecuentes</span><h2>Lo que la gente nos pregunta primero</h2></div>
     <div class="faq">
-      <details open><summary>¿Qué es TS?</summary><div class="a">TS reúne tu trabajo con IA en espacios de trabajo que puedes retomar, organizar y sincronizar entre tus equipos. Conserva el contexto del proyecto, las conversaciones, la memoria y las herramientas que hayas conectado para que no tengas que empezar de cero.</div></details>
+      <details open><summary>¿Qué es TS?</summary><div class="a">TS reúne tu trabajo con IA en espacios de trabajo que puedes retomar, organizar y sincronizar entre tus dispositivos. Conserva el contexto del proyecto, las conversaciones, la memoria y las herramientas que hayas conectado para que no tengas que empezar de cero.</div></details>
       <details><summary>¿Cómo empiezo?</summary><div class="a">Descarga TS, inicia sesión y crea tu primer espacio de trabajo. La IA incluida queda lista para conversar; después puedes agregar archivos, enlaces o herramientas desde Contexto cuando quieras trabajar con información de tu negocio.</div></details>
       <details><summary>¿Tengo que pagar otra IA para usar TS?</summary><div class="a">No. Pro y Max incluyen la IA de TS; no necesitas contratar otra herramienta de IA para usar la app. Las imágenes y los videos usan créditos que puedes recargar si quieres. Algunos servicios externos que conectes pueden tener sus propios costos.</div></details>
-      <details><summary>¿Cómo paso mi trabajo a otro equipo?</summary><div class="a">Deja de escribir en el primer equipo, espera a que se sincronice y después abre, importa o retoma ese espacio en el segundo. Así continúas con el historial y el contexto del proyecto.</div></details>
+      <details><summary>¿Cómo paso mi trabajo a otro dispositivo?</summary><div class="a">Deja de escribir en el primer dispositivo, espera a que se sincronice y después abre, importa o retoma ese espacio en el segundo. Así continúas con el historial y el contexto del proyecto.</div></details>
       <details><summary>¿Qué es Contexto?</summary><div class="a">Contexto es el lugar donde ves qué información puede usar la IA en ese espacio: conversaciones, documentos, notas, reglas, enlaces, videos, memoria y material producido. También separa las herramientas conectadas para que no confundas una conexión con un documento que la IA ya leyó. Controles como pausar, quitar o preguntar solo sobre una fuente aparecen solo cuando esa fuente los permite.</div></details>
-      <details><summary>¿La IA recuerda mi proyecto?</summary><div class="a">Sí. TS sincroniza la memoria de cada proyecto: conversaciones anteriores y notas sobre tus formas de trabajar. Cuando abres el mismo proyecto en otro equipo, puedes continuar con ese contexto en lugar de explicarlo de nuevo.</div></details>
+      <details><summary>¿La IA recuerda mi proyecto?</summary><div class="a">Sí. TS sincroniza la memoria de cada proyecto: conversaciones anteriores y notas sobre tus formas de trabajar. Cuando abres el mismo proyecto en otro dispositivo, puedes continuar con ese contexto en lugar de explicarlo de nuevo.</div></details>
       <details><summary>¿Puedo agregar una página web o un video de YouTube?</summary><div class="a">Sí. En Contexto elige “Webs y videos”, pega el enlace y espera a que el texto quede guardado. Un video de YouTube funciona cuando tiene una pista de subtítulos que la aplicación puede leer; si no, el panel debe explicar el problema en vez de fingir que lo leyó.</div></details>
       <details><summary>¿Puedo enviar contexto a otro espacio?</summary><div class="a">Sí. Selecciona las fuentes que se pueden compartir y envíalas a otro espacio tuyo. En el destino deben aparecer como una copia utilizable; quitar la copia del destino no debe borrar la fuente original.</div></details>
-      <details><summary>¿Qué queda protegido?</summary><div class="a">Tus secretos, credenciales, memoria y conversaciones se cifran en tu equipo antes de sincronizarse. Eso es distinto del procesamiento de una respuesta: si usas la IA incluida, el mensaje y el material de Contexto necesario se envían al proveedor de IA para generar la respuesta. Tus archivos de proyecto siguen la ruta de nube que configuraste; revisa la política de privacidad para ver qué ocurre en cada caso.</div></details>
+      <details><summary>¿Qué queda protegido?</summary><div class="a">Tus secretos, credenciales, memoria y conversaciones se cifran en tu dispositivo antes de sincronizarse. Eso es distinto del procesamiento de una respuesta: si usas la IA incluida, el mensaje y el material de Contexto necesario se envían al proveedor de IA para generar la respuesta. Tus archivos de proyecto siguen la ruta de nube que configuraste; revisa la política de privacidad para ver qué ocurre en cada caso.</div></details>
       <details><summary>¿Qué es un conector y qué necesito para usarlo?</summary><div class="a">Un conector enlaza la IA con un servicio que ya usas, como correo, calendario, documentos, CRM o pagos. Se agrega desde Integraciones y puede requerir una API key, OAuth, inicio de sesión, una cuenta o permisos según el servicio. La pantalla debe decirte qué falta.</div></details>
-      <details><summary>¿En qué equipos está disponible ahora?</summary><div class="a">TS está disponible hoy para macOS. Windows está en desarrollo activo: déjanos tu correo y te avisamos el día del lanzamiento. Linux no está disponible actualmente.</div></details>
+      <details><summary>¿En qué dispositivos está disponible ahora?</summary><div class="a">TS está disponible hoy para macOS. Windows está en desarrollo activo: déjanos tu correo y te avisamos el día del lanzamiento. Linux no está disponible actualmente.</div></details>
       <div class="faq-extra" id="faqExtra" hidden>
       <details><summary>¿Cuántas fuentes puedo agregar a Contexto?</summary><div class="a">No tenemos aún un máximo documentado por categoría. Eso no significa que sea ilimitado: el número que puede usarse depende de la fuente, la selección y el espacio disponible para cada respuesta.</div></details>
       <details><summary>¿Qué tamaño puede tener una fuente?</summary><div class="a">Depende del tipo. PDF, DOCX, EPUB y texto se extraen hasta 60.000 caracteres; en archivos de texto, la lectura del archivo tiene además un tope de 16 MiB. Las páginas web se descargan hasta 5 MiB y su texto se limita a 60.000 caracteres. Los subtítulos de YouTube usan un tope de descarga de 5 MiB y hasta 60.000 caracteres de texto. El texto pegado tiene un máximo de 20.000 caracteres. Estos son topes de lectura o extracción, no el tamaño total admitido del archivo.</div></details>
@@ -1349,5 +1369,45 @@ lucide.createIcons();
 })();
 </script>
 <script src="/consent.js"></script>
+<script>
+/* Departamentos de ejemplo: un espacio por área. Contenido en ES/EN; sigue el idioma de la página. */
+(function(){
+  const DATA={"marketing": {"es": {"t": "Marketing y Publicidad", "k": ["Tu logo, colores y tono", "Campañas anteriores", "Fotos de tus productos"], "a": ["Crea un post para el lanzamiento con nuestro logo.", "Corta este video a formato vertical y ponle subtítulos.", "Prepara la campaña de Meta Ads con $40.000 COP al día."], "r": "Imagen, video y campaña listos. Nada se publica sin tu OK."}, "en": {"t": "Marketing & Advertising", "k": ["Your logo, colors, and tone", "Past campaigns", "Your product photos"], "a": ["Make a launch post with our logo.", "Cut this video to vertical and add subtitles.", "Set up the Meta Ads campaign at COP $40,000 a day."], "r": "Image, video, and campaign ready. Nothing goes live without your OK."}}, "ventas": {"es": {"t": "Ventas", "k": ["Lista de precios", "Clientes y cotizaciones anteriores", "Cómo le hablas a cada cliente"], "a": ["Haz la cotización para Hotel Mirador: 40 almuerzos.", "¿Qué clientes no han respondido esta semana?", "Sigue esta conversación por WhatsApp."], "r": "Cotización en PDF lista para enviar, con tus precios de verdad."}, "en": {"t": "Sales", "k": ["Price list", "Clients and past quotes", "How you talk to each client"], "a": ["Quote Hotel Mirador for 40 lunches.", "Which clients haven't replied this week?", "Continue this conversation on WhatsApp."], "r": "Quote PDF ready to send, with your real prices."}}, "finanzas": {"es": {"t": "Finanzas y Contabilidad", "k": ["Tu libro contable", "Facturas y extractos", "Tus reglas para clasificar gastos"], "a": ["Registra esta factura de proveedor.", "¿Quién me debe y hace cuántos días?", "Explícame la diferencia con el banco."], "r": "Asiento balanceado, esperando tu aprobación. La IA no inventa cifras."}, "en": {"t": "Finance & Accounting", "k": ["Your accounting book", "Invoices and statements", "Your rules for sorting expenses"], "a": ["Record this supplier invoice.", "Who owes me, and for how many days?", "Explain the difference with the bank."], "r": "Balanced entry, waiting for your approval. The AI doesn't make up numbers."}}, "rrhh": {"es": {"t": "Recursos Humanos", "k": ["Contratos y políticas", "Hojas de vida recibidas", "Vacaciones del equipo"], "a": ["Resume estas 12 hojas de vida y dime las 3 mejores.", "Redacta el contrato de la nueva asistente.", "Envíalo a firma electrónica."], "r": "Contrato enviado a firma, con sello verificable."}, "en": {"t": "Human Resources", "k": ["Contracts and policies", "Résumés received", "Team time off"], "a": ["Summarize these 12 résumés and pick the top 3.", "Draft the new assistant's contract.", "Send it for e-signature."], "r": "Contract sent for signature, with a verifiable seal."}}, "legal": {"es": {"t": "Legal y Contratos", "k": ["Plantillas de contratos", "Acuerdos firmados", "Fechas de vencimiento"], "a": ["¿Qué contratos vencen este trimestre?", "Compara esta propuesta con nuestra plantilla.", "Prepara el acuerdo para que firmen en orden."], "r": "Acuerdo listo: primero firma Ana, después Carlos."}, "en": {"t": "Legal & Contracts", "k": ["Contract templates", "Signed agreements", "Expiration dates"], "a": ["Which contracts expire this quarter?", "Compare this proposal with our template.", "Prepare the agreement to be signed in order."], "r": "Agreement ready: Ana signs first, then Carlos."}}, "obras": {"es": {"t": "Proyectos y Obras", "k": ["Planos 2D y modelos 3D", "Cronograma del proyecto", "Proveedores y contratistas"], "a": ["Abre el plano del segundo piso.", "Muéstrame el modelo 3D del proyecto.", "Arma la lista de pendientes de la obra."], "r": "Planos, renders 3D y BIM abiertos dentro del espacio."}, "en": {"t": "Projects & Construction", "k": ["2D plans and 3D models", "Project schedule", "Suppliers and contractors"], "a": ["Open the second-floor plan.", "Show me the project's 3D model.", "Make the site's to-do list."], "r": "Plans, 3D renders, and BIM open right inside the workspace."}}, "atencion": {"es": {"t": "Atención al cliente", "k": ["Preguntas frecuentes", "Historial de cada cliente", "Mensajes del Inbox"], "a": ["Resume lo que llegó hoy por WhatsApp e Instagram.", "¿Quién lleva más de 12 horas sin respuesta?", "Prepara respuestas para los pendientes."], "r": "Respuestas listas. Tú decides cuáles enviar."}, "en": {"t": "Customer Service", "k": ["FAQs", "Each client's history", "Inbox messages"], "a": ["Summarize what came in today on WhatsApp and Instagram.", "Who's been waiting more than 12 hours?", "Draft replies for the pending ones."], "r": "Replies ready. You decide which ones to send."}}, "personal": {"es": {"t": "Mis cosas", "k": ["Tus documentos personales", "Viajes y reservas", "Pagos del mes"], "a": ["Organiza mi viaje de diciembre.", "Busca la garantía de la nevera.", "¿Qué pagos tengo pendientes este mes?"], "r": "Lo personal, separado de la empresa."}, "en": {"t": "Personal", "k": ["Your personal documents", "Trips and bookings", "This month's bills"], "a": ["Plan my December trip.", "Find the fridge warranty.", "Which bills are due this month?"], "r": "Your personal life, kept apart from the business."}}};
+  const L={es:{k:'Lo que sabe',a:'Lo que le pides'},en:{k:'What it knows',a:'What you ask'}};
+  const tiles=[...document.querySelectorAll('.dept-tile')];
+  if(!tiles.length)return;
+  const $=id=>document.getElementById(id);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur='finanzas',timer=null,touched=false;
+  const lang=()=>(window.TS_getLang&&window.TS_getLang()==='en')?'en':'es';
+  function render(){
+    const l=lang(),d=DATA[cur][l];
+    tiles.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.dept===cur)));
+    $('deptTitle').textContent=d.t;$('deptKnowsLbl').textContent=L[l].k;$('deptAsksLbl').textContent=L[l].a;
+    $('deptKnows').replaceChildren(...d.k.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+    $('deptAsks').replaceChildren(...d.a.map((x,i)=>{const p=document.createElement('p');p.className='dept-ask';p.style.animationDelay=(i*0.18)+'s';p.textContent=x;return p}));
+    $('deptResult').textContent='✓ '+d.r;
+  }
+  function pick(id,user){cur=id;if(user){touched=true;stop()}render();if(user&&innerWidth<900){const p=$('deptPanel'),r=p.getBoundingClientRect();if(r.top>innerHeight*.6)p.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'})}}
+  function stop(){if(timer){clearInterval(timer);timer=null}}
+  function start(){
+    if(timer||touched||reduced)return;
+    const ids=tiles.map(t=>t.dataset.dept);
+    timer=setInterval(()=>{if(document.hidden)return;pick(ids[(ids.indexOf(cur)+1)%ids.length],false)},5200);
+  }
+  tiles.forEach(t=>t.addEventListener('click',()=>pick(t.dataset.dept,true)));
+  const grid=document.querySelector('.dept-grid');
+  grid.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    const i=tiles.findIndex(t=>t.dataset.dept===cur),n=tiles[(i+(e.key==='ArrowRight'?1:tiles.length-1))%tiles.length];
+    n.focus();pick(n.dataset.dept,true);
+  });
+  addEventListener('ts-lang',render);
+  render();
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?start():stop()),{threshold:.35}).observe($('departamentos'));
+  }
+})();
+</script>
 </body>
 </html>
