@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<!-- @dsCard group="Brand" name="Demo · Firma electrónica" subtitle="Plantilla → firmantes en orden → confirmación → sellado verificable · ES/EN" viewport="1280x820" -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TS · Firma electrónica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/landing-b/demos/demo-captions.css" />
+<style>
+  :root{--bg:#f6f7f9;--card:#fff;--ink:#1d2127;--ink2:#5b616b;--ink3:#9aa0aa;--line:#e9eaee;--line2:#e0e2e7;
+    --v:#6d3bf5;--v-bg:#f3f0ff;--v-tx:#4a1fd0;--g:#1f8f5d;--g-bg:#effaf4;--g-bd:#bfe8d2;--am:#b45309;--am-bg:#fdf3e3;--am-bd:#f3d29b;
+    --sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+  button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer}
+  .app{display:flex;flex-direction:column;height:100vh;min-height:600px}
+  .top{height:54px;flex:none;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:650;font-size:15.5px}
+  .brand img{width:24px;height:24px;object-fit:contain}
+  .crumb{color:var(--ink2);font-size:13.5px}
+  .crumb b{color:var(--ink);font-weight:600}
+  .note{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+  .lang{display:flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:999px;background:#fff}
+  .lang button{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--ink2)}
+  .lang button.on{background:var(--ink);color:#fff}
+  .stage{flex:1;min-height:0;display:flex;justify-content:center;padding:22px 24px 90px;overflow:hidden}
+  .wiz{width:min(980px,100%);display:flex;flex-direction:column;gap:16px}
+  .whead{display:flex;align-items:flex-end;gap:18px}
+  .whead h1{margin:0;font-size:24px;letter-spacing:-.01em}
+  .whead p{margin:4px 0 0;color:var(--ink2)}
+  .stats{margin-left:auto;display:flex;gap:10px}
+  .stat{min-width:96px;padding:9px 13px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .stat b{display:block;font-size:20px}
+  .stat span{font-size:11.5px;color:var(--ink2)}
+  .stepper{display:flex;align-items:center;gap:10px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .st{display:flex;align-items:center;gap:8px;color:var(--ink3);font-weight:560;font-size:13px;white-space:nowrap}
+  .st i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line2);font-style:normal;font-size:12px;background:#fff;transition:all .3s}
+  .st.on{color:var(--ink)} .st.on i{border-color:var(--v);color:var(--v);box-shadow:0 0 0 4px var(--v-bg)}
+  .st.done{color:var(--ink2)} .st.done i{border-color:var(--g);background:var(--g);color:#fff}
+  .bar{flex:1;height:2px;background:var(--line2);border-radius:2px;overflow:hidden}
+  .bar>span{display:block;height:100%;width:0;background:var(--g);transition:width .5s}
+  .panel{flex:0 0 440px;position:relative}
+  .view{position:absolute;inset:0;padding:20px;border:1px solid var(--line);border-radius:16px;background:#fff;opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s;pointer-events:none;overflow:hidden}
+  .view.show{opacity:1;transform:none}
+  .vt{margin:0 0 4px;font-size:18px}
+  .vs{margin:0 0 16px;color:var(--ink2)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .opt{position:relative;display:flex;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:13px;transition:all .25s}
+  .opt.sel{border-color:var(--v);background:var(--v-bg)}
+  .tile{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--bg);font-size:18px}
+  .opt b{display:block;font-size:14.5px} .opt small{color:var(--ink2);font-size:12.5px;line-height:1.4}
+  .chip{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:650;padding:3px 8px;border-radius:999px;background:var(--g-bg);color:var(--g)}
+  .fields{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#fcfcfd}
+  .tpl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-weight:600}
+  .tpl span{font-weight:500;color:var(--ink2);font-size:12.5px}
+  .f label{display:block;margin-bottom:4px;font-size:11.5px;color:var(--ink2)}
+  .f div{min-height:34px;padding:8px 10px;border:1px solid var(--line2);border-radius:9px;background:#fff;font-size:13.5px}
+  .f div.typing::after{content:'';display:inline-block;width:1px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--ink);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .signers{display:grid;gap:10px}
+  .signer{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;opacity:0;transform:translateY(6px);transition:all .35s}
+  .signer.in{opacity:1;transform:none}
+  .av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font-weight:650;font-size:13px;color:#fff}
+  .signer .who b{display:block} .signer .who span{color:var(--ink2);font-size:12.5px}
+  .pchip{margin-left:auto;padding:4px 10px;border-radius:999px;background:var(--v-bg);color:var(--v-tx);font-size:12px;font-weight:600}
+  .order{margin-top:14px;padding:14px;border-radius:13px;background:var(--bg);opacity:0;transition:opacity .4s}
+  .order.in{opacity:1}
+  .order p{margin:0 0 8px;font-size:12px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+  .flow{display:flex;align-items:center;gap:10px;font-weight:560}
+  .flow em{font-style:normal;color:var(--ink2);font-size:12.5px;margin-right:4px}
+  .arrow{color:var(--ink3)}
+  .sum{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px;height:330px}
+  .paper{position:relative;padding:20px 22px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:0 14px 30px -24px rgba(0,0,0,.4);overflow:hidden}
+  .paper h3{margin:0 0 10px;font-size:14px;text-align:center;letter-spacing:.02em}
+  .ln{height:7px;margin:7px 0;border-radius:4px;background:#eceef2}
+  .ln.s{width:62%} .ln.m{width:84%}
+  .sig{display:flex;gap:18px;margin-top:18px}
+  .sig div{flex:1;padding-top:6px;border-top:1px solid var(--ink3);font-size:11px;color:var(--ink2)}
+  .confirm{align-self:start;padding:16px;border:1.5px solid var(--am-bd);border-radius:14px;background:var(--am-bg);opacity:0;transform:translateY(8px);transition:all .4s}
+  .confirm.in{opacity:1;transform:none}
+  .confirm h4{margin:0 0 6px;font-size:15px}
+  .confirm p{margin:0 0 8px;color:#6b4a12;font-size:13px;line-height:1.45}
+  .confirm .rec{display:flex;flex-direction:column;gap:6px;margin:10px 0 12px}
+  .confirm .rec span{display:flex;gap:8px;align-items:center;font-size:13px}
+  .confirm .rec i{font-style:normal;font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:999px;background:#fff;color:var(--am)}
+  .acts{display:flex;gap:8px}
+  .bt{padding:11px 16px;border-radius:11px;font-weight:650;font-size:14px}
+  .bt.pri{flex:1;background:var(--g);color:#fff;transition:transform .15s,filter .15s}
+  .bt.pri.press{transform:scale(.97);filter:brightness(.92)}
+  .bt.sec{border:1px solid var(--line2);background:#fff}
+  .ok{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--g-bd);border-radius:12px;background:var(--g-bg);color:var(--g);font-weight:600;margin-bottom:14px}
+  .tl{display:grid;gap:4px;position:relative;margin-left:6px}
+  .stg{display:flex;gap:14px;align-items:flex-start;padding:7px 0;opacity:.35;transition:opacity .35s}
+  .stg.on{opacity:1}
+  .dot{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line2);background:#fff;font-size:13px;transition:all .3s}
+  .stg.on .dot{border-color:var(--g);background:var(--g);color:#fff}
+  .stg b{display:block} .stg span{color:var(--ink2);font-size:12.5px}
+  .s4{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}
+  .seal{align-self:start;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fcfcfd}
+  .seal h4{margin:0 0 4px} .seal p{margin:0 0 12px;color:var(--ink2);font-size:12.5px}
+  .file{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:13px;margin-bottom:10px}
+  .file .tag{margin-left:auto;font-size:11px;font-weight:650;padding:3px 8px;border-radius:999px;background:var(--g-bg);color:var(--g)}
+  .bt.ver{width:100%;border:1px solid var(--line2);background:#fff}
+  .valid{margin-top:12px;padding:12px;border-radius:11px;background:var(--g-bg);border:1px solid var(--g-bd);color:var(--g);font-weight:650;opacity:0;transform:scale(.96);transition:all .35s}
+  .valid.in{opacity:1;transform:none}
+  .valid small{display:block;margin-top:3px;color:#2f6f50;font-weight:500;font-size:12px}
+  .cursor{position:fixed;z-index:30;width:22px;height:22px;pointer-events:none;opacity:0;transition:left .7s cubic-bezier(.3,.9,.4,1),top .7s cubic-bezier(.3,.9,.4,1),opacity .25s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+  .cap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;transition:opacity .3s}
+  .replay{position:fixed;right:18px;bottom:26px;z-index:21;padding:8px 13px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+  @media (max-width:760px){.stats,.note{display:none}.opts,.fields,.sum,.s4{grid-template-columns:1fr}.paper{display:none}.st span{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><img src="/landing-b/assets/logo.png" alt="" />TS</div>
+    <span class="crumb" data-t="crumb"></span>
+    <span class="note" data-t="note"></span>
+    <div class="lang"><button id="b-es" data-lang="es">ES</button><button id="b-en" data-lang="en">EN</button></div>
+  </div>
+  <div class="stage">
+    <div class="wiz">
+      <div class="whead">
+        <div><h1 data-t="title"></h1><p data-t="subtitle"></p></div>
+        <div class="stats">
+          <div class="stat"><b id="nDocs">3</b><span data-t="docs"></span></div>
+          <div class="stat"><b id="nPend">1</b><span data-t="pend"></span></div>
+          <div class="stat"><b id="nSeal">2</b><span data-t="sealed"></span></div>
+        </div>
+      </div>
+      <div class="stepper">
+        <div class="st" id="st1"><i>1</i><span data-t="s1"></span></div><div class="bar"><span id="br1"></span></div>
+        <div class="st" id="st2"><i>2</i><span data-t="s2"></span></div><div class="bar"><span id="br2"></span></div>
+        <div class="st" id="st3"><i>3</i><span data-t="s3"></span></div><div class="bar"><span id="br3"></span></div>
+        <div class="st" id="st4"><i>4</i><span data-t="s4"></span></div>
+      </div>
+      <div class="panel">
+        <section class="view" id="v1">
+          <h2 class="vt" data-t="p1t"></h2><p class="vs" data-t="p1s"></p>
+          <div class="opts">
+            <div class="opt" id="optUp"><span class="tile">⬆︎</span><div><b data-t="up"></b><small data-t="upd"></small></div><span class="chip" data-t="common"></span></div>
+            <div class="opt" id="optTpl"><span class="tile">📄</span><div><b data-t="tpl"></b><small data-t="tpld"></small></div></div>
+          </div>
+          <div class="fields">
+            <div class="tpl"><span>✓</span><b data-t="tplName"></b><span data-t="tplDesc"></span></div>
+            <div class="f"><label data-t="fCon"></label><div id="fa"></div></div>
+            <div class="f"><label data-t="fCli"></label><div id="fb"></div></div>
+            <div class="f"><label data-t="fObj"></label><div id="fc"></div></div>
+            <div class="f"><label data-t="fVal"></label><div id="fd"></div></div>
+          </div>
+        </section>
+        <section class="view" id="v2">
+          <h2 class="vt" data-t="p2t"></h2><p class="vs" data-t="p2s"></p>
+          <div class="signers">
+            <div class="signer" id="sg1"><span class="av" style="background:#6d3bf5">AG</span><div class="who"><b>Ana Gómez</b><span>ana@distribuidora92.co</span></div><span class="pchip" data-t="step1"></span></div>
+            <div class="signer" id="sg2"><span class="av" style="background:#168653">CR</span><div class="who"><b>Carlos Ruiz</b><span>carlos@estudionorte.co</span></div><span class="pchip" data-t="step2"></span></div>
+          </div>
+          <div class="order" id="order"><p data-t="orderT"></p><div class="flow"><em data-t="first"></em>Ana Gómez <span class="arrow">→</span> <em data-t="then"></em>Carlos Ruiz</div></div>
+        </section>
+        <section class="view" id="v3">
+          <h2 class="vt" data-t="p3t"></h2><p class="vs" data-t="p3s"></p>
+          <div class="sum">
+            <div class="paper"><h3 data-t="paperT"></h3><div class="ln"></div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="ln m"></div><div class="ln"></div><div class="ln s"></div><div class="sig"><div>Ana Gómez</div><div>Carlos Ruiz</div></div></div>
+            <div class="confirm" id="confirm">
+              <h4 data-t="cT"></h4><p data-t="cD"></p>
+              <div class="rec"><span><i data-t="step1"></i>Ana Gómez · ana@distribuidora92.co</span><span><i data-t="step2"></i>Carlos Ruiz · carlos@estudionorte.co</span></div>
+              <p data-t="cA"></p>
+              <div class="acts"><button class="bt pri" id="btnSend" data-t="cOk"></button><button class="bt sec" data-t="cNo"></button></div>
+            </div>
+          </div>
+        </section>
+        <section class="view" id="v4">
+          <h2 class="vt" data-t="p4t"></h2>
+          <div class="ok">✓ <span data-t="sent"></span></div>
+          <div class="s4">
+            <div class="tl">
+              <div class="stg" id="e1"><span class="dot">✓</span><div><b data-t="e1"></b><span data-t="e1d"></span></div></div>
+              <div class="stg" id="e2"><span class="dot">✓</span><div><b data-t="e2"></b><span data-t="e2d"></span></div></div>
+              <div class="stg" id="e3"><span class="dot">✓</span><div><b data-t="e3"></b><span data-t="e3d"></span></div></div>
+              <div class="stg" id="e4"><span class="dot">✓</span><div><b data-t="e4"></b><span data-t="e4d"></span></div></div>
+            </div>
+            <div class="seal">
+              <h4 data-t="sealT"></h4><p data-t="sealD"></p>
+              <div class="file">📄 <span data-t="fileName"></span><span class="tag" data-t="sealedTag"></span></div>
+              <button class="bt ver" id="btnVer" data-t="verify"></button>
+              <div class="valid" id="valid"><span data-t="valid"></span><small data-t="validD"></small></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="cap"><div class="ts-demo-caption"><span class="ts-demo-caption__label" id="capL"></span><span class="ts-demo-caption__text" id="capT"></span></div></div>
+<button class="replay" id="replay" data-t="replay"></button>
+<svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<script>
+(function(){
+const T={
+es:{crumb:'Espacio · <b>Legal y Contratos</b>',note:'Demostración ilustrativa · no se envía nada',title:'Firma electrónica',subtitle:'Prepara, envía y verifica tus documentos en cuatro pasos sencillos.',docs:'Documentos',pend:'Pendientes',sealed:'Sellados',s1:'Documento',s2:'Firmantes',s3:'Resumen',s4:'Estado',
+p1t:'¿Qué vas a firmar?',p1s:'Sube un archivo que ya tengas listo o crea uno nuevo a partir de una plantilla.',up:'Subir documento',upd:'Elige un PDF o Word (.docx) de tu equipo.',common:'Lo más común',tpl:'Crear con plantilla',tpld:'Genera un documento listo para firmar completando solo los datos principales.',tplName:'Contrato de servicios',tplDesc:'· con firma en orden',
+fCon:'Quien presta el servicio (contratista)',fCli:'Cliente',fObj:'Servicio o trabajo a realizar',fVal:'Valor acordado',
+vA:'Estudio Norte S.A.S.',vB:'Distribuidora La 92',vC:'Diseño de sitio web y asesoría mensual',vD:'$4.500.000 COP',
+p2t:'¿Quiénes firman?',p2s:'Quienes tengan el mismo paso firman al mismo tiempo; pasos distintos firman en orden.',step1:'Paso 1',step2:'Paso 2',orderT:'Así queda el orden de firma',first:'Primero',then:'Después',
+p3t:'Resumen y envío',p3s:'Revisa el documento y las personas que van a firmar antes de enviarlo.',paperT:'CONTRATO DE PRESTACIÓN DE SERVICIOS',cT:'Confirma el envío a firma electrónica',cD:'Estás a punto de enviar «Contrato de servicios — Distribuidora La 92» a firma. Revisa los destinatarios antes de aprobar.',cA:'Por seguridad, cada envío a firma requiere tu confirmación manual.',cOk:'Confirmar y enviar',cNo:'Cancelar',
+p4t:'Estado del documento',sent:'Documento enviado y registrado en tu espacio.',e1:'Enviado',e1d:'Ana y Carlos reciben el enlace por correo.',e2:'Firmó Ana Gómez',e2d:'Paso 1 completo. Ahora le toca a Carlos.',e3:'Firmó Carlos Ruiz',e3d:'Las dos partes firmaron.',e4:'Sellado',e4d:'El PDF queda sellado con su registro de auditoría.',
+sealT:'Verificar el sello',sealD:'Comprueba que nadie cambió el documento después de firmarlo.',fileName:'contrato-la-92.sellado.pdf',sealedTag:'Sellado',verify:'Verificar sello',valid:'✓ Sello VÁLIDO',validD:'Firma PAdES y cadena de auditoría íntegras. Verificado en tu equipo.',
+replay:'↻ Ver de nuevo',L:{a:'Paso 1',b:'Paso 2',c:'Tú apruebas',d:'Resultado'},
+c1:'Crea el contrato con una plantilla: solo llenas los datos.',c2:'Dices quién firma y en qué orden.',c3:'Nada sale sin tu confirmación.',c4:'Firmado, sellado y verificable.'},
+en:{crumb:'Workspace · <b>Legal & Contracts</b>',note:'Illustrative demo · nothing is sent',title:'Electronic signature',subtitle:'Prepare, send, and verify your documents in four simple steps.',docs:'Documents',pend:'Pending',sealed:'Sealed',s1:'Document',s2:'Signers',s3:'Summary',s4:'Status',
+p1t:'What are you signing?',p1s:'Upload a file you already have ready or create a new one from a template.',up:'Upload document',upd:'Choose a PDF or Word (.docx) file from your computer.',common:'Most common',tpl:'Create from template',tpld:'Generate a ready-to-sign document by filling in just the key details.',tplName:'Service agreement',tplDesc:'· signed in order',
+fCon:'Service provider (contractor)',fCli:'Client',fObj:'Service or work to be done',fVal:'Agreed amount',
+vA:'Estudio Norte S.A.S.',vB:'Distribuidora La 92',vC:'Website design and monthly consulting',vD:'COP $4,500,000',
+p2t:'Who signs?',p2s:'People with the same step sign at the same time; different steps sign in order.',step1:'Step 1',step2:'Step 2',orderT:'Signing order',first:'First',then:'Then',
+p3t:'Summary and send',p3s:'Review the document and the people who will sign before sending it.',paperT:'SERVICE AGREEMENT',cT:'Confirm sending for e-signature',cD:'You are about to send “Service agreement — Distribuidora La 92” for signature. Review the recipients before approving.',cA:'For your security, every signature request needs your manual confirmation.',cOk:'Confirm and send',cNo:'Cancel',
+p4t:'Document status',sent:'Document sent and saved in your workspace.',e1:'Sent',e1d:'Ana and Carlos get the link by email.',e2:'Ana Gómez signed',e2d:'Step 1 done. Now it is Carlos’s turn.',e3:'Carlos Ruiz signed',e3d:'Both parties have signed.',e4:'Sealed',e4d:'The PDF is sealed with its audit trail.',
+sealT:'Verify the seal',sealD:'Check that nobody changed the document after it was signed.',fileName:'agreement-la-92.sealed.pdf',sealedTag:'Sealed',verify:'Verify seal',valid:'✓ Seal VALID',validD:'PAdES signature and audit trail intact. Verified on your computer.',
+replay:'↻ Play again',L:{a:'Step 1',b:'Step 2',c:'You approve',d:'Result'},
+c1:'Create the agreement from a template: just fill in the details.',c2:'Choose who signs and in what order.',c3:'Nothing goes out without your confirmation.',c4:'Signed, sealed, and verifiable.'}};
+const q=new URLSearchParams(location.search).get('lang');
+let lang=(q||document.documentElement.lang||'es').startsWith('en')?'en':'es';
+const $=id=>document.getElementById(id);
+let timers=[],step=0;
+function t(k){return T[lang][k]}
+function apply(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=t(el.dataset.t);if(v!==undefined){if(v.includes('<b>'))el.innerHTML=v;else el.textContent=v}});
+  $('b-es').classList.toggle('on',lang==='es');$('b-en').classList.toggle('on',lang==='en');
+}
+function cap(l,txt){$('capL').textContent=t('L')[l];$('capT').textContent=t(txt)}
+function at(ms,fn){timers.push(setTimeout(fn,ms))}
+function typeInto(el,text,start,speed){el.textContent='';el.classList.add('typing');for(let i=0;i<=text.length;i++)at(start+i*speed,()=>{el.textContent=text.slice(0,i);if(i===text.length)el.classList.remove('typing')});return start+text.length*speed}
+function show(n){['v1','v2','v3','v4'].forEach((v,i)=>$(v).classList.toggle('show',i===n-1));for(let i=1;i<=4;i++){$('st'+i).className='st'+(i<n?' done':i===n?' on':'')}for(let i=1;i<=3;i++)$('br'+i).style.width=i<n?'100%':'0'}
+function cursorTo(el,dx,dy){const r=el.getBoundingClientRect(),c=$('cur');c.style.opacity=1;c.style.left=(r.left+r.width*(dx||.5))+'px';c.style.top=(r.top+r.height*(dy||.55))+'px'}
+function reset(){timers.forEach(clearTimeout);timers=[];
+  ['optUp','optTpl'].forEach(i=>$(i).classList.remove('sel'));['fa','fb','fc','fd'].forEach(i=>{$(i).textContent='';$(i).classList.remove('typing')});
+  ['sg1','sg2','order','confirm','valid'].forEach(i=>$(i).classList.remove('in'));['e1','e2','e3','e4'].forEach(i=>$(i).classList.remove('on'));
+  $('btnSend').classList.remove('press');$('cur').style.opacity=0;$('nPend').textContent='1';$('nSeal').textContent='2';$('nDocs').textContent='3'}
+function run(){reset();apply();
+  show(1);cap('a','c1');
+  at(700,()=>cursorTo($('optTpl')));at(1400,()=>$('optTpl').classList.add('sel'));
+  at(1700,()=>$('cur').style.opacity=0);
+  let e=typeInto($('fa'),t('vA'),1900,38);e=typeInto($('fb'),t('vB'),e+200,38);e=typeInto($('fc'),t('vC'),e+200,30);e=typeInto($('fd'),t('vD'),e+200,45);
+  const s2=e+900;
+  at(s2,()=>{show(2);cap('b','c2');$('nDocs').textContent='4';$('nPend').textContent='2'});
+  at(s2+500,()=>$('sg1').classList.add('in'));at(s2+1100,()=>$('sg2').classList.add('in'));at(s2+1900,()=>$('order').classList.add('in'));
+  const s3=s2+4600;
+  at(s3,()=>{show(3);cap('c','c3')});at(s3+600,()=>$('confirm').classList.add('in'));
+  at(s3+2600,()=>cursorTo($('btnSend')));at(s3+3500,()=>$('btnSend').classList.add('press'));at(s3+3750,()=>$('btnSend').classList.remove('press'));
+  const s4=s3+4300;
+  at(s4,()=>{$('cur').style.opacity=0;show(4);cap('d','c4')});
+  at(s4+500,()=>$('e1').classList.add('on'));at(s4+1600,()=>$('e2').classList.add('on'));at(s4+2700,()=>$('e3').classList.add('on'));
+  at(s4+3700,()=>{$('e4').classList.add('on');$('nPend').textContent='1';$('nSeal').textContent='3'});
+  at(s4+4500,()=>cursorTo($('btnVer')));at(s4+5300,()=>$('valid').classList.add('in'));at(s4+6000,()=>$('cur').style.opacity=0);
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;run()}));
+$('replay').addEventListener('click',run);
+run();
+})();
+</script>
+</body>
+</html>
