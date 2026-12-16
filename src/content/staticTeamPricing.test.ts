@@ -6,20 +6,16 @@ const i18n = readFileSync("public/landing-b/i18n.js", "utf8");
 const card = html.match(/<article[^>]+id="plan-team"[\s\S]*?<\/article>/)?.[0] ?? "";
 
 describe("Team on the actual static production landing", () => {
-  it("features the highlighted Team card with the free-trial CTA and the Stripe disclosure", () => {
+  it("features the highlighted Team card with the free-trial CTA and a single Stripe disclosure", () => {
     expect(card).toContain("$59");
-    expect(card).toContain("USD / empleado / mes");
-    expect(card).toContain("$59 USD por empleado al mes. Pro y Max no cambian. El pago de Team es por Stripe. Toda cuenta nueva inicia automáticamente la prueba Team de 7 días (168 horas), sin tarjeta.");
+    expect(card).toContain("USD / persona / mes");
+    expect(card).toContain("Pruébalo 7 días gratis, sin tarjeta. Pro y Max no cambian.");
     expect(card).toContain("Para equipos de 1 a 64 personas");
-    expect(card).toContain("Cada integrante conserva sus espacios privados separados");
-    expect(card).toContain("Compartir conversaciones revisadas ya está disponible; el pago de Team es por Stripe");
-    expect(card).toContain("Checkout de Stripe disponible hoy: $59 USD por empleado al mes");
-    expect(card).toContain("Disponible para conectar equipos y gestionar invitaciones.");
-    expect(card).not.toContain("toda cuenta nueva iniciará automáticamente una prueba Team");
-    expect(card).not.toContain("no habrá cobro automático");
-    expect(card).not.toContain("Próximamente: espacios compartidos para colaborar en equipo");
-    expect(card).toContain("Stripe");
-    expect(card).toContain("Pro y Max no cambian");
+    expect(card).toContain("cada uno conserva lo suyo privado");
+    // JM 2026-12-16: Stripe se menciona una sola vez, en lenguaje simple; sin "168 horas".
+    expect(card.match(/Stripe/g)).toHaveLength(1);
+    expect(card).toContain("El pago se hace con tarjeta a través de Stripe");
+    expect(card).not.toContain("168");
     expect(card).not.toContain("Mercado");
     // JM 2026-12-15: Team es la tarjeta destacada y lleva CTA de prueba como los demás.
     expect(card).toContain('class="price team hl"');
@@ -35,9 +31,7 @@ describe("Team on the actual static production landing", () => {
       if (!text || text === "Team" || text === "$59") continue;
       expect(i18n).toContain(JSON.stringify(text) + ": ");
     }
-    expect(i18n).toContain("Team billing is through Stripe. Every new account automatically starts a 7-day (168-hour) Team trial, with no card.");
-    expect(i18n).toContain("Reviewed conversations are available to share; Team billing is through Stripe.");
-    expect(i18n).toContain("Available for connecting teams and managing invitations.");
+    expect(i18n).toContain("Payment is by card through Stripe");
     expect(i18n).toContain("For teams of 1–64 people");
   });
   it("keeps the existing Pro and Max prices and download actions", () => {

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.js"></script>
+<script src="/landing-b/vendor/ts-icons.js"></script>
 <style>
 :root{--bg:#f5f6f8;--bg-2:#fff;--surface:#fff;--surface-2:#f5f6f8;--line:rgba(24,26,31,.10);--line-2:rgba(24,26,31,.16);--fg:#16181d;--fg-2:#565b64;--fg-3:#8b909a;--accent:#6a48e8;--accent-2:#5a37d6;--accent-ink:#fff;--accent-soft:#efeafd;--violet:#6D3BF5;--violet-2:#5a2ee0;--violet-soft:#f2ecff;--violet-ink:#3d17b8;--amber:#b45309;--amber-soft:#fdf1e0;--block:#16181d;--pane:rgb(255 255 255/.88);--pane-2:rgb(255 255 255/.94);--r-sm:8px;--r:14px;--r-lg:22px;--sans:'Geist',Arial,'Liberation Sans',Helvetica,sans-serif;--mono:'Geist Mono','Courier New','Liberation Mono',monospace}
 html.var-dark .subnav a.on{background:var(--surface-2);color:var(--fg)}
@@ -170,7 +170,7 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .sec.first{border-top:none}
 .head{max-width:none}
 .head.center{margin-inline:0;text-align:left}
-.head h2{margin-top:14px;font-size:clamp(22px,2.55vw,38px);line-height:1.14;font-weight:600;text-align:left;white-space:nowrap;text-wrap:nowrap}
+.head h2{margin-top:14px;font-size:clamp(22px,2.55vw,38px);line-height:1.14;font-weight:600;text-align:left;white-space:normal;text-wrap:balance}
 .head .sub{max-width:62ch;margin-top:15px;font-size:clamp(15.5px,1.35vw,17.5px);line-height:1.62;color:var(--fg-2)}
 @media (max-width:760px){.head h2{white-space:normal;text-wrap:pretty}}
 
@@ -409,7 +409,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 
 /* ── cierre ── */
 .final{padding:clamp(60px,7vw,104px) 0;text-align:left;background:var(--block);color:#fff;border-top:1px solid var(--line)}
-.final h2{font-size:clamp(22px,2.55vw,38px);line-height:1.14;font-weight:600;max-width:none;margin-inline:0;text-align:left;white-space:nowrap;text-wrap:nowrap}
+.final h2{font-size:clamp(22px,2.55vw,38px);line-height:1.14;font-weight:600;max-width:none;margin-inline:0;text-align:left;white-space:normal;text-wrap:balance}
 .final p{margin:18px 0 0;max-width:52ch;font-size:16.5px;line-height:1.6;color:#b3bac4}
 .final .btn-ghost{border-color:rgb(255 255 255/.3);color:#fff}
 .final .btn-ghost:hover{border-color:#fff;color:#fff}
@@ -591,16 +591,11 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   <div class="wrap subnav-in">
     <div class="subnav-scroll" tabindex="0" role="region" aria-label="Secciones de la página">
     <a href="#departamentos">Tu empresa</a>
-    <a href="#capacidades" class="on">Explora los demos</a>
+    <a href="#capacidades" class="on">Demos</a>
     <a href="#contabilidad">Contabilidad</a>
-    <a href="#integraciones">+800 conectores</a>
-    <a href="#prospeccion">Prospección</a>
-    <a href="#comunicacion">Comunicación</a>
+    <a href="#integraciones">Conectores</a>
     <a href="#meta">Meta Ads</a>
-    <a href="#memoria">Memoria</a>
-    <a href="#aprobacion">Tú apruebas</a>
     <a href="#precios">Precios</a>
-    <a href="/es/casos-de-uso" data-lhref="/casos-de-uso">Casos de uso</a>
     </div>
     <a href="/api/download" class="btn btn-primary btn-sm rt" data-cta="subnav-b-start">Empieza gratis</a>
   </div>
@@ -610,7 +605,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   <div class="wrap">
     <div class="head">
       <span class="eyebrow">Sin conocimientos técnicos ni prompts complejos</span>
-      <h2 class="head-mark head-mark--simple"><span class="mk"><i data-lucide="sparkles" width="22" height="22"></i></span>No necesitas saber de IA para manejar tu empresa con IA. TS lo hace fácil.</h2>
+      <h2 class="head-mark head-mark--simple"><span class="mk"><i data-lucide="sparkles" width="22" height="22"></i></span>No necesitas saber de IA. TS lo hace fácil.</h2>
       <p class="sub">Pide lo que necesitas en tus propias palabras — como hablar con alguien de tu equipo. TS organiza la información, prepara el trabajo y te lo deja listo para aprobar.</p>
     </div>
     <div class="dgrid">
@@ -1017,19 +1012,17 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <article class="price team hl" id="plan-team">
         <span class="ribbon">7 días gratis</span>
         <div class="tier">Team</div>
-        <div class="amt">$59<i> USD / empleado / mes</i></div>
-        <p class="for">$59 USD por empleado al mes. Pro y Max no cambian. El pago de Team es por Stripe. Toda cuenta nueva inicia automáticamente la prueba Team de 7 días (168 horas), sin tarjeta.</p>
+        <div class="amt">$59<i> USD / persona / mes</i></div>
+        <p class="for">Para trabajar en equipo. Pruébalo 7 días gratis, sin tarjeta. Pro y Max no cambian.</p>
         <ul>
-          <li>Invita compañeros por alias y comparte acceso a espacios puntuales</li>
+          <li>Invita a tu equipo por correo o alias</li>
+          <li>Comparte espacios puntuales; cada uno conserva lo suyo privado</li>
           <li>Para equipos de 1 a 64 personas</li>
-          <li>Cada integrante conserva sus espacios privados separados</li>
-          <li>Control total de las invitaciones aceptadas</li>
-          <li>Compartir conversaciones revisadas ya está disponible; el pago de Team es por Stripe</li>
-          <li>Checkout de Stripe disponible hoy: $59 USD por empleado al mes</li>
+          <li>Tú decides quién entra y qué puede ver</li>
+          <li>El pago se hace con tarjeta a través de Stripe</li>
         </ul>
         <a class="btn btn-primary" href="/api/download" data-cta="pricing-b-team">Probar 7 días gratis</a>
         <p class="no-card-note">SIN TARJETA DE CRÉDITO · SIN COBRO AUTOMÁTICO</p>
-        <p class="for">Disponible para conectar equipos y gestionar invitaciones.</p>
       </article>
     </div>
     <p class="price-note">Los créditos son solo para imágenes y video, y se recargan cuando tú quieras. Todo lo demás viene incluido en el plan.</p>
