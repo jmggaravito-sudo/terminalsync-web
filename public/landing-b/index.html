@@ -123,6 +123,30 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .space-proof-open span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgb(20 22 30/.78);box-shadow:0 10px 26px -10px rgb(0 0 0/.7);opacity:0;transform:scale(.9);transition:opacity .18s ease,transform .18s ease}
 .space-proof-open:hover span,.space-proof-open:focus-visible span{opacity:1;transform:scale(1)}
 .space-proof-open:focus-visible{outline:3px solid var(--accent);outline-offset:-5px}
+.dept-sec{border-top:1px solid var(--line)}
+.dept{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;margin-top:34px;align-items:stretch}
+.dept-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dept-tile{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--fg);font:inherit;font-size:15px;font-weight:560;text-align:left;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.dept-tile:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.dept-tile[aria-selected="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.dept-tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dept-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent-2)}
+.dept-panel{display:flex;flex-direction:column;gap:18px;padding:24px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);box-shadow:0 24px 60px -40px rgb(24 26 31/.35)}
+.dept-ph{display:flex;align-items:center;gap:10px;font-size:19px}
+.dept-dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.dept-cols{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px}
+.dept-lbl{margin:0 0 10px;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.dept-knows{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.dept-knows li{padding:8px 11px;border-radius:9px;background:var(--surface-2);font-size:14px;color:var(--fg-2)}
+.dept-asks{display:grid;gap:8px}
+.dept-ask{justify-self:end;max-width:100%;padding:9px 13px;border-radius:14px 14px 4px 14px;background:var(--accent);color:var(--accent-ink);font-size:14px;line-height:1.4;opacity:0;transform:translateY(6px);animation:deptIn .35s ease forwards}
+.dept-result{margin:auto 0 0;padding:12px 14px;border-radius:11px;background:var(--violet-soft);color:var(--violet-ink);font-size:14.5px;font-weight:560}
+.dept-foot{margin-top:26px;max-width:70ch;font-size:16px;color:var(--fg-2)}
+.dept-foot b{color:var(--fg)}
+@keyframes deptIn{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.dept-ask{animation:none;opacity:1;transform:none}.dept-tile{transition:none}}
+@media (max-width:900px){.dept{grid-template-columns:1fr}}
+@media (max-width:520px){.dept-cols{grid-template-columns:1fr}.dept-tile{padding:12px;font-size:14px}.dept-ico{width:34px;height:34px}}
 @media (max-width:760px){.space-proof-grid{grid-template-columns:1fr}.space-proof-copy{max-width:62ch}}
 
 /* ── barra de secciones pegajosa ── */
@@ -496,6 +520,36 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
+<section class="sec dept-sec" id="departamentos">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Tu empresa en espacios de trabajo</span>
+      <h2>Tu empresa, organizada como tu empresa.</h2>
+      <p class="sub">Crea un espacio por departamento, cliente o proyecto, o uno para tus cosas personales. Cada espacio guarda sus archivos, sus reglas y su memoria, y la IA trabaja con lo que ese espacio sabe.</p>
+    </div>
+    <div class="dept">
+      <div class="dept-grid" role="tablist" aria-label="Departamentos de ejemplo">
+        <button type="button" class="dept-tile" role="tab" data-dept="marketing" aria-selected="false"><span class="dept-ico"><i data-lucide="megaphone" width="20" height="20"></i></span><span class="dept-name">Marketing y Publicidad</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="ventas" aria-selected="false"><span class="dept-ico"><i data-lucide="handshake" width="20" height="20"></i></span><span class="dept-name">Ventas</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="finanzas" aria-selected="false"><span class="dept-ico"><i data-lucide="calculator" width="20" height="20"></i></span><span class="dept-name">Finanzas y Contabilidad</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="rrhh" aria-selected="false"><span class="dept-ico"><i data-lucide="users" width="20" height="20"></i></span><span class="dept-name">Recursos Humanos</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="legal" aria-selected="false"><span class="dept-ico"><i data-lucide="scale" width="20" height="20"></i></span><span class="dept-name">Legal y Contratos</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="obras" aria-selected="false"><span class="dept-ico"><i data-lucide="ruler" width="20" height="20"></i></span><span class="dept-name">Proyectos y Obras</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="atencion" aria-selected="false"><span class="dept-ico"><i data-lucide="message-circle" width="20" height="20"></i></span><span class="dept-name">Atención al cliente</span></button>
+        <button type="button" class="dept-tile" role="tab" data-dept="personal" aria-selected="false"><span class="dept-ico"><i data-lucide="heart" width="20" height="20"></i></span><span class="dept-name">Mis cosas</span></button>
+      </div>
+      <div class="dept-panel" id="deptPanel" role="tabpanel" aria-live="polite">
+        <div class="dept-ph"><span class="dept-dot"></span><b id="deptTitle"></b></div>
+        <div class="dept-cols">
+          <div><p class="dept-lbl" id="deptKnowsLbl"></p><ul class="dept-knows" id="deptKnows"></ul></div>
+          <div><p class="dept-lbl" id="deptAsksLbl"></p><div class="dept-asks" id="deptAsks"></div></div>
+        </div>
+        <p class="dept-result" id="deptResult"></p>
+      </div>
+    </div>
+    <p class="dept-foot"><b>Cada espacio sabe lo suyo. Tú diriges.</b> Y cuando Ventas necesita un dato de Finanzas, se lo pregunta directamente, sin copiar ni pegar.</p>
+  </div>
+</section>
 <section class="space-proof" id="espacio">
   <div class="wrap">
     <div class="head">
@@ -517,6 +571,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 <div class="subnav">
   <div class="wrap subnav-in">
     <div class="subnav-scroll" tabindex="0" role="region" aria-label="Secciones de la página">
+    <a href="#departamentos">Tu empresa</a>
     <a href="#capacidades" class="on">Explora los demos</a>
     <a href="#contabilidad">Contabilidad</a>
     <a href="#integraciones">+800 conectores</a>
@@ -1309,5 +1364,45 @@ lucide.createIcons();
 })();
 </script>
 <script src="/consent.js"></script>
+<script>
+/* Departamentos de ejemplo: un espacio por área. Contenido en ES/EN; sigue el idioma de la página. */
+(function(){
+  const DATA={"marketing": {"es": {"t": "Marketing y Publicidad", "k": ["Tu logo, colores y tono", "Campañas anteriores", "Fotos de tus productos"], "a": ["Crea un post para el lanzamiento con nuestro logo.", "Corta este video a formato vertical y ponle subtítulos.", "Prepara la campaña de Meta Ads con $40.000 COP al día."], "r": "Imagen, video y campaña listos. Nada se publica sin tu OK."}, "en": {"t": "Marketing & Advertising", "k": ["Your logo, colors, and tone", "Past campaigns", "Your product photos"], "a": ["Make a launch post with our logo.", "Cut this video to vertical and add subtitles.", "Set up the Meta Ads campaign at COP $40,000 a day."], "r": "Image, video, and campaign ready. Nothing goes live without your OK."}}, "ventas": {"es": {"t": "Ventas", "k": ["Lista de precios", "Clientes y cotizaciones anteriores", "Cómo le hablas a cada cliente"], "a": ["Haz la cotización para Hotel Mirador: 40 almuerzos.", "¿Qué clientes no han respondido esta semana?", "Sigue esta conversación por WhatsApp."], "r": "Cotización en PDF lista para enviar, con tus precios de verdad."}, "en": {"t": "Sales", "k": ["Price list", "Clients and past quotes", "How you talk to each client"], "a": ["Quote Hotel Mirador for 40 lunches.", "Which clients haven't replied this week?", "Continue this conversation on WhatsApp."], "r": "Quote PDF ready to send, with your real prices."}}, "finanzas": {"es": {"t": "Finanzas y Contabilidad", "k": ["Tu libro contable", "Facturas y extractos", "Tus reglas para clasificar gastos"], "a": ["Registra esta factura de proveedor.", "¿Quién me debe y hace cuántos días?", "Explícame la diferencia con el banco."], "r": "Asiento balanceado, esperando tu aprobación. La IA no inventa cifras."}, "en": {"t": "Finance & Accounting", "k": ["Your accounting book", "Invoices and statements", "Your rules for sorting expenses"], "a": ["Record this supplier invoice.", "Who owes me, and for how many days?", "Explain the difference with the bank."], "r": "Balanced entry, waiting for your approval. The AI doesn't make up numbers."}}, "rrhh": {"es": {"t": "Recursos Humanos", "k": ["Contratos y políticas", "Hojas de vida recibidas", "Vacaciones del equipo"], "a": ["Resume estas 12 hojas de vida y dime las 3 mejores.", "Redacta el contrato de la nueva asistente.", "Envíalo a firma electrónica."], "r": "Contrato enviado a firma, con sello verificable."}, "en": {"t": "Human Resources", "k": ["Contracts and policies", "Résumés received", "Team time off"], "a": ["Summarize these 12 résumés and pick the top 3.", "Draft the new assistant's contract.", "Send it for e-signature."], "r": "Contract sent for signature, with a verifiable seal."}}, "legal": {"es": {"t": "Legal y Contratos", "k": ["Plantillas de contratos", "Acuerdos firmados", "Fechas de vencimiento"], "a": ["¿Qué contratos vencen este trimestre?", "Compara esta propuesta con nuestra plantilla.", "Prepara el acuerdo para que firmen en orden."], "r": "Acuerdo listo: primero firma Ana, después Carlos."}, "en": {"t": "Legal & Contracts", "k": ["Contract templates", "Signed agreements", "Expiration dates"], "a": ["Which contracts expire this quarter?", "Compare this proposal with our template.", "Prepare the agreement to be signed in order."], "r": "Agreement ready: Ana signs first, then Carlos."}}, "obras": {"es": {"t": "Proyectos y Obras", "k": ["Planos 2D y modelos 3D", "Cronograma del proyecto", "Proveedores y contratistas"], "a": ["Abre el plano del segundo piso.", "Muéstrame el modelo 3D del proyecto.", "Arma la lista de pendientes de la obra."], "r": "Planos, renders 3D y BIM abiertos dentro del espacio."}, "en": {"t": "Projects & Construction", "k": ["2D plans and 3D models", "Project schedule", "Suppliers and contractors"], "a": ["Open the second-floor plan.", "Show me the project's 3D model.", "Make the site's to-do list."], "r": "Plans, 3D renders, and BIM open right inside the workspace."}}, "atencion": {"es": {"t": "Atención al cliente", "k": ["Preguntas frecuentes", "Historial de cada cliente", "Mensajes del Inbox"], "a": ["Resume lo que llegó hoy por WhatsApp e Instagram.", "¿Quién lleva más de 12 horas sin respuesta?", "Prepara respuestas para los pendientes."], "r": "Respuestas listas. Tú decides cuáles enviar."}, "en": {"t": "Customer Service", "k": ["FAQs", "Each client's history", "Inbox messages"], "a": ["Summarize what came in today on WhatsApp and Instagram.", "Who's been waiting more than 12 hours?", "Draft replies for the pending ones."], "r": "Replies ready. You decide which ones to send."}}, "personal": {"es": {"t": "Mis cosas", "k": ["Tus documentos personales", "Viajes y reservas", "Pagos del mes"], "a": ["Organiza mi viaje de diciembre.", "Busca la garantía de la nevera.", "¿Qué pagos tengo pendientes este mes?"], "r": "Lo personal, separado de la empresa."}, "en": {"t": "Personal", "k": ["Your personal documents", "Trips and bookings", "This month's bills"], "a": ["Plan my December trip.", "Find the fridge warranty.", "Which bills are due this month?"], "r": "Your personal life, kept apart from the business."}}};
+  const L={es:{k:'Lo que sabe',a:'Lo que le pides'},en:{k:'What it knows',a:'What you ask'}};
+  const tiles=[...document.querySelectorAll('.dept-tile')];
+  if(!tiles.length)return;
+  const $=id=>document.getElementById(id);
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let cur='finanzas',timer=null,touched=false;
+  const lang=()=>(window.TS_getLang&&window.TS_getLang()==='en')?'en':'es';
+  function render(){
+    const l=lang(),d=DATA[cur][l];
+    tiles.forEach(t=>t.setAttribute('aria-selected',String(t.dataset.dept===cur)));
+    $('deptTitle').textContent=d.t;$('deptKnowsLbl').textContent=L[l].k;$('deptAsksLbl').textContent=L[l].a;
+    $('deptKnows').replaceChildren(...d.k.map(x=>{const li=document.createElement('li');li.textContent=x;return li}));
+    $('deptAsks').replaceChildren(...d.a.map((x,i)=>{const p=document.createElement('p');p.className='dept-ask';p.style.animationDelay=(i*0.18)+'s';p.textContent=x;return p}));
+    $('deptResult').textContent='✓ '+d.r;
+  }
+  function pick(id,user){cur=id;if(user){touched=true;stop()}render();if(user&&innerWidth<900){const p=$('deptPanel'),r=p.getBoundingClientRect();if(r.top>innerHeight*.6)p.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'})}}
+  function stop(){if(timer){clearInterval(timer);timer=null}}
+  function start(){
+    if(timer||touched||reduced)return;
+    const ids=tiles.map(t=>t.dataset.dept);
+    timer=setInterval(()=>{if(document.hidden)return;pick(ids[(ids.indexOf(cur)+1)%ids.length],false)},5200);
+  }
+  tiles.forEach(t=>t.addEventListener('click',()=>pick(t.dataset.dept,true)));
+  const grid=document.querySelector('.dept-grid');
+  grid.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    const i=tiles.findIndex(t=>t.dataset.dept===cur),n=tiles[(i+(e.key==='ArrowRight'?1:tiles.length-1))%tiles.length];
+    n.focus();pick(n.dataset.dept,true);
+  });
+  addEventListener('ts-lang',render);
+  render();
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?start():stop()),{threshold:.35}).observe($('departamentos'));
+  }
+})();
+</script>
 </body>
 </html>
