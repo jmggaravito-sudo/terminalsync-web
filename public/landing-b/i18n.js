@@ -1042,7 +1042,7 @@
     "14 días · fecha definida al aprobar": "14 days · date set when approved",
     "TS Contabilidad": "TS Accounting",
     "Control total de tu dinero, sin depender de nadie ni saber de contabilidad.": "Full control of your finances, without relying on anyone or needing accounting expertise.",
-    "Conecta tus bancos, cobra a tiempo y conoce tu ganancia real cada día. Contabilidad profesional automatizada que vive cifrada en tu propio computador, no en la nube de terceros.": "Connect your banks, get paid on time, and know your true profit every day. Professional automated accounting stays encrypted on your own computer—not in a third-party cloud.",
+    "Sube tu extracto o conecta tu banco (beta), cobra a tiempo y conoce tu ganancia real cada día. Contabilidad profesional automatizada que vive cifrada en tu propio computador, no en la nube de terceros.": "Upload your statement or connect your bank (beta), get paid on time, and know your true profit every day. Professional automated accounting stays encrypted on your own computer—not in a third-party cloud.",
     "Arranca en 5 minutos, sin empezar de cero": "Get started in 5 minutes, without starting from scratch",
     "Trae tus históricos desde Excel o tu sistema anterior sin duplicar datos. ¿Es tu primera vez? Responde 5 preguntas y dejamos tu estructura financiera lista al instante.": "Bring in your history from Excel or your previous system without duplicate entries. New to accounting? Answer 5 questions and your financial setup is ready in moments.",
     "Cobra más rápido y nunca te quedes sin stock": "Get paid faster and never run out of stock",
