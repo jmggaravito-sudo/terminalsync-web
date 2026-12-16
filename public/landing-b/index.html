@@ -188,6 +188,10 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .card:hover{box-shadow:0 22px 48px -34px rgba(16,24,40,.4);transform:translateY(-2px)}
 .card .media{aspect-ratio:16/10;background:var(--surface-2);border-bottom:1px solid var(--line);position:relative;overflow:hidden}
 .card .foot{padding:18px 20px 22px;display:flex;gap:13px;align-items:flex-start}
+.cards>article.card{padding:clamp(18px,2vw,24px)}
+.cards>article.card h3{font-size:clamp(17px,1.35vw,20px);line-height:1.27;font-weight:600;text-wrap:pretty}
+.cards>article.card>p{margin-top:10px;font-size:14.5px;line-height:1.6;color:var(--fg-2)}
+.cards>article.card>p.dolor-q{margin-top:0;font-size:18px;color:var(--fg);line-height:1.35}
 .card .ic{width:34px;height:34px;border-radius:var(--r-sm);display:grid;place-items:center;flex:none}
 .card .tx b{display:block;font-size:16px;font-weight:600;line-height:1.35}
 .card .tx span{display:block;font-size:14px;line-height:1.55;color:var(--fg-2);margin-top:4px}
@@ -365,7 +369,22 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 .price .amt{margin-top:8px;font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .price .amt i{font-style:normal;font-size:16px;font-weight:500;color:var(--fg-2)}
 .price .for{margin-top:12px;font-size:14.5px;line-height:1.55;color:var(--fg-2)}
-.price ul{list-style:none;margin:22px 0 26px;padding:0;display:grid;gap:11px;flex:1}
+.price ul{list-style:none;margin:22px 0 26px;padding:0;display:grid;gap:11px;flex:1;align-content:start}
+.cc-block{margin-top:44px}
+.cc-block+.cc-block{padding-top:44px;border-top:1px solid var(--line)}
+.cc-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px;font-size:clamp(20px,2.2vw,26px);line-height:1.25}
+.cc-tag{padding:4px 11px;border-radius:999px;background:var(--accent-soft);color:var(--accent-2);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.cc-sub{max-width:70ch;margin:0 0 22px;color:var(--fg-2);font-size:15.5px;line-height:1.6}
+.aprob-cards{grid-template-columns:repeat(5,minmax(0,1fr))}
+.aprob-ic{display:grid;place-items:center;width:40px;height:40px;margin-bottom:12px;border-radius:11px;background:var(--accent-soft);color:var(--accent-2)}
+.aprob-foot{margin:26px auto 0;text-align:center;color:var(--fg-2);font-size:15px}
+.dolor-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dolor-q{margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35;color:var(--fg)}
+.dolor-a{margin:0;padding-top:12px;border-top:1px dashed var(--line-2);color:var(--fg-2);font-size:14.5px;line-height:1.55}
+.dolor-a::before{content:'✓ ';color:var(--accent);font-weight:700}
+@media (max-width:1050px){.aprob-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.dolor-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.aprob-cards,.dolor-cards{grid-template-columns:1fr}}
+
 .price li{position:relative;padding-left:25px;font-size:14.5px;line-height:1.5;color:var(--fg-2)}
 .price li::before{content:'';position:absolute;left:1px;top:6px;width:13px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
 .price li.more{padding-left:0;font-weight:600;color:var(--fg)}
@@ -576,11 +595,10 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     <a href="#contabilidad">Contabilidad</a>
     <a href="#integraciones">+800 conectores</a>
     <a href="#prospeccion">Prospección</a>
-    <a href="#inbox">Inbox</a>
-    <a href="#estudio">Estudio creativo</a>
+    <a href="#comunicacion">Comunicación</a>
     <a href="#meta">Meta Ads</a>
     <a href="#memoria">Memoria</a>
-    <a href="#team">Team</a>
+    <a href="#aprobacion">Tú apruebas</a>
     <a href="#precios">Precios</a>
     <a href="/es/casos-de-uso" data-lhref="/casos-de-uso">Casos de uso</a>
     </div>
@@ -657,6 +675,25 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     </div>
   </div>
 </section>
+
+<section class="sec" id="dolores">
+  <div class="wrap">
+    <div class="head center">
+      <span class="eyebrow">Lo que nos dijeron</span>
+      <h2>Escuchamos a dueños de negocio. Esto es lo que arreglamos.</h2>
+      <p class="sub">Cada función de TS nació de una queja real de alguien que ya usaba IA en su empresa.</p>
+    </div>
+    <div class="cards dolor-cards">
+      <article class="card dolor"><p class="dolor-q">«Cada chat nuevo empieza de cero.»</p><p class="dolor-a">Cada espacio tiene su propia memoria. Retomas donde ibas, aunque cierres la app o cambies de dispositivo.</p></article>
+      <article class="card dolor"><p class="dolor-q">«La IA inventa cifras.»</p><p class="dolor-a">En TS la IA lee tu libro contable, pero no puede escribir en él. Los números salen de tus registros.</p></article>
+      <article class="card dolor"><p class="dolor-q">«Cuadró. La explicación no.»</p><p class="dolor-a">El botón Explicar diferencia te muestra las líneas exactas del libro que causan el descuadre.</p></article>
+      <article class="card dolor"><p class="dolor-q">«Me da miedo que gaste o publique sola.»</p><p class="dolor-a">Pagos, anuncios y publicaciones quedan frenados hasta que tú apruebas. No depende de que la IA obedezca.</p></article>
+      <article class="card dolor"><p class="dolor-q">«WhatsApp me bloqueó por mandar muchos mensajes.»</p><p class="dolor-a">Los mensajes a clientes salen en cola, con topes, opción de darse de baja y tu aprobación.</p></article>
+      <article class="card dolor"><p class="dolor-q">«La IA no firma estados financieros.»</p><p class="dolor-a">Ni debe. TS le arma a tu contador un paquete con balanza, facturas y cartera, listo para revisar.</p></article>
+    </div>
+  </div>
+</section>
+
 
 <section class="sec alt" id="integraciones">
   <div class="wrap">
@@ -818,13 +855,16 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
-<section class="sec alt" id="inbox">
+<section class="sec alt" id="comunicacion">
   <div class="wrap">
     <div class="head">
-      <span class="eyebrow">Inbox unificado con contexto</span>
-      <h2>Tus correos y mensajes de redes, convertidos en trabajo.</h2>
-      <p class="sub">Reúne correos, adjuntos y mensajes de tus canales conectados en el Inbox de TS. Llévalos al espacio correcto y pídele a tu IA que resuma, encuentre datos y prepare respuestas con contexto. Tú eliges qué puede usar.</p>
+      <span class="eyebrow">Comunicación y contenido</span>
+      <h2>Tus mensajes y tus piezas visuales, en el mismo lugar.</h2>
+      <p class="sub">Atiende lo que llega por correo y redes, y crea las imágenes y videos para responder y publicar, sin cambiar de herramienta.</p>
     </div>
+    <div class="cc-block" id="inbox">
+      <h3 class="cc-h"><span class="cc-tag">Inbox</span>Cada conversación llega al espacio correcto.</h3>
+      <p class="cc-sub">Reúne correos, adjuntos y mensajes de tus canales conectados en el Inbox de TS. Llévalos al espacio correcto y pídele a tu IA que resuma, encuentre datos y prepare respuestas con contexto. Tú eliges qué puede usar.</p>
     <div class="split">
       <div class="split-tx">
         <p class="lead-claim">Cada conversación llega al espacio que entiende su contexto.</p>
@@ -837,23 +877,17 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <div class="win">
         <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Inbox de TS</span></div>
         <div style="padding:20px;display:grid;gap:11px">
-          <div class="file"><span class="ext">G</span>Gmail · Proveedor · Factura de noviembre<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">Sin enviar</span></div>
+          <div class="file"><span class="ext">@</span>Correo · Proveedor · Factura de noviembre<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">Sin enviar</span></div>
           <div class="file"><span class="ext">M</span>Instagram · Cliente · Consulta por disponibilidad<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">En revisión</span></div>
           <div class="file"><span class="ext">W</span>WhatsApp · Proyecto Norte · Cambio de fecha<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">En revisión</span></div>
           <div class="appr" style="margin-top:6px"><div class="appr-top"><span class="ic"><i data-lucide="sparkles" width="18" height="18"></i></span><span><b>Resumen listo para Proyecto Norte</b><span>La respuesta espera tu aprobación.</span></span></div></div>
         </div>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="sec alt" id="estudio">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Imágenes y Video con aprobación previa</span>
-      <h2>Crea, ajusta y guarda tus piezas visuales sin salir de TS.</h2>
-      <p class="sub">Describe lo que necesitas y TS te muestra proveedor y precio antes de crear. Genera piezas para redes, productos, campañas y presentaciones; guárdalas en Mis diseños, descárgalas o vuelve a modificarlas cuando quieras.</p>
     </div>
+    <div class="cc-block" id="estudio">
+      <h3 class="cc-h"><span class="cc-tag">Estudio creativo</span>Imágenes, video y edición, con el precio antes de crear.</h3>
+      <p class="cc-sub">Describe lo que necesitas y TS te muestra proveedor y precio antes de crear. Genera piezas para redes, productos, campañas y presentaciones; guárdalas en Mis diseños, descárgalas o vuelve a modificarlas cuando quieras.</p>
     <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
       <article class="card"><h3>Imágenes y Mis diseños</h3><p>Abre cualquier imagen, toca Modificar y pide cambios naturales: colores, fondo, encuadre o detalles. Siempre ves proveedor y precio antes de confirmar; nada se crea ni se cobra sin tu aprobación.</p></article>
       <article class="card"><h3>Videos listos para publicar</h3><p>Genera clips, anima imágenes, agrega o cambia textos y logos, adapta el formato para Reels o Stories y exporta el resultado con instrucciones simples como “hazlo vertical” o “cambia el logo”.</p></article>
@@ -861,6 +895,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     <div class="win" style="max-width:650px;margin:26px auto 0">
       <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Vista previa · cotización antes de confirmar</span></div>
       <div class="appr"><div class="appr-top"><span class="ic"><i data-lucide="image" width="18" height="18"></i></span><span><b>Modificar diseño · Formato vertical</b><span>Proveedor y precio exacto a la vista.</span></span></div><dl><div><dt>Proveedor</dt><dd>Visible antes de confirmar</dd></div><div><dt>Precio</dt><dd>Cotización previa</dd></div><div><dt>Estado</dt><dd><span class="risk">Esperando tu aprobación</span></dd></div></dl><div class="appr-acts"><span class="ok">Confirmar creación</span><span class="no">Cancelar</span></div></div>
+    </div>
     </div>
   </div>
 </section>
@@ -873,15 +908,14 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     </div>
     <div class="split" style="margin-top:46px">
       <div class="split-tx">
-          <p class="lead-claim">Nada se publica, se envía, se borra ni se gasta sin tu OK.</p>
-          <p>La IA deja el trabajo terminado y se detiene. Ves exactamente qué va a pasar en una sola pantalla — antes de que pase.</p>
-          <p><a href="#estudio">Revisa imágenes y videos en el estudio creativo antes de confirmar.</a></p>
+        <p class="lead-claim">Pregunta por tus campañas como le preguntarías a tu agencia.</p>
         <ul class="split-list">
-          <li><b>Antes de gastar.</b> Presupuestos, promociones y recargas se detienen acá, con la cifra exacta a la vista.</li>
-          <li><b>Antes de publicar.</b> Lo que sale a Facebook, Instagram o WhatsApp lo lees completo primero.</li>
-          <li><b>Antes de borrar.</b> Ningún archivo ni registro se elimina sin que lo confirmes.</li>
-          <li><b>Antes de enviar.</b> Correos y mensajes a clientes esperan tu OK, uno por uno.</li>
+          <li><b>Mira cómo van.</b> Gasto, resultados y retorno de cada campaña, explicados en palabras simples.</li>
+          <li><b>Detecta lo raro.</b> La IA te avisa si una campaña gasta de más o deja de rendir.</li>
+          <li><b>Prepara la siguiente.</b> Estructura, audiencia y presupuesto listos para revisar, en pausa.</li>
+          <li><b>Publica en tus páginas.</b> Contenido para Facebook e Instagram, con vista previa antes de salir.</li>
         </ul>
+        <p><a href="#aprobacion">Así funciona la aprobación →</a></p>
       </div>
       <div class="win">
         <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Esperando tu aprobación</span></div>
@@ -902,44 +936,12 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       </div>
     </div>
 
-    <div class="caps">
-      <div class="cap-g">
-        <div class="cap-h">
-          <span class="cap-lg"><img src="https://cdn.simpleicons.org/meta" alt="Meta" /></span>
-          <span><b>Meta Ads</b><span>Lee, analiza y prepara tus campañas</span></span>
-        </div>
-        <div class="cap-chips">
-          <span class="cc">Cuentas</span><span class="cc">Páginas</span><span class="cc">Campañas</span><span class="cc">Insights</span><span class="cc">Métricas</span><span class="cc">ROAS</span><span class="cc">Comparar</span><span class="cc">Pacing</span><span class="cc">Anomalías</span><span class="cc">Previsualizar</span><span class="cc">Borradores</span>
-          <span class="cc act">Estructurar</span><span class="cc act">Presupuestos</span><span class="cc act">Pausar</span><span class="cc act">Reanudar</span><span class="cc act">Impulsar</span>
-        </div>
-      </div>
-      <div class="cap-g">
-        <div class="cap-h">
-          <span class="cap-lg"><img src="https://cdn.simpleicons.org/facebook" alt="Facebook" /><img src="https://cdn.simpleicons.org/instagram" alt="Instagram" /></span>
-          <span><b>Facebook e Instagram</b><span>Contenido orgánico en tus Pages</span></span>
-        </div>
-        <div class="cap-chips">
-          <span class="cc">Previsualizar</span>
-          <span class="cc act">Publicar</span><span class="cc act">Cancelar</span>
-        </div>
-      </div>
-      <div class="cap-g">
-        <div class="cap-h">
-          <span class="cap-lg cap-lg--sh"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
-          <span><b>Aprobación</b><span>Lo que separa preparar de ejecutar</span></span>
-        </div>
-        <div class="cap-chips">
-          <span class="cc">Todo nace en pausa</span><span class="cc">Riesgo a la vista</span><span class="cc">Confirmación explícita</span><span class="cc">Cada vez, no una sola</span>
-        </div>
-      </div>
-      <p class="cap-foot"><span class="cc act" aria-hidden="true"></span> Lo marcado <b>pide tu aprobación</b> antes de ejecutarse. El resto solo lee y te informa.</p>
-    </div>
   </div>
 </section>
 
 
 
-<section class="sec" id="memoria">
+<section class="sec alt" id="memoria">
   <div class="wrap">
     <div class="head center">
       <span class="eyebrow eyebrow--v">Memoria de negocio</span>
@@ -955,14 +957,21 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
-<section class="sec alt" id="team">
+<section class="sec" id="aprobacion">
   <div class="wrap">
     <div class="head center">
-      <span class="eyebrow">TS Team</span>
-      <h2>Tu equipo conectado, sin perder su espacio privado.</h2>
-      <p class="sub">Con Team puedes invitar compañeros por su alias y compartirles acceso a un espacio. Cada persona decide qué invitaciones aceptar, mientras sus espacios privados permanecen separados.</p>
-      <p class="price-note">Hoy permite conectar equipos y gestionar invitaciones, y el pago de Team es por Stripe. La prueba Team ya está disponible: toda cuenta nueva inicia automáticamente 7 días (168 horas) sin tarjeta.</p>
+      <span class="eyebrow">Tú apruebas</span>
+      <h2>Nada se publica, se envía, se borra ni se gasta sin tu OK.</h2>
+      <p class="sub">La IA deja el trabajo terminado y se detiene. Ves exactamente qué va a pasar en una sola pantalla — antes de que pase.</p>
     </div>
+    <div class="cards aprob-cards">
+      <article class="card"><span class="aprob-ic"><i data-lucide="wallet" width="20" height="20"></i></span><h3>Antes de gastar.</h3><p>Presupuestos, promociones y recargas se detienen acá, con la cifra exacta a la vista.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="send" width="20" height="20"></i></span><h3>Antes de publicar.</h3><p>Lo que sale a Facebook, Instagram o WhatsApp lo lees completo primero.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="mail" width="20" height="20"></i></span><h3>Antes de enviar.</h3><p>Correos y mensajes a clientes esperan tu OK, uno por uno.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="pen-line" width="20" height="20"></i></span><h3>Antes de firmar.</h3><p>Cada envío a firma electrónica requiere tu confirmación manual.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="trash-2" width="20" height="20"></i></span><h3>Antes de borrar.</h3><p>Ningún archivo ni registro se elimina sin que lo confirmes.</p></article>
+    </div>
+    <p class="aprob-foot">El freno está en el código, no en una instrucción que la IA pueda ignorar.</p>
   </div>
 </section>
 
