@@ -18,22 +18,25 @@ describe('Google verification public disclosures', () => {
     expect(localized).toContain('Gmail: acceso opcional de solo lectura');
     expect(localized).toContain('Gmail: optional read-only access');
   });
-  it('makes product purpose and matching name visible in the homepage', () => {
+  it('makes product purpose and matching name visible in the homepage, without promising Gmail', () => {
     const hero = readFileSync('src/components/landing/Hero.tsx', 'utf8');
     expect(hero).toContain('Terminal Sync (TerminalSync or TS)');
-    expect(hero).toContain('Gmail in read-only mode');
-    expect(hero).toContain('Gmail en modo solo lectura');
+    // Candado CASA: gmail.readonly no se pide hoy en el OAuth (solo se divulga en la política).
+    // Mientras no esté en producción, el marketing no puede prometer Gmail. Cuando se pague CASA
+    // y se agregue el scope, la promesa vuelve en el mismo PR que actualiza este test.
+    expect(hero).not.toContain('Gmail');
   });
 });
 
 describe('active standalone homepage', () => {
-  it('shows the approved Gmail purpose between the section title and connector cards', () => {
+  it('shows the approved product purpose between the section title and connector cards, without promising Gmail', () => {
     const html = readFileSync('public/landing-b/index.html', 'utf8');
     const section = html.split('id="integraciones"')[1].split('</section>')[0];
-    const purpose = 'TS organiza documentos y correos en espacios de trabajo con IA. Conecta Gmail en modo solo lectura y elige qué mensajes usar como contexto.';
+    const purpose = 'TS organiza tus documentos y datos en espacios de trabajo con IA. Conecta tus servicios con permisos mínimos y elige qué usar como contexto.';
     expect(section).toContain(purpose);
     expect(section.indexOf(purpose)).toBeGreaterThan(section.indexOf('</h2>'));
     expect(section.indexOf(purpose)).toBeLessThan(section.indexOf('class="stack-cards"'));
-    expect(readFileSync('public/landing-b/i18n.js', 'utf8')).toContain('TS organizes documents and emails in AI workspaces.');
+    expect(readFileSync('public/landing-b/i18n.js', 'utf8')).toContain('TS organizes your documents and data in AI workspaces.');
+    expect(html).not.toMatch(/gmail/i);
   });
 });

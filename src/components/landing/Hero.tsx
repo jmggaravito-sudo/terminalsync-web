@@ -155,8 +155,8 @@ export function Hero({ dict }: { dict: Dict }) {
 
         <p className="mt-4 text-[14px] text-[var(--color-fg-muted)] max-w-2xl mx-auto leading-relaxed">
           {dict.locale === "es"
-            ? "Terminal Sync (TerminalSync o TS) es una aplicación de escritorio con IA para organizar documentos y correos en espacios de trabajo. Puedes conectar Gmail en modo solo lectura, elegir qué correos añadir al contexto y hacer preguntas sobre ellos."
-            : "Terminal Sync (TerminalSync or TS) is a desktop AI application for organizing documents and emails in workspaces. You can connect Gmail in read-only mode, choose which messages to add as context, and ask questions about them."}
+            ? "Terminal Sync (TerminalSync o TS) es una aplicación de escritorio con IA para organizar tus documentos y datos en espacios de trabajo. Conectas tus servicios con permisos mínimos y eliges qué usar como contexto."
+            : "Terminal Sync (TerminalSync or TS) is a desktop AI application for organizing your documents and data in workspaces. You connect your services with minimal permissions and choose what to use as context."}
         </p>
 
         {/* Línea de resultados */}
