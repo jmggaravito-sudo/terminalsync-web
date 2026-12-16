@@ -30,7 +30,7 @@ describe("standalone accounting demo", () => {
 
     expect(document.documentElement.lang).toBe("en");
     expect(document.title).toBe("TS · Accounting demo");
-    expect(document.querySelector("h1")?.textContent).toBe("A month of accounting, no accountant needed.");
+    expect(document.querySelector("h1")?.textContent).toBe("A month of accounting, step by step.");
     expect(document.querySelector("#main h2")?.textContent).toBe("Invoices");
     expect(document.querySelector("#rail")?.textContent).toContain("Your ledger");
     expect(document.querySelector("#rail")?.textContent).toContain("Money & inventory");

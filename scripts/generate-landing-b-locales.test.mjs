@@ -50,7 +50,7 @@ describe("localized static Landing B artifacts", () => {
     expect(document.body.textContent).not.toMatch(/TerminalSync|Terminal Sync/);
     expect(document.querySelector("#windows h2")?.textContent).toBe("Windows is in active development.");
     expect(document.querySelector("#prospeccion h2")?.textContent).toBe("Find your next customer before your competition does.");
-    expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Full control of your finances, without relying on anyone or needing accounting expertise.");
+    expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Professional accounting, for your business or for all your clients.");
     expect(document.querySelector("#team")).toBeNull();
     expect(document.querySelector("#plan-team")?.textContent).toContain("Payment is by card through Stripe");
     expect(document.querySelector("#plan-team .for")?.textContent).toContain("Try it free for 7 days, no card.");
