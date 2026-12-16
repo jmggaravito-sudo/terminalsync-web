@@ -107,6 +107,12 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .hero-shot-video{aspect-ratio:16/9;background:#101217}
 .hero-video{width:100%;height:100%;display:block;object-fit:contain;border:0;background:#101217}
 .hero-video[hidden],.hero-shot img[hidden]{display:none}
+.hero-shot{position:relative}
+.hero-play{position:absolute;left:16px;bottom:16px;z-index:2;display:inline-flex;align-items:center;gap:9px;padding:9px 15px 9px 10px;border:0;border-radius:999px;background:rgb(255 255 255/.94);color:#16181d;font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 12px 30px -12px rgb(0 0 0/.55);transition:transform .15s}
+.hero-play:hover{transform:translateY(-1px)}
+.hero-play:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero-play-ic{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;padding-left:2px}
+.hero-video[data-mode="full"]~.hero-play{display:none}
 
 /* ── prueba visual de un espacio ── */
 .space-proof{padding:clamp(44px,5.5vw,76px) 0;border-top:1px solid var(--line);background:var(--bg)}
@@ -530,9 +536,10 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     </div>
     <div class="win hero-preview">
       <div class="win-shot hero-shot hero-shot-video">
-        <video id="heroVideo" class="hero-video" controls playsinline preload="metadata" poster="/landing-b/assets/ts-corporate-poster-es.jpg" aria-label="Video corporativo de TS">
-          <source id="heroVideoSource" src="/landing-b/assets/ts-corporate-es.mp4" type="video/mp4" />
+        <video id="heroVideo" class="hero-video" autoplay muted loop playsinline preload="auto" poster="/landing-b/assets/ts-loop-poster-es.jpg" aria-label="Video corporativo de TS" data-mode="loop">
+          <source id="heroVideoSource" src="/landing-b/assets/ts-loop-es.mp4" type="video/mp4" />
         </video>
+        <button type="button" class="hero-play" id="heroPlayFull"><span class="hero-play-ic" aria-hidden="true">▶</span><span>Ver el video completo · 55 s</span></button>
         <img id="heroCover" hidden src="/landing-b/assets/dashboard-workspaces-video-poster-es.png" alt="Dashboard de TS con espacios separados para clientes, proyectos y departamentos." fetchpriority="high" />
       </div>
     </div>
@@ -1007,7 +1014,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
           <li>Herramientas compartidas por equipo</li>
           <li>Soporte prioritario por correo</li>
         </ul>
-        <a class="btn btn-ghost" href="/api/download" data-cta="pricing-b-pro">Probar 7 días gratis</a>
+        <a class="btn btn-primary" href="/api/download" data-cta="pricing-b-pro">Probar 7 días gratis</a>
       </div>
       <article class="price team hl" id="plan-team">
         <span class="ribbon">7 días gratis</span>
@@ -1409,6 +1416,20 @@ lucide.createIcons();
   if('IntersectionObserver' in window){
     new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?start():stop()),{threshold:.35}).observe($('departamentos'));
   }
+})();
+</script>
+<script>
+/* Hero: loop corto sin sonido; el botón cambia al video completo con música y controles. */
+(function(){
+  const v=document.getElementById('heroVideo'),b=document.getElementById('heroPlayFull'),src=document.getElementById('heroVideoSource');
+  if(!v||!b||!src)return;
+  const lang=()=>(window.TS_getLang&&window.TS_getLang()==='en')?'en':'es';
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){v.removeAttribute('autoplay');v.pause()}
+  b.addEventListener('click',()=>{
+    v.dataset.mode='full';v.loop=false;v.muted=false;v.controls=true;
+    src.src='/landing-b/assets/ts-corporate-'+lang()+'.mp4';v.poster='/landing-b/assets/ts-corporate-poster-'+lang()+'.jpg';
+    v.load();const p=v.play();if(p&&p.catch)p.catch(()=>{});
+  });
 })();
 </script>
 </body>

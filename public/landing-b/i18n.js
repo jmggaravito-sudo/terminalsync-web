@@ -130,6 +130,7 @@
     "El pago se hace con tarjeta a través de Stripe": "Payment is by card through Stripe",
     "No necesitas saber de IA. TS lo hace fácil.": "You don't need to know AI. TS makes it easy.",
     "Demos": "Demos",
+    "Ver el video completo · 55 s": "Watch the full video · 55 s",
     "Mensajería": "Messaging",
     "Asistente de ideas": "Idea assistant",
     "Tus espacios se preguntan entre ellos.": "Your workspaces ask each other.",
@@ -1216,10 +1217,11 @@
     var heroShot = document.querySelector('.hero-shot');
     var cov = document.getElementById('heroCover');
     if (heroShot) heroShot.classList.add('hero-shot-video');
-    if (heroVideoSource) heroVideoSource.src = '/landing-b/assets/ts-corporate-' + lang + '.mp4';
+    var heroFull = heroVideo && heroVideo.dataset.mode === 'full';
+    if (heroVideoSource) heroVideoSource.src = '/landing-b/assets/' + (heroFull ? 'ts-corporate-' : 'ts-loop-') + lang + '.mp4';
     if (heroVideo) {
       heroVideo.hidden = false;
-      heroVideo.poster = '/landing-b/assets/ts-corporate-poster-' + lang + '.jpg';
+      heroVideo.poster = '/landing-b/assets/' + (heroFull ? 'ts-corporate-poster-' : 'ts-loop-poster-') + lang + '.jpg';
       heroVideo.setAttribute('aria-label', lang === 'en'
         ? 'TS corporate video'
         : 'Video corporativo de TS');
