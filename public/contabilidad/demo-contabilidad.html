@@ -270,7 +270,11 @@
 
   .disclaimer{margin:16px 0 0;color:var(--dim);font-size:10.5px;line-height:1.6;max-width:90ch}
   .video-overview{margin:18px 0 0;padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel)}
-  .video-overview h2{margin:0 0 5px;font-size:15px;letter-spacing:-.02em}
+  .video-overview summary{cursor:pointer;font-size:14px;font-weight:600;letter-spacing:-.01em;list-style:none}
+  .video-overview summary::-webkit-details-marker{display:none}
+  .video-overview summary::before{content:"▶  ";color:var(--muted)}
+  .video-overview[open] summary::before{content:"▼  "}
+  .video-overview[open] summary{margin-bottom:8px}
   .video-overview p{margin:0 0 12px;color:var(--muted);font-size:11.5px}
   .video-overview video{display:block;width:min(100%,700px);height:auto;margin:0 auto;border-radius:10px}
   body.embed{padding:0;background:var(--bg)}
@@ -337,14 +341,14 @@
     <div class="footbar" id="footbar"></div>
   </section>
 
-  <section class="video-overview" aria-label="Recorrido grabado de la demo de Contabilidad">
-    <h2>Recorrido grabado · 95 segundos</h2>
+  <details class="video-overview" aria-label="Recorrido grabado de la demo de Contabilidad">
+    <summary>¿Prefieres verlo en video? Recorrido con voz · 95 segundos</summary>
     <p>La narración y los subtítulos de este video están en español.</p>
     <video controls preload="none" poster="/contabilidad/poster.png" aria-label="Video del recorrido de Contabilidad">
       <source src="/contabilidad/demo-contabilidad.mp4" type="video/mp4">
       Tu navegador no admite la reproducción de video.
     </video>
-  </section>
+  </details>
 
   <p class="disclaimer">
     Demostración ilustrativa con datos inventados: no se conecta a ningún banco, no se envía
@@ -573,6 +577,7 @@
     "No te debe nadie: todas las facturas del mes están cobradas.": "No one owes you anything: all invoices for the month have been paid.",
     "El extracto ya cuadra con el libro.": "The statement now matches the ledger.",
     "Recorrido grabado · 95 segundos": "Recorded walkthrough · 95 seconds",
+    "¿Prefieres verlo en video? Recorrido con voz · 95 segundos": "Prefer a video? Narrated walkthrough · 95 seconds",
     "La narración y los subtítulos de este video están en español.": "This video’s narration and captions are in Spanish.",
     "Recorrido grabado de la demo de Contabilidad": "Recorded accounting demo",
     "Video del recorrido de Contabilidad": "Accounting walkthrough video",

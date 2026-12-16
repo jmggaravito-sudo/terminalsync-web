@@ -42,7 +42,7 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector(".hero-copy .eyebrow")?.textContent).toBe("TS for Business · macOS");
     expect(document.querySelector(".hero-plat")?.textContent).toContain("Nothing is published, sent, or spent without your OK");
     expect(document.querySelector("#capacidades .eyebrow")?.textContent).toBe("No technical skills or complex prompts required");
-    expect(document.querySelector("#capacidades h2")?.textContent).toBe("You don't need to know AI to run your business with AI. TS makes it easy.");
+    expect(document.querySelector("#capacidades h2")?.textContent).toBe("You don't need to know AI. TS makes it easy.");
     expect(document.querySelector("#capacidades .sub")?.textContent).toContain("Ask for what you need in plain language");
     expect(document.querySelector(".final h2")?.textContent).toBe("You don't need to know AI to get started.");
     expect(document.querySelector(".final .wrap > p")?.textContent).toBe("Download TS, open your first space, and ask in plain words.");
@@ -52,8 +52,8 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector("#prospeccion h2")?.textContent).toBe("Find your next customer before your competition does.");
     expect(document.querySelector("#contabilidad h2")?.textContent).toBe("Full control of your finances, without relying on anyone or needing accounting expertise.");
     expect(document.querySelector("#team")).toBeNull();
-    expect(document.querySelector("#plan-team")?.textContent).toContain("Available for connecting teams and managing invitations");
-    expect(document.querySelector("#plan-team .for")?.textContent).toContain("Every new account automatically starts a 7-day (168-hour) Team trial");
+    expect(document.querySelector("#plan-team")?.textContent).toContain("Payment is by card through Stripe");
+    expect(document.querySelector("#plan-team .for")?.textContent).toContain("Try it free for 7 days, no card.");
     expect(document.querySelector(".final .plat")?.textContent).toContain("Windows is in active development");
     expect(document.body.textContent).not.toMatch(/Activepieces|\bTreg\b|\bEgo(?: Lite)?\b/i);
     expect(document.querySelector('link[rel="canonical"]')?.href).toBe("https://terminalsync.ai/en");
@@ -223,7 +223,7 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector("#windows h2")?.textContent).toBe("Windows está en desarrollo activo.");
     expect(document.querySelector(".hero-copy .eyebrow")?.textContent).toBe("TS para empresas · macOS");
     expect(document.querySelector("#capacidades .eyebrow")?.textContent).toBe("Sin conocimientos técnicos ni prompts complejos");
-    expect(document.querySelector("#capacidades h2")?.textContent).toBe("No necesitas saber de IA para manejar tu empresa con IA. TS lo hace fácil.");
+    expect(document.querySelector("#capacidades h2")?.textContent).toBe("No necesitas saber de IA. TS lo hace fácil.");
     expect(document.querySelector(".final h2")?.textContent).toBe("No necesitas saber de IA para empezar.");
     expect(document.querySelector(".final .wrap > p")?.textContent).toBe("Descarga TS, abre tu primer espacio y pídele algo en tus palabras.");
     expect(document.body.textContent).not.toMatch(/TerminalSync|Terminal Sync/);
