@@ -196,6 +196,7 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .dcard-win iframe{position:absolute;top:0;left:0;width:250%;height:250%;border:0;transform:scale(.4);transform-origin:top left;pointer-events:none;background:#fff}
 .dcard-win--phone{background:linear-gradient(170deg,#f6f4ff,#ece6ff)}
 .dcard-win--tall{aspect-ratio:16/13}
+@media (min-width:1050px){.dgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dgrid>.dcard{grid-column:span 2}.dgrid>.dcard:nth-child(-n+2){grid-column:span 3}.dgrid>.dcard:nth-child(-n+2) .dcard-win--tall{aspect-ratio:16/10}.dgrid>.dcard:nth-child(-n+2) .dcard-win--tall iframe{width:250%;height:250%;transform:scale(.4)}}
 .dcard-win--tall iframe{width:340%;height:340%;transform:scale(.294)}
 .dcard-win--phone iframe{width:106.5%;height:213%;transform:scale(.47);left:50%;margin-left:-25.03%}
 .dcard-try{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgb(255 255 255/.86);backdrop-filter:blur(3px);display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(11,12,20,.45);transition:background .18s,transform .18s}
@@ -518,7 +519,6 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     <div class="subnav-scroll" tabindex="0" role="region" aria-label="Secciones de la página">
     <a href="#capacidades" class="on">Explora los demos</a>
     <a href="#contabilidad">Contabilidad</a>
-    <a href="/contabilidad/demo-contabilidad.html?lang=es" data-accounting-demo-link data-accounting-demo-label-en="View demo">Ver el demo</a>
     <a href="#integraciones">+800 conectores</a>
     <a href="#prospeccion">Prospección</a>
     <a href="#inbox">Inbox</a>
@@ -541,70 +541,30 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <p class="sub">Pide lo que necesitas en tus propias palabras — como hablar con alguien de tu equipo. TS organiza la información, prepara el trabajo y te lo deja listo para aprobar.</p>
     </div>
     <div class="dgrid">
-      <a class="dcard" href="/landing-b/demos/demo-contexto.html">
-        <span class="dcard-win dcard-win--tall"><iframe src="/landing-b/demos/demo-contexto.html" title="Cada espacio de trabajo tiene su propio contexto." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Cada espacio sabe de lo suyo.</h3>
-        <span class="dcard-pill"><i data-lucide="globe" width="13" height="13"></i>Contexto</span>
-      </a>
       <a class="dcard" href="/landing-b/demos/demo-resultados.html">
         <span class="dcard-win"><iframe src="/landing-b/demos/demo-resultados.html" title="No es un chat. Es trabajo terminado." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
         <h3>No es un chat. Es trabajo terminado.</h3>
         <span class="dcard-pill"><i data-lucide="file-check-2" width="13" height="13"></i>Trabajo terminado</span>
       </a>
-      <a class="dcard" href="/landing-b/demos/demo-varios-agentes.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-varios-agentes.html" title="La IA trabaja en varias tareas a la vez." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>La IA trabaja en varias tareas a la vez.</h3>
-        <span class="dcard-pill"><i data-lucide="users" width="13" height="13"></i>La IA</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-sync-dispositivos.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-sync-dispositivos.html" title="Empieza en el portátil. Sigue en la oficina." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Empieza en el portátil. Sigue en la oficina.</h3>
-        <span class="dcard-pill"><i data-lucide="laptop" width="13" height="13"></i>Continuidad</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-conectores.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-conectores.html" title="Dale nuevas habilidades a TS." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Dale nuevas habilidades a TS.</h3>
-        <span class="dcard-pill"><i data-lucide="plug" width="13" height="13"></i>Integraciones</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-mensajeria.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-mensajeria.html" title="Empieza en tu computador. Sigue en WhatsApp y Telegram." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Empieza en tu computador. Sigue en WhatsApp y Telegram.</h3>
-        <span class="dcard-pill"><i data-lucide="message-circle" width="13" height="13"></i>Mensajería</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-asistente-prompts.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-asistente-prompts.html" title="Un asistente que te ayuda a pedir mejor." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Un asistente que te ayuda a pedir mejor.</h3>
-        <span class="dcard-pill"><i data-lucide="sparkles" width="13" height="13"></i>Asistente de ideas</span>
+      <a class="dcard" href="/landing-b/demos/demo-contexto.html">
+        <span class="dcard-win dcard-win--tall"><iframe src="/landing-b/demos/demo-contexto.html" title="Cada espacio de trabajo tiene su propio contexto." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Cada espacio sabe de lo suyo.</h3>
+        <span class="dcard-pill"><i data-lucide="globe" width="13" height="13"></i>Contexto</span>
       </a>
       <a class="dcard" href="/landing-b/demos/demo-pregunta-otro-espacio.html">
         <span class="dcard-win"><iframe src="/landing-b/demos/demo-pregunta-otro-espacio.html" title="Tus espacios se preguntan entre ellos." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
         <h3>Tus espacios se preguntan entre ellos.</h3>
         <span class="dcard-pill"><i data-lucide="messages-square" width="13" height="13"></i>Pregunta a otro espacio</span>
       </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=prospecting&amp;lang=es" data-demo-module="prospecting">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=prospecting&amp;lang=es" title="Prospección en vivo con TS." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Prospección en vivo</h3>
-        <span class="dcard-pill"><i data-lucide="radar" width="13" height="13"></i>Motor de prospección</span>
+      <a class="dcard" href="/landing-b/demos/demo-varios-agentes.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-varios-agentes.html" title="La IA trabaja en varias tareas a la vez." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>La IA trabaja en varias tareas a la vez.</h3>
+        <span class="dcard-pill"><i data-lucide="users" width="13" height="13"></i>Multitarea</span>
       </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=browser&amp;lang=es" data-demo-module="browser">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=browser&amp;lang=es" title="Navegador privado por espacio de trabajo." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Navegador privado por espacio</h3>
-        <span class="dcard-pill"><i data-lucide="lock-keyhole" width="13" height="13"></i>Navegador privado</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=creative&amp;lang=es" data-demo-module="creative">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=creative&amp;lang=es" title="Imágenes y video con cotización previa." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Imágenes y video con precio previo</h3>
-        <span class="dcard-pill"><i data-lucide="image" width="13" height="13"></i>Estudio creativo</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=ads&amp;lang=es" data-demo-module="ads">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=ads&amp;lang=es" title="Campaña de Meta Ads en pausa hasta tu aprobación." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Meta Ads: todo nace en pausa</h3>
-        <span class="dcard-pill"><i data-lucide="pause-circle" width="13" height="13"></i>Aprobación humana</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-module.html?module=accounting&amp;lang=es" data-demo-module="accounting">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-module.html?module=accounting&amp;lang=es" title="Contabilidad de partida doble y conciliación." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Contabilidad de partida doble</h3>
-        <span class="dcard-pill"><i data-lucide="scale" width="13" height="13"></i>Finanzas</span>
+      <a class="dcard" href="/landing-b/demos/demo-mensajeria.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-mensajeria.html" title="Empieza en tu computador. Sigue en WhatsApp y Telegram." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Empieza en tu computador. Sigue en WhatsApp y Telegram.</h3>
+        <span class="dcard-pill"><i data-lucide="message-circle" width="13" height="13"></i>Mensajería</span>
       </a>
     </div>
   </div>
@@ -621,7 +581,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <article class="card"><h3>Arranca en 5 minutos, sin empezar de cero</h3><p>Trae tus históricos desde Excel o tu sistema anterior sin duplicar datos. ¿Es tu primera vez? Responde 5 preguntas y dejamos tu estructura financiera lista al instante.</p></article>
       <article class="card"><h3>Cobra más rápido y nunca te quedes sin stock</h3><p>Identifica al segundo quién te debe y con cuántos días de mora. Tu inventario y costos reales se actualizan solos con cada venta o compra que registras.</p></article>
       <article class="card"><h3>Concilia tus bancos en un clic, no en horas</h3><p>Conecta tus cuentas o sube tu extracto: el sistema clasifica los movimientos automáticamente y tú solo apruebas. Sin digitación manual ni errores humanos.</p></article>
-      <article class="card"><h3>Multi-empresa, multimoneda y 100% tuya</h3><p>Gestiona negocios en pesos o dólares desde un solo lugar. Tus números quedan blindados localmente en tu equipo y puedes exportarlos cuando quieras.</p></article>
+      <article class="card"><h3>Multi-empresa, multimoneda y 100% tuya</h3><p>Gestiona negocios en pesos o dólares desde un solo lugar. Tus números quedan blindados localmente en tu dispositivo y puedes exportarlos cuando quieras.</p></article>
     </div>
     <p class="price-note">Tú siempre tienes el control: ninguna conciliación o movimiento se aprueba sin tu clic. Próximamente: módulos automáticos de impuestos y nómina.</p>
     <div class="card" style="margin-top:28px;padding:clamp(16px,3vw,24px)">
@@ -951,7 +911,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     <div class="head center">
       <span class="eyebrow">Precios</span>
       <h2>Simple, como debe ser.</h2>
-      <p class="sub">Prueba 7 días gratis. Pro y Max incluyen la IA: no necesitas pagar otra herramienta de IA. Si cancelas antes del día 7, no se cobra nada.</p>
+      <p class="sub">Prueba 7 días gratis con toda la app incluida y sin tarjeta. Pro y Max incluyen la IA: no necesitas pagar otra herramienta de IA.</p>
     </div>
     <div class="prices">
       <div class="price">
@@ -974,7 +934,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
         <span class="ribbon">Más popular</span>
         <div class="tier">Max</div>
         <div class="amt">$54<i> / mes</i></div>
-        <p class="for">Para equipos que necesitan más espacios y varios dispositivos.</p>
+        <p class="for">Para quien maneja varios negocios y necesita más espacios y dispositivos.</p>
         <ul>
           <li class="more">IA incluida. No necesitas pagar otra IA aparte.</li>
           <li>Todo lo de Pro, más:</li>
@@ -1011,17 +971,17 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   <div class="wrap">
     <div class="head center"><span class="eyebrow">Preguntas frecuentes</span><h2>Lo que la gente nos pregunta primero</h2></div>
     <div class="faq">
-      <details open><summary>¿Qué es TS?</summary><div class="a">TS reúne tu trabajo con IA en espacios de trabajo que puedes retomar, organizar y sincronizar entre tus equipos. Conserva el contexto del proyecto, las conversaciones, la memoria y las herramientas que hayas conectado para que no tengas que empezar de cero.</div></details>
+      <details open><summary>¿Qué es TS?</summary><div class="a">TS reúne tu trabajo con IA en espacios de trabajo que puedes retomar, organizar y sincronizar entre tus dispositivos. Conserva el contexto del proyecto, las conversaciones, la memoria y las herramientas que hayas conectado para que no tengas que empezar de cero.</div></details>
       <details><summary>¿Cómo empiezo?</summary><div class="a">Descarga TS, inicia sesión y crea tu primer espacio de trabajo. La IA incluida queda lista para conversar; después puedes agregar archivos, enlaces o herramientas desde Contexto cuando quieras trabajar con información de tu negocio.</div></details>
       <details><summary>¿Tengo que pagar otra IA para usar TS?</summary><div class="a">No. Pro y Max incluyen la IA de TS; no necesitas contratar otra herramienta de IA para usar la app. Las imágenes y los videos usan créditos que puedes recargar si quieres. Algunos servicios externos que conectes pueden tener sus propios costos.</div></details>
-      <details><summary>¿Cómo paso mi trabajo a otro equipo?</summary><div class="a">Deja de escribir en el primer equipo, espera a que se sincronice y después abre, importa o retoma ese espacio en el segundo. Así continúas con el historial y el contexto del proyecto.</div></details>
+      <details><summary>¿Cómo paso mi trabajo a otro dispositivo?</summary><div class="a">Deja de escribir en el primer dispositivo, espera a que se sincronice y después abre, importa o retoma ese espacio en el segundo. Así continúas con el historial y el contexto del proyecto.</div></details>
       <details><summary>¿Qué es Contexto?</summary><div class="a">Contexto es el lugar donde ves qué información puede usar la IA en ese espacio: conversaciones, documentos, notas, reglas, enlaces, videos, memoria y material producido. También separa las herramientas conectadas para que no confundas una conexión con un documento que la IA ya leyó. Controles como pausar, quitar o preguntar solo sobre una fuente aparecen solo cuando esa fuente los permite.</div></details>
-      <details><summary>¿La IA recuerda mi proyecto?</summary><div class="a">Sí. TS sincroniza la memoria de cada proyecto: conversaciones anteriores y notas sobre tus formas de trabajar. Cuando abres el mismo proyecto en otro equipo, puedes continuar con ese contexto en lugar de explicarlo de nuevo.</div></details>
+      <details><summary>¿La IA recuerda mi proyecto?</summary><div class="a">Sí. TS sincroniza la memoria de cada proyecto: conversaciones anteriores y notas sobre tus formas de trabajar. Cuando abres el mismo proyecto en otro dispositivo, puedes continuar con ese contexto en lugar de explicarlo de nuevo.</div></details>
       <details><summary>¿Puedo agregar una página web o un video de YouTube?</summary><div class="a">Sí. En Contexto elige “Webs y videos”, pega el enlace y espera a que el texto quede guardado. Un video de YouTube funciona cuando tiene una pista de subtítulos que la aplicación puede leer; si no, el panel debe explicar el problema en vez de fingir que lo leyó.</div></details>
       <details><summary>¿Puedo enviar contexto a otro espacio?</summary><div class="a">Sí. Selecciona las fuentes que se pueden compartir y envíalas a otro espacio tuyo. En el destino deben aparecer como una copia utilizable; quitar la copia del destino no debe borrar la fuente original.</div></details>
-      <details><summary>¿Qué queda protegido?</summary><div class="a">Tus secretos, credenciales, memoria y conversaciones se cifran en tu equipo antes de sincronizarse. Eso es distinto del procesamiento de una respuesta: si usas la IA incluida, el mensaje y el material de Contexto necesario se envían al proveedor de IA para generar la respuesta. Tus archivos de proyecto siguen la ruta de nube que configuraste; revisa la política de privacidad para ver qué ocurre en cada caso.</div></details>
+      <details><summary>¿Qué queda protegido?</summary><div class="a">Tus secretos, credenciales, memoria y conversaciones se cifran en tu dispositivo antes de sincronizarse. Eso es distinto del procesamiento de una respuesta: si usas la IA incluida, el mensaje y el material de Contexto necesario se envían al proveedor de IA para generar la respuesta. Tus archivos de proyecto siguen la ruta de nube que configuraste; revisa la política de privacidad para ver qué ocurre en cada caso.</div></details>
       <details><summary>¿Qué es un conector y qué necesito para usarlo?</summary><div class="a">Un conector enlaza la IA con un servicio que ya usas, como correo, calendario, documentos, CRM o pagos. Se agrega desde Integraciones y puede requerir una API key, OAuth, inicio de sesión, una cuenta o permisos según el servicio. La pantalla debe decirte qué falta.</div></details>
-      <details><summary>¿En qué equipos está disponible ahora?</summary><div class="a">TS está disponible hoy para macOS. Windows está en desarrollo activo: déjanos tu correo y te avisamos el día del lanzamiento. Linux no está disponible actualmente.</div></details>
+      <details><summary>¿En qué dispositivos está disponible ahora?</summary><div class="a">TS está disponible hoy para macOS. Windows está en desarrollo activo: déjanos tu correo y te avisamos el día del lanzamiento. Linux no está disponible actualmente.</div></details>
       <div class="faq-extra" id="faqExtra" hidden>
       <details><summary>¿Cuántas fuentes puedo agregar a Contexto?</summary><div class="a">No tenemos aún un máximo documentado por categoría. Eso no significa que sea ilimitado: el número que puede usarse depende de la fuente, la selección y el espacio disponible para cada respuesta.</div></details>
       <details><summary>¿Qué tamaño puede tener una fuente?</summary><div class="a">Depende del tipo. PDF, DOCX, EPUB y texto se extraen hasta 60.000 caracteres; en archivos de texto, la lectura del archivo tiene además un tope de 16 MiB. Las páginas web se descargan hasta 5 MiB y su texto se limita a 60.000 caracteres. Los subtítulos de YouTube usan un tope de descarga de 5 MiB y hasta 60.000 caracteres de texto. El texto pegado tiene un máximo de 20.000 caracteres. Estos son topes de lectura o extracción, no el tamaño total admitido del archivo.</div></details>

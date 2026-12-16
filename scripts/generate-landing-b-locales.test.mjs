@@ -72,12 +72,12 @@ describe("localized static Landing B artifacts", () => {
       const links = [...document.querySelectorAll("[data-accounting-demo-link]")];
       const frame = document.querySelector("#contabilidad iframe[data-accounting-demo-frame]");
 
-      expect(links).toHaveLength(2);
+      expect(links).toHaveLength(1);
       expect(links.map((link) => link.getAttribute("href"))).toEqual(
-        Array(2).fill(`/contabilidad/demo-contabilidad.html?lang=${locale}`),
+        Array(1).fill(`/contabilidad/demo-contabilidad.html?lang=${locale}`),
       );
       expect(links.map((link) => link.textContent.trim())).toEqual(
-        locale === "en" ? ["View demo", "Open the full demo"] : ["Ver el demo", "Ver el demo completo ↗"],
+        locale === "en" ? ["Open the full demo"] : ["Ver el demo completo ↗"],
       );
       expect(frame?.getAttribute("src")).toBe(`/contabilidad/demo-contabilidad.html?embed=1&lang=${locale}`);
       expect(frame?.getAttribute("title")).toBe(
@@ -105,7 +105,7 @@ describe("localized static Landing B artifacts", () => {
       expect(accounting?.compareDocumentPosition(integrations) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       expect(sectionLinks.indexOf("#capacidades")).toBeLessThan(sectionLinks.indexOf("#contabilidad"));
       expect(sectionLinks.indexOf("#contabilidad")).toBeLessThan(sectionLinks.indexOf("#integraciones"));
-      expect(document.querySelector('#capacidades .dcard[data-demo-module="accounting"]')).not.toBeNull();
+      expect(document.querySelector('#capacidades .dcard[data-demo-module]')).toBeNull();
       expect(cardTitles).toEqual(locale === "en"
         ? ["Get started in 5 minutes, without starting from scratch", "Get paid faster and never run out of stock", "Reconcile your bank accounts in one click, not hours", "Multi-company, multi-currency, 100% yours"]
         : ["Arranca en 5 minutos, sin empezar de cero", "Cobra más rápido y nunca te quedes sin stock", "Concilia tus bancos en un clic, no en horas", "Multi-empresa, multimoneda y 100% tuya"]);
