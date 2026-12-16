@@ -172,6 +172,11 @@ describe("Team conversation root API", () => {
       { ...base, metadata: { content: "never deliver this text" } },
       { ...base, metadata: { itemCount: "1" } },
       { ...base, metadata: { itemCount: 1.5 } },
+      { ...base, metadata: { question: "" } },
+      { ...base, metadata: { question: "   " } },
+      { ...base, metadata: { question: "x".repeat(2001) } },
+      { ...base, metadata: { question: "bad\u0000question" } },
+      { ...base, metadata: { question: " ok ", label: "extra" } },
       { ...base, metadata: null },
       { ...base, manifestHash: "A".repeat(64) },
     ]) {
@@ -179,6 +184,32 @@ describe("Team conversation root API", () => {
       expect(response.status).toBe(400);
     }
     expect(teamMetadataRpc).not.toHaveBeenCalled();
+  });
+
+  it("accepts one bounded plain-text question in the request metadata", async () => {
+    teamMetadataRpc.mockResolvedValueOnce([{
+      thread_id: threadId, id: turnId, status: "pending", request_kind: "context",
+      metadata: { question: "¿Puedes enviar el resumen del trimestre?" },
+      created_at: "2026-12-15T00:00:00.000Z", responded_at: null,
+      direction: "outbound", can_respond: false, can_deliver: false,
+    }]);
+
+    const response = await POST(json({
+      spaceId,
+      relationshipId: null,
+      kind: "context",
+      manifestHash: "a".repeat(64),
+      metadata: { question: "¿Puedes enviar el resumen del trimestre?" },
+      operationId,
+    }));
+
+    expect(response.status).toBe(200);
+    expect(teamMetadataRpc).toHaveBeenCalledWith(
+      "create_team_space_conversation_turn_v4",
+      expect.objectContaining({
+        p_metadata: { question: "¿Puedes enviar el resumen del trimestre?" },
+      }),
+    );
   });
 
   it("fails closed on empty or free-text create rows instead of claiming an unauthorized/failed turn", async () => {
