@@ -145,7 +145,7 @@
     var POSTHOG_HOST = 'https://telemetry.terminalsync.ai';
     var s = document.createElement('script');
     s.defer = true;
-    s.src = POSTHOG_HOST + '/array.js';
+    s.src = POSTHOG_HOST + '/static/array.js';
     s.onload = function () {
       window.posthog.init(POSTHOG_KEY, {
         api_host: POSTHOG_HOST,
