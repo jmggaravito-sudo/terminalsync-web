@@ -119,6 +119,7 @@
     s.defer = true;
     s.src = '/_vercel/insights/script.js';
     document.head.appendChild(s);
+    startPostHog();
     // Cookie de atribución del origen (antes la fijaba el middleware sin consentimiento).
     try {
       if (!/(?:^|;\s*)tsync_landing=/.test(document.cookie) && /^\/(?:es|en)\/?$/.test(location.pathname)) {
@@ -130,6 +131,36 @@
   function applyConsent(c) {
     if (c && c.analytics) startAnalytics();
     // "Afiliados" (Rewardful) no se carga en esta página: no hay rastreador de afiliados aquí.
+  }
+
+  /* PostHog (proyecto EU) para las páginas ESTÁTICAS — mismo gate que Vercel
+     insights, mismas categorías que src/lib/consent.ts. Las rutas de Next usan
+     src/lib/posthog.ts + src/instrumentation-client.ts; esto es su espejo sin
+     bundler. Marca blanca: todo sale por el proxy propio, nunca a *.posthog.com.
+     Sin grabación de sesiones y sin surverys (mismo criterio conservador que
+     Sentry). La project API key es pública por diseño (como un DSN). */
+  function startPostHog() {
+    if (window.posthog && window.posthog.__loaded) return;
+    var POSTHOG_KEY = 'phc_xKVQh9RuySN2CkVGRq4dsCMzUAhXUraHa2qwFKkyYm8u';
+    var POSTHOG_HOST = 'https://telemetry.terminalsync.ai';
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = POSTHOG_HOST + '/array.js';
+    s.onload = function () {
+      window.posthog.init(POSTHOG_KEY, {
+        api_host: POSTHOG_HOST,
+        autocapture: true,
+        capture_pageview: true,
+        disable_session_recording: true,
+        disable_surveys: true,
+        disable_external_dependency_loading: true,
+        ip: false,
+        persistence: 'localStorage',
+        persistence_name: 'terminalsync_web_telemetry'
+      });
+      window.posthog.register({ surface: 'landing' });
+    };
+    document.head.appendChild(s);
   }
 
   /* ── Interfaz ── */
