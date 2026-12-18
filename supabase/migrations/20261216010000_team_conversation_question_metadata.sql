@@ -33,7 +33,6 @@ AS $$
         pg_catalog.jsonb_typeof(p_metadata -> 'question') = 'string'
         AND pg_catalog.length(p_metadata ->> 'question') BETWEEN 1 AND 2000
         AND pg_catalog.btrim(p_metadata ->> 'question') = p_metadata ->> 'question'
-        AND pg_catalog.strpos(p_metadata ->> 'question', pg_catalog.chr(0)) = 0
       )
     )
 $$;
