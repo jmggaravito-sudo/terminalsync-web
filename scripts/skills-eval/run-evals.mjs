@@ -657,8 +657,12 @@ async function callClaude(prompt, { apiKey, model, maxTokens = SUBJECT_MAX_TOKEN
       // estancada del endpoint cuelga la corrida entera (medido 2026-10-12: una
       // corrida murió por el timeout del loop sin escribir el reporte). Con
       // AbortSignal el estancamiento se vuelve un error de red, y withRetry ya
-      // sabe reintentar esos.
-      signal: AbortSignal.timeout(180_000),
+      // sabe reintentar esos. Configurable por corrida: con skills que piden
+      // tablas aritméticas el thinking del sujeto puede pasar de los 180s
+      // default (medido 2026-11-30: un caso de flujo de caja pensó ~178s a
+      // esfuerzo default), y 4 reintentos abortados × 180s se comen la ventana
+      // del loop entera sin escribir el reporte.
+      signal: AbortSignal.timeout(Number(process.env.SKILLS_EVAL_TIMEOUT_MS || 180_000)),
     });
     if (!res.ok) {
       const body = await res.text();
@@ -741,8 +745,11 @@ export async function runFixture(fixture, opts) {
             // ANTES de emitir el JSON (medido 2026-10-12: el thinking solo ya
             // comía el techo) y el texto salía truncado a mitad de objeto —
             // parseJudge fallaba y TODOS los casos daban error. El thinking
-            // razonable + el JSON caben holgado en 6000.
-            maxTokens: 6000,
+            // razonable + el JSON caben holgado en 6000. Configurable: con
+            // respuestas largas de sujeto (tablas aritméticas, medido
+            // 2026-11-30) el thinking del juez sobre esas respuestas truncaba
+            // el JSON a mitad de objeto en 6000.
+            maxTokens: Number(process.env.SKILLS_EVAL_JUDGE_TOKENS || 6000),
             // Mismo recorte que el sujeto: el juez califica, no redacta; con
             // `low` piensa lo justo y no trunca.
             reasoningEffort: "low",
