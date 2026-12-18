@@ -342,6 +342,27 @@ Until these are present, keep the kit out of the published marketplace catalog.
 
 ## Loop run log
 
+### 2026-11-30 — Help Center Kit (support unblocked by the intercom connector) + Store Promotion Kit; 5 new SKIPs
+
+**Shipped (2 kits, EN/ES parity):**
+
+- `help-center` (category: support) — `intercom` + `doc-coauthoring` + `internal-comms`. Scoped to the loop that keeps a help center aligned with the inbox for an owner or support lead running support on Intercom: read what customers actually ask (conversation search), find the gaps against the articles that already exist, co-author the missing article (Doc Co-authoring), publish it (the connector's article create/update write), and brief the team (Internal Comms). **This re-opens the support-kit candidate deferred by the 2026-08-02, 2026-08-03, 2026-09-28 and 2026-10-12 runs with a changed fact:** `intercom` shipped as an installable official remote MCP connector (manifest, OAuth, 2026-10-14) — the anchor those runs lacked. The skill-side blocker is resolved by scope, not by a new skill: intercom's MCP has **no customer-facing reply tool** (the connector file says so), so the kit anchors on the documentation loop instead of replies, and both its body and its Límites state it does not answer tickets. `support` was a kit category with zero kits and is explicitly listed as valid role language in this file.
+- `store-promotions` (category: ecommerce) — `tiendanube` + `doc-coauthoring` + `internal-comms`. Scoped to the promotion-campaign loop for a Tiendanube/Nuvemshop owner (AR/MX/CL/CO; BR via the Nuvemshop twin): write the offer brief (dates, products, discount, margin floor, coupon conditions), set up the coupon and the promotion natively (create_coupon with first-purchase condition, create_promotion, free-shipping promos), prep the catalog behind it (update_stock_and_price ≤50 variants, visibility), watch the orders it generates, and brief the team. `tiendanube` is used by zero prior kits.
+
+**Overlap flag for JM (residual risk, declared):** `store-promotions` shares `doc-coauthoring` + `internal-comms` with `ecommerce-storefront` (Square, category ecommerce). The declared distinction is the recurring job (promotion campaign vs. daily storefront running) and the anchor's capability (Tiendanube exposes native coupon/promotion actions; Square's connector is a generic `make_api_request` bridge with no structured coupon/promotion setup). Same-category-different-loop kits have precedent (`client-meetings` vs. `team-operations`), but if JM reads them as the same purpose with a different vendor, the cheap fix is dropping this one to `status: soon`.
+
+**New evaluations this run (5 SKIP, per documented precedents):**
+
+- **brevo kit** — `brevo` is installable (2026-10-16, token molde A) and unused, but an email/lifecycle marketing kit hits the same skill blocker as the klaviyo candidate: no whitelisted skill serves campaign copy. The whitelist-drift flag for JM stays open.
+- **pipedrive sales kit** — `pipedrive` is installable (2026-10-12, OAuth) and unused, but a sales kit on it is a relabel of `b2b-sales-pipeline` (hubspot + the same two skills) under the duplicate-purpose prohibition (Webflow precedent, 2026-10-05).
+- **paypal invoicing kit** — `paypal` is installable (2026-10-16) with native invoice/reminders/disputes tools, but an invoicing/collections kit falls under the siigo SKIP (2026-10-12): no whitelisted skill serves invoicing operations, so it reduces to "connector + report drafting" and overlaps `small-business-finance`.
+- **alegra / mercado-pago LatAm invoicing kit** — both installable (2026-10-10); same siigo reasoning, and `alegra` alone already covers invoices, payments and reports, so a two-connector combo would be filler.
+- **fintoc cash-visibility kit** — `fintoc` is installable (2026-10-15, CL/MX) but "cash visibility" reduces to connector + report — same artifact shape the siigo SKIP rejected; overlaps `small-business-finance`.
+
+**Carry-overs re-checked (unchanged):** klaviyo retention kit (all coherent skills outside the whitelist), Local Marketing (`google-business` still first-party), Calendly (coherence-dropped 2026-09-28), gusto (duplicates the plugin pack). **Resolved:** the Support kit candidate leaves the deferred queue via this run's `help-center`.
+
+**App mirror:** not opened — per `docs/integration-loop-two-pr-policy.md` these kits need no desktop code (standard connector/skill items the app already renders from `/api/marketplace/catalog`); opening a record-only mirror PR is exactly what the policy forbids. Landing PR body states `App PR: no aplica — la app consume el catálogo` and `App mirror PR: no aplica — la app consume el catálogo`.
+
 ### 2026-10-12 — Spend Review Kit; ramp unblocked after its connector landed; deferred queue re-checked
 
 **Shipped (1 kit, EN/ES parity):**
