@@ -146,6 +146,11 @@ describe("skills content mold", () => {
       // docs/skills-evals/<slug>.md.
       "brand-guidelines",
       "brand-voice",
+      // Skills Loop 2026-12-14 — lead follow-up (marketing) + weekly cash
+      // check (finance), empresario-first decision skills with Veredicto and
+      // GLM eval evidence in docs/skills-evals/<slug>.md.
+      "seguimiento-leads",
+      "caja-semanal",
     ] as const;
     const sorted = [...publicSlugs].sort();
 
