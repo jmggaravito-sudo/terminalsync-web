@@ -1,10 +1,11 @@
 -- Team fase 2 (#3528 PR3-bis): the request turn gains ONE bounded, plain-text
 -- question so the responder knows what is being asked. Still not a payload
--- channel: a single string, ≤ 2000 characters, no NUL, trimmed; the manifest
+-- channel: a single string, ≤ 2000 characters, trimmed; the manifest
 -- hash keeps describing the approved (context) response and no documents or
 -- context ever travel with the request. The itemCount slot keeps its exact
 -- previous rules; the CHECK constraint on the table picks up this widened
 -- function automatically for future writes (every existing row is a subset).
+-- NUL never needs an explicit check: a PG text/jsonb string cannot contain it.
 
 CREATE OR REPLACE FUNCTION public._team_is_safe_conversation_metadata_v3(
   p_metadata jsonb
@@ -33,7 +34,6 @@ AS $$
         pg_catalog.jsonb_typeof(p_metadata -> 'question') = 'string'
         AND pg_catalog.length(p_metadata ->> 'question') BETWEEN 1 AND 2000
         AND pg_catalog.btrim(p_metadata ->> 'question') = p_metadata ->> 'question'
-        AND pg_catalog.strpos(p_metadata ->> 'question', pg_catalog.chr(0)) = 0
       )
     )
 $$;
