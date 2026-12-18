@@ -9,13 +9,19 @@ const TURN_STATUSES = new Set(["pending", "accepted", "declined"]);
 const DECISIONS = new Set(["accepted", "declined"]);
 const DIRECTIONS = new Set(["inbound", "outbound"]);
 // Conversation turns are approval prompts, never a content-delivery channel.
-// Keep this deliberately closed: kind describes the request and the only
-// optional metadata is a count of opaque items.
-const METADATA_KEYS = new Set(["itemCount"]);
+// Deliberately narrow: kind describes the request; the optional metadata is a
+// count of opaque items and — since #3528 PR3-bis — ONE bounded plain-text
+// question so the responder knows what is being asked (mirrors the widened
+// _team_is_safe_conversation_metadata_v3 on the server).
+const METADATA_KEYS = new Set(["itemCount", "question"]);
 
 export type SafeConversationMetadata = Partial<{
   itemCount: number;
+  question: string;
 }>;
+
+const QUESTION_MAX_CHARS = 2000;
+const METADATA_MAX_BYTES = 2400;
 
 export type SafeConversationTarget = {
   relationship_id: string;
@@ -103,7 +109,7 @@ function metadata(value: unknown): SafeConversationMetadata {
   const candidate = record(value);
   onlyKeys(candidate, METADATA_KEYS);
   const serialized = JSON.stringify(candidate);
-  if (new TextEncoder().encode(serialized).length > 64) inputError();
+  if (new TextEncoder().encode(serialized).length > METADATA_MAX_BYTES) inputError();
 
   const output: SafeConversationMetadata = {};
   if (candidate.itemCount !== undefined) {
@@ -116,6 +122,18 @@ function metadata(value: unknown): SafeConversationMetadata {
       inputError();
     }
     output.itemCount = candidate.itemCount;
+  }
+  if (candidate.question !== undefined) {
+    if (
+      typeof candidate.question !== "string" ||
+      candidate.question.trim().length === 0 ||
+      candidate.question.length > QUESTION_MAX_CHARS ||
+      candidate.question.includes("\u0000") ||
+      candidate.question.trim() !== candidate.question
+    ) {
+      inputError();
+    }
+    output.question = candidate.question;
   }
   return output;
 }
@@ -243,7 +261,7 @@ function safeOutputMetadata(value: unknown): SafeConversationMetadata {
     throw new TeamMetadataError("Unexpected Team conversation metadata");
   }
   const serialized = JSON.stringify(recordValue);
-  if (new TextEncoder().encode(serialized).length > 64) {
+  if (new TextEncoder().encode(serialized).length > METADATA_MAX_BYTES) {
     throw new TeamMetadataError("Unexpected Team conversation metadata");
   }
 
