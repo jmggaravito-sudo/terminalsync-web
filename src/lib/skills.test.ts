@@ -146,6 +146,11 @@ describe("skills content mold", () => {
       // docs/skills-evals/<slug>.md.
       "brand-guidelines",
       "brand-voice",
+      // Skills Loop 2026-12-07 — communication skills for entrepreneurs
+      // (reputation replies + WhatsApp customer messaging), GLM eval evidence
+      // in docs/skills-evals/<slug>.md.
+      "respuestas-resenas",
+      "whatsapp-clientes",
     ] as const;
     const sorted = [...publicSlugs].sort();
 
