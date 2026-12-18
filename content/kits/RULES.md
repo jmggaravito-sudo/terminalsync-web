@@ -342,6 +342,25 @@ Until these are present, keep the kit out of the published marketplace catalog.
 
 ## Loop run log
 
+### 2026-12-14 — Online Store & Payments Kit; Help Center Kit; deferred queue re-checked
+
+**Shipped (2 kits, EN/ES parity):**
+
+- `online-store-payments` (category: ecommerce) — `tiendanube` + `mercado-pago` + `doc-coauthoring`. Scoped to the store week of a LatAm online-store owner whose shop runs on Tiendanube (Nuvemshop in Brazil) and collects through Mercado Pago: read the week's orders and stock, fix stock and prices (≤50 variants), launch coupons and promotions (incl. first-purchase-only), and reconcile what sold against what actually got paid (Mercado Pago `search_payments`/`get_payment`/notifications history). Both connectors are published remote/OAuth (molde B), unused by any prior kit, and the reconciliation between store-of-record and money-of-record is the job neither does alone — that's the coherence argument. Distinct from `ecommerce-storefront` (Square POS, US-centered retail) and from the finance kits (books/owner summary, not the store floor + payment rail).
+- `support-help-center` (category: support) — `intercom` + `doc-coauthoring` + `internal-comms`. Closes the long-deferred Support kit candidate (2026-08-02, 2026-09-28, 2026-10-05) with new facts: `intercom` shipped its official remote MCP on 2026-10-14 (manifest, OAuth, molde B), so the connector-side blocker is gone. Scoped to what the MCP can actually do — mine conversations for what repeats, check existing articles, write/update help-center articles, leave internal notes (team-only), brief the team on weekly themes. The Limits state explicitly that the connector **cannot reply to customers** (no reply tool): the skill-side blocker prior runs hit was reply drafting, and this kit deliberately doesn't draft replies — a help-center article is exactly the long-document shape `doc-coauthoring` covers, and `internal-comms` stays inside its internal-team scope with the weekly themes brief.
+
+**Deferred / SKIP re-checks (facts verified this run):**
+
+- **Pipedrive sales kit** — `pipedrive` is installable and unused, but a deals-pipeline kit is `b2b-sales-pipeline`'s purpose with a different vendor = relabel under the duplicate-purpose prohibition (same verdict as the 2026-10-05 Asana call). SKIP.
+- **Qonto / Holded finance kits** — both installable (remote/OAuth), but the kit shape reduces to "connector + monthly summary", the artifact shape of `small-business-finance` — the same overlap the 2026-10-12 run rejected for Siigo. SKIP.
+- **Typeform lead kit** — already shipped as `lead-capture-followup` (typeform + doc-coauthoring + internal-comms). Not a candidate.
+- **Klaviyo retention kit, Gusto 1099 kit, Local Marketing kit, Calendly scheduling kit** — unchanged blockers (skills outside the 7-skill whitelist / duplicates the plugin pack / `google-business` has no manifest / coherence-drop). Not re-researched.
+- **Brevo / Bird / Make kits** — brevo + bird are broad comms/marketing surfaces with no whitelisted skill that fits campaign or messaging work (same stretch already rejected); make alone is not a kit. SKIP.
+
+**App mirror:** not opened — per `docs/integration-loop-two-pr-policy.md` these kits need no desktop code (standard connector/skill items the app already renders from `/api/marketplace/catalog`); opening a record-only mirror PR is exactly what the policy forbids. Landing body states `App mirror PR: no aplica — la app consume el catálogo`.
+
+**Test note:** `kitsIntegrity.test.ts` passes (every item of both kits resolves in both locales). `catalog/route.test.ts` fails on an assertion unrelated to kits — `useCases.cases` expects 199 but the source serves 204 — and this failure reproduces on a clean `main` checkout (stale count, likely from the recently-merged lead-search use cases). Documented in the PR body; not fixed here to keep the run scoped.
+
 ### 2026-10-12 — Spend Review Kit; ramp unblocked after its connector landed; deferred queue re-checked
 
 **Shipped (1 kit, EN/ES parity):**
