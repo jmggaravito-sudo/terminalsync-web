@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import {
-  TRIAL_DAYS,
   bundledPriceIdFor,
   normalizePlanId,
   priceIdFor,
@@ -8,7 +7,6 @@ import {
   stripe,
   type PlanId,
 } from "@/lib/stripe";
-import { shouldApplyCheckoutTrial } from "@/lib/checkoutTrial";
 import {
   ExistingSubscriptionOnOtherRailError,
   assertSameRailForChange,
@@ -149,11 +147,10 @@ export async function POST(req: Request) {
   const lang: "es" | "en" = body.lang === "en" ? "en" : "es";
   const base = siteUrl();
 
-  // Public website signups get the 7-day trial. Existing app users already
-  // had their welcome period, so plan changes or adding TerminalSync AI should
-  // not restart a free trial or show “7 días gratis” again in Stripe.
-  const trialEligible = shouldApplyCheckoutTrial(plan, body.supabaseUserId);
-
+  // Directiva JM 2026-12-16: SIN trial pagado de Stripe. Los primeros 7 días
+  // toda cuenta ya es Team (trial universal), así que cobrar un trial de
+  // Pro/Max al día 7 sería incoherente — comprar Pro/Max es con tarjeta e
+  // inmediato (el trial gratis es el universal, sin tarjeta).
   // Shared metadata so the webhook can identify the user + plan without
   // hitting Stripe's API again.
   const sharedMetadata: Record<string, string> = {
@@ -198,21 +195,10 @@ export async function POST(req: Request) {
       allow_promotion_codes: true,
       customer_email: body.email,
       client_reference_id: body.referral,
-      subscription_data: trialEligible
-        ? {
-            trial_period_days: TRIAL_DAYS,
-            // If the card fails during the trial, cancel instead of
-            // charging a failed invoice — gentler UX, matches the "no
-            // charge if cancel before day 7" promise.
-            trial_settings: {
-              end_behavior: { missing_payment_method: "cancel" },
-            },
-            metadata: sharedMetadata,
-          }
-        : {
-            // Even without trial we want the metadata on the subscription
-            // so the webhook picks it up on `customer.subscription.created`.
-            metadata: sharedMetadata,
+      subscription_data: {
+        // Even without trial we want the metadata on the subscription
+        // so the webhook picks it up on `customer.subscription.created`.
+        metadata: sharedMetadata,
           },
       // Always collect payment method up front so features can activate
       // immediately after checkout.session.completed.
