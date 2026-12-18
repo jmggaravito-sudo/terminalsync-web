@@ -55,6 +55,7 @@
   .shelf.in{opacity:1;transform:none}
   .lock{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#f1f2f4;color:var(--ink2);font-size:11px;font-weight:650}
   .ask{margin-top:12px;opacity:0;transition:opacity .3s}.ask.in{opacity:1}
+  .ask.asked .input{min-height:0;padding:8px 11px;font-size:12.5px;color:var(--ink2);background:#fafafb}.ask.asked #btnAsk{display:none}
   .input{min-height:58px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;font-size:13.5px;line-height:1.45}
   .input.typing::after{content:'';display:inline-block;width:1px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--ink);animation:blink 1s steps(1) infinite}
   @keyframes blink{50%{opacity:0}}
@@ -139,9 +140,7 @@
   <section class="win" id="wA">
     <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="who"><span class="av" style="background:#168653">AG</span>Ana <span data-t="member"></span></span></div>
     <div class="wbody">
-      <p class="lbl" data-t="mySpaces"></p>
-      <div class="space dim"><span class="tile">🗂️</span><div><b data-t="anaSpace"></b><small data-t="private"></small></div></div>
-      <p class="lbl" style="margin-top:14px" data-t="sharedWithYou"></p>
+      <p class="lbl" data-t="sharedWithYou"></p>
       <div class="shelf" id="shelf">
         <div class="space" style="margin:0;border-color:#e4dcfd;background:#fff"><span class="tile">📣</span><div><b data-t="mk"></b><small data-t="by"></small></div><span class="lock" style="margin-left:auto">🔒 <span data-t="roShort"></span></span></div>
         <div class="sidx" id="sidx"><p class="lbl" style="margin:6px 0 2px" data-t="idxSeen"></p>
@@ -189,7 +188,7 @@ function type(el,text,start,sp){el.textContent='';el.classList.add('typing');for
 function cursorTo(el){const r=el.getBoundingClientRect(),c=$('cur');c.style.opacity=1;c.style.left=(r.left+r.width*.5)+'px';c.style.top=(r.top+r.height*.55)+'px'}
 function press(el,ms){at(ms,()=>el.classList.add('press'));at(ms+250,()=>el.classList.remove('press'))}
 function focus(w){$('wJ').classList.toggle('focus',w==='J');$('wA').classList.toggle('focus',w==='A')}
-function reset(){timers.forEach(clearTimeout);timers=[];['pop','shelf','sidx','ask','wait','req','got','sentJ','tagShared'].forEach(i=>$(i).classList.remove('in'));$('tgHide').classList.remove('off');$('itHide').classList.remove('off');$('box').classList.remove('on');$('req').style.display='';$('btnShare').style.display='';['qA','qJ','ansJ','gotP'].forEach(i=>{$(i).textContent='';$(i).classList.remove('typing')});$('cur').style.opacity=0;focus('')}
+function reset(){timers.forEach(clearTimeout);timers=[];$('ask').classList.remove('asked');['pop','shelf','sidx','ask','wait','req','got','sentJ','tagShared'].forEach(i=>$(i).classList.remove('in'));$('tgHide').classList.remove('off');$('itHide').classList.remove('off');$('box').classList.remove('on');$('req').style.display='';$('btnShare').style.display='';['qA','qJ','ansJ','gotP'].forEach(i=>{$(i).textContent='';$(i).classList.remove('typing')});$('cur').style.opacity=0;focus('')}
 function run(){reset();apply();
   focus('J');cap('a','c1');
   at(700,()=>cursorTo($('btnShare')));press($('btnShare'),1400);
@@ -199,7 +198,7 @@ function run(){reset();apply();
   at(7200,()=>$('ask').classList.add('in'));
   const e=type($('qA'),t('qText'),7600,28);
   at(e+300,()=>cursorTo($('btnAsk')));press($('btnAsk'),e+1000);
-  at(e+1300,()=>{$('wait').classList.add('in');$('cur').style.opacity=0});
+  at(e+1300,()=>{$('wait').classList.add('in');$('ask').classList.add('asked');$('cur').style.opacity=0});
   const s3=e+2200;
   at(s3,()=>{focus('J');cap('c','c3');$('qJ').textContent=t('qText');$('req').classList.add('in')});
   const e2=type($('ansJ'),t('aText'),s3+700,12);
