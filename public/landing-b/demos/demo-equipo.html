@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<!-- @dsCard group="Brand" name="Demo · Trabajo en equipo" subtitle="Compartir espacio → el compañero pregunta → el dueño aprueba → respuesta de solo lectura · ES/EN" viewport="1280x760" -->
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TS · Trabajo en equipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/landing-b/demos/demo-captions.css" />
+<style>
+  :root{--bg:#f4f3f8;--card:#fff;--ink:#1d2127;--ink2:#5b616b;--ink3:#9aa0aa;--line:#e9eaee;--line2:#e0e2e7;
+    --v:#6d3bf5;--v-bg:#f3f0ff;--v-tx:#4a1fd0;--g:#1f8f5d;--g-bg:#effaf4;--g-bd:#bfe8d2;--am:#b45309;--am-bg:#fdf3e3;--am-bd:#f3d29b;
+    --sans:'Geist',system-ui,sans-serif;--mono:'Geist Mono',ui-monospace,monospace}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:14px;-webkit-font-smoothing:antialiased;overflow:hidden}
+  button{font-family:inherit;border:0;background:none;color:inherit;cursor:pointer}
+  .top{height:48px;display:flex;align-items:center;gap:12px;padding:0 18px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:650;font-size:15px}
+  .brand img{width:22px;height:22px}
+  .note{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink3)}
+  .lang{display:flex;gap:2px;padding:3px;border:1px solid var(--line2);border-radius:999px;background:#fff}
+  .lang button{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--ink2)}
+  .lang button.on{background:var(--ink);color:#fff}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:6px 20px 92px;height:calc(100vh - 48px)}
+  .win{position:relative;display:flex;flex-direction:column;min-height:0;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 24px 50px -36px rgba(40,20,120,.35);overflow:hidden;transition:box-shadow .3s,border-color .3s}
+  .win.focus{border-color:#cfc3fb;box-shadow:0 0 0 4px var(--v-bg),0 24px 50px -36px rgba(40,20,120,.35)}
+  .wbar{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:#fbfbfc}
+  .dots{display:flex;gap:5px}.dots i{width:9px;height:9px;border-radius:50%;background:#e3e4e8}
+  .who{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px}
+  .av{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:11px;font-weight:700}
+  .who span{font-weight:500;color:var(--ink2);font-size:12px}
+  .wbody{position:relative;flex:1;min-height:0;padding:16px}
+  .lbl{margin:0 0 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+  .space{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;margin-bottom:10px}
+  .tile{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--v-bg);color:var(--v);font-size:18px}
+  .space b{display:block;font-size:14px}.space small{color:var(--ink2);font-size:12px}
+  .space .act{margin-left:auto;padding:7px 11px;border-radius:9px;border:1px solid var(--line2);font-weight:600;font-size:12.5px;transition:all .2s}
+  .space .act.press{background:var(--v);color:#fff;border-color:var(--v);transform:scale(.97)}
+  .shared-tag{margin-left:auto;display:flex;align-items:center;gap:6px;padding:4px 9px;border-radius:999px;background:var(--g-bg);color:var(--g);font-size:11.5px;font-weight:650;opacity:0;transition:opacity .3s}
+  .shared-tag.in{opacity:1}
+  .dim{opacity:.55}
+  .pop{position:absolute;left:16px;right:16px;top:70px;padding:14px;border:1px solid var(--line2);border-radius:14px;background:#fff;box-shadow:0 24px 50px -24px rgba(0,0,0,.35);opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none}
+  .pop.in{opacity:1;transform:none}
+  .pop h4{margin:0 0 10px;font-size:14px}
+  .field{display:flex;align-items:center;gap:8px;padding:9px 11px;border:1px solid var(--line2);border-radius:10px;margin-bottom:8px;font-size:13px}
+  .field .av{width:22px;height:22px;font-size:10px}
+  .ro{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2);margin:4px 0 12px}
+  .bt{display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:10px 14px;border-radius:10px;font-weight:650;font-size:13px;transition:transform .15s,filter .15s}
+  .bt.pri{background:var(--v);color:#fff}.bt.ok{background:var(--g);color:#fff}
+  .bt.press{transform:scale(.96);filter:brightness(.9)}
+  .bt.full{width:100%}
+  .shelf{padding:12px;border:1px dashed #cfc3fb;border-radius:13px;background:#fbfaff;opacity:0;transform:translateY(8px);transition:all .4s}
+  .shelf.in{opacity:1;transform:none}
+  .lock{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#f1f2f4;color:var(--ink2);font-size:11px;font-weight:650}
+  .ask{margin-top:12px;opacity:0;transition:opacity .3s}.ask.in{opacity:1}
+  .ask.asked .input{min-height:0;padding:8px 11px;font-size:12.5px;color:var(--ink2);background:#fafafb}.ask.asked #btnAsk{display:none}
+  .input{min-height:58px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;font-size:13.5px;line-height:1.45}
+  .input.typing::after{content:'';display:inline-block;width:1px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--ink);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .row{display:flex;align-items:center;gap:10px;margin-top:9px}
+  .status{font-size:12px;color:var(--am);font-weight:600;opacity:0;transition:opacity .3s}.status.in{opacity:1}
+  .req{padding:12px;border:1.5px solid var(--am-bd);border-radius:13px;background:var(--am-bg);opacity:0;transform:translateY(8px);transition:all .4s}
+  .req.in{opacity:1;transform:none}
+  .req p{margin:0 0 8px;font-size:12.5px;color:#6b4a12}
+  .q{padding:9px 11px;border-radius:11px;background:#fff;font-size:13px;margin-bottom:10px}
+  .ans{min-height:52px;padding:9px 11px;border:1px solid var(--line2);border-radius:11px;background:#fff;font-size:13px;line-height:1.45}
+  .ans.typing::after{content:'';display:inline-block;width:1px;height:14px;margin-left:1px;vertical-align:-2px;background:var(--ink);animation:blink 1s steps(1) infinite}
+  .to{display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px;color:#6b4a12}
+  .to i{font-style:normal;font-family:var(--mono);padding:2px 7px;border-radius:999px;background:#fff}
+  .chk{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:10px}
+  .box{display:grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--ink3);border-radius:5px;font-size:11px;color:#fff;transition:all .2s}
+  .box.on{background:var(--g);border-color:var(--g)}
+  .got{margin-top:12px;padding:12px;border:1px solid var(--g-bd);border-radius:13px;background:var(--g-bg);opacity:0;transform:translateY(8px);transition:all .4s}
+  .got.in{opacity:1;transform:none}
+  .got b{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--g)}
+  .got p{margin:7px 0 6px;font-size:13.5px;line-height:1.45}
+  .got small{color:var(--ink2);font-size:11.5px}
+  .sent{margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--g-bg);color:var(--g);font-weight:650;font-size:12.5px;opacity:0;transition:opacity .3s}
+  .sent.in{opacity:1}
+.idx{margin:10px 0 12px;padding:10px;border:1px solid var(--line);border-radius:11px;background:#fcfcfd}
+  .idx h5{margin:0 0 7px;font-size:12px;font-weight:650;color:var(--ink2)}
+  .it{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:12.5px;transition:opacity .3s}
+  .it .k{font-family:var(--mono);font-size:10px;color:var(--ink3);width:74px;flex:none;text-transform:uppercase;letter-spacing:.06em}
+  .it.off{opacity:.38;text-decoration:line-through}
+  .tg{margin-left:auto;width:30px;height:17px;border-radius:999px;background:var(--g);position:relative;flex:none;transition:background .25s}
+  .tg::after{content:'';position:absolute;top:2px;left:15px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .25s}
+  .tg.off{background:#d5d7dd}.tg.off::after{left:2px}
+  .aidraft{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:11.5px;font-weight:650;color:var(--v-tx)}
+  .src{display:inline-flex;gap:6px;margin-top:7px;font-size:11px;color:var(--ink2)}
+  .src i{font-style:normal;padding:2px 7px;border-radius:999px;background:var(--v-bg);color:var(--v-tx)}
+  .sidx{margin-top:8px;display:grid;gap:3px;opacity:0;transition:opacity .4s}.sidx.in{opacity:1}
+  .sidx .it{padding:3px 2px}
+  .priv{margin-top:12px;padding:10px 12px;border-radius:11px;background:#f6f6f8;font-size:12px;color:var(--ink2)}
+  .cursor{position:fixed;z-index:30;width:22px;height:22px;pointer-events:none;opacity:0;transition:left .7s cubic-bezier(.3,.9,.4,1),top .7s cubic-bezier(.3,.9,.4,1),opacity .25s;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+  .cap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20}
+  .replay{position:fixed;right:18px;bottom:26px;z-index:21;padding:8px 13px;border:1px solid var(--line2);border-radius:999px;background:#fff;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+  @media (max-width:760px){body{overflow:auto}.stage{grid-template-columns:1fr;grid-auto-rows:minmax(470px,auto);height:auto;padding-bottom:150px}.note{display:none}.pop{top:60px}.cap{bottom:12px;width:calc(100% - 24px)}.replay{display:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><img src="/landing-b/assets/logo.png" alt="" />TS Team</div>
+  <span class="note" data-t="note"></span>
+  <div class="lang"><button id="b-es" data-lang="es">ES</button><button id="b-en" data-lang="en">EN</button></div>
+</div>
+<div class="stage">
+  <section class="win" id="wJ">
+    <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="who"><span class="av" style="background:#6d3bf5">JM</span>Juan <span data-t="owner"></span></span></div>
+    <div class="wbody">
+      <p class="lbl" data-t="mySpaces"></p>
+      <div class="space"><span class="tile">📣</span><div><b data-t="mk"></b><small data-t="mkd"></small></div><button class="act" id="btnShare" data-t="share"></button><span class="shared-tag" id="tagShared">● <span data-t="sharedWith"></span></span></div>
+      <div class="space dim"><span class="tile">🧮</span><div><b data-t="fin"></b><small data-t="private"></small></div></div>
+      <div class="pop" id="pop">
+        <h4 data-t="popT"></h4>
+        <div class="field"><span class="av" style="background:#168653">AG</span>Ana Gómez · @ana</div>
+        <div class="ro">🔒 <span data-t="ro"></span></div>
+        <div class="idx"><h5 data-t="idxT"></h5>
+          <div class="it"><span class="k" data-t="kDoc"></span>Plan de campaña diciembre.pdf<span class="tg"></span></div>
+          <div class="it"><span class="k" data-t="kDoc"></span>Manual de marca.pdf<span class="tg"></span></div>
+          <div class="it" id="itHide"><span class="k" data-t="kDoc"></span><span data-t="secret"></span><span class="tg" id="tgHide"></span></div>
+          <div class="it"><span class="k" data-t="kRec"></span><span data-t="recipe"></span><span class="tg"></span></div>
+        </div>
+        <button class="bt pri full" id="btnPop" data-t="popOk"></button>
+      </div>
+      <div class="req" id="req">
+        <p data-t="reqT"></p>
+        <div class="q" id="qJ"></div>
+        <p class="aidraft">✦ <span data-t="aiDraft"></span></p>
+        <div class="ans" id="ansJ"></div>
+        <div class="src"><span data-t="srcL"></span><i>Plan de campaña diciembre.pdf</i></div>
+        <div class="to"><span data-t="to"></span><i>Ana Gómez · ana@estudionorte.co</i></div>
+        <div class="chk"><span class="box" id="box">✓</span><span data-t="chk"></span></div>
+        <button class="bt ok full" id="btnApprove" data-t="approve"></button>
+      </div>
+      <div class="sent" id="sentJ">✓ <span data-t="sentJ"></span></div>
+    </div>
+  </section>
+  <section class="win" id="wA">
+    <div class="wbar"><span class="dots"><i></i><i></i><i></i></span><span class="who"><span class="av" style="background:#168653">AG</span>Ana <span data-t="member"></span></span></div>
+    <div class="wbody">
+      <p class="lbl" data-t="sharedWithYou"></p>
+      <div class="shelf" id="shelf">
+        <div class="space" style="margin:0;border-color:#e4dcfd;background:#fff"><span class="tile">📣</span><div><b data-t="mk"></b><small data-t="by"></small></div><span class="lock" style="margin-left:auto">🔒 <span data-t="roShort"></span></span></div>
+        <div class="sidx" id="sidx"><p class="lbl" style="margin:6px 0 2px" data-t="idxSeen"></p>
+          <div class="it"><span class="k" data-t="kDoc"></span>Plan de campaña diciembre.pdf</div>
+          <div class="it"><span class="k" data-t="kDoc"></span>Manual de marca.pdf</div>
+          <div class="it"><span class="k" data-t="kRec"></span><span data-t="recipe"></span></div>
+        </div>
+      </div>
+      <div class="ask" id="ask">
+        <div class="input" id="qA"></div>
+        <div class="row"><button class="bt pri" id="btnAsk" data-t="askBtn"></button><span class="status" id="wait" data-t="wait"></span></div>
+      </div>
+      <div class="got" id="got"><b>✓ <span data-t="gotT"></span></b><p id="gotP"></p><small data-t="gotS"></small></div>
+    </div>
+  </section>
+</div>
+<div class="cap"><div class="ts-demo-caption"><span class="ts-demo-caption__label" id="capL"></span><span class="ts-demo-caption__text" id="capT"></span></div></div>
+<button class="replay" id="replay" data-t="replay"></button>
+<svg class="cursor" id="cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<script>
+(function(){
+const T={
+es:{note:'Demostración ilustrativa · no se envía nada',owner:'· dueño',member:'· equipo',mySpaces:'Mis espacios',mk:'Marketing y Publicidad',mkd:'Campañas, marca y presupuestos',share:'Compartir',sharedWith:'Compartido con Ana',fin:'Finanzas',private:'Privado · solo tú',
+popT:'Compartir «Marketing y Publicidad»',idxT:'Contexto que verá (solo títulos)',kDoc:'Documento',kRec:'Receta',secret:'Presupuesto interno 2027.xlsx',recipe:'Brief de campaña',idxSeen:'Contexto del espacio · solo títulos',aiDraft:'Borrador de la IA de Marketing · revísalo antes de enviar',srcL:'Fuente:',ro:'Solo lectura. Tus otros espacios siguen privados.',popOk:'Compartir con Ana',
+reqT:'Ana pregunta en Marketing y Publicidad:',to:'Para:',chk:'Revisé el texto y el destinatario',approve:'Aprobar y enviar',sentJ:'Enviado a Ana. Puedes dejar de compartir cuando quieras.',
+anaSpace:'Diseño',sharedWithYou:'Compartidos contigo',by:'Compartido por Juan',roShort:'Solo lectura',askBtn:'Enviar pregunta',wait:'Esperando la aprobación de Juan…',
+gotT:'Respuesta de Juan',gotS:'Solo lectura · disponible 7 días',replay:'↻ Ver de nuevo',
+qText:'¿Cuál es el presupuesto aprobado para la campaña de diciembre?',aText:'$6.000.000 COP: 70 % para Meta Ads y 30 % para producción de video. Arrancamos el 5 de diciembre.',
+L:{a:'Paso 1',b:'Paso 2',c:'Tú apruebas',d:'Resultado'},c1:'Compartes un espacio y eliges qué títulos verá.',c2:'Tu compañera ve qué hay en el espacio, sin abrirlo, y te pregunta.',c3:'La IA de tu espacio prepara la respuesta. Tú la apruebas.',c4:'Ella recibe solo lo que aprobaste. Lo demás sigue privado.'},
+en:{note:'Illustrative demo · nothing is sent',owner:'· owner',member:'· team',mySpaces:'My workspaces',mk:'Marketing & Advertising',mkd:'Campaigns, brand, and budgets',share:'Share',sharedWith:'Shared with Ana',fin:'Finance',private:'Private · only you',
+popT:'Share “Marketing & Advertising”',idxT:'Context they’ll see (titles only)',kDoc:'Document',kRec:'Recipe',secret:'Internal budget 2027.xlsx',recipe:'Campaign brief',idxSeen:'Workspace context · titles only',aiDraft:'Draft by the Marketing AI · review it before sending',srcL:'Source:',ro:'Read-only. Your other workspaces stay private.',popOk:'Share with Ana',
+reqT:'Ana asks in Marketing & Advertising:',to:'To:',chk:'I reviewed the text and the recipient',approve:'Approve and send',sentJ:'Sent to Ana. You can stop sharing whenever you want.',
+anaSpace:'Design',sharedWithYou:'Shared with you',by:'Shared by Juan',roShort:'Read-only',askBtn:'Send question',wait:'Waiting for Juan’s approval…',
+gotT:'Reply from Juan',gotS:'Read-only · available for 7 days',replay:'↻ Play again',
+qText:'What’s the approved budget for the December campaign?',aText:'COP $6,000,000: 70% for Meta Ads and 30% for video production. We start December 5.',
+L:{a:'Step 1',b:'Step 2',c:'You approve',d:'Result'},c1:'Share a workspace and choose which titles they’ll see.',c2:'Your teammate sees what’s in the workspace, without opening it, and asks.',c3:'Your workspace’s AI drafts the reply. You approve it.',c4:'She gets only what you approved. Everything else stays private.'}};
+const q=new URLSearchParams(location.search).get('lang');
+let lang=(q||'es').startsWith('en')?'en':'es';
+const $=id=>document.getElementById(id);let timers=[];
+const t=k=>T[lang][k];
+function apply(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(el=>{const v=t(el.dataset.t);if(typeof v==='string')el.textContent=v});$('b-es').classList.toggle('on',lang==='es');$('b-en').classList.toggle('on',lang==='en')}
+function cap(l,k){$('capL').textContent=t('L')[l];$('capT').textContent=t(k)}
+function at(ms,fn){timers.push(setTimeout(fn,ms))}
+function type(el,text,start,sp){el.textContent='';el.classList.add('typing');for(let i=0;i<=text.length;i++)at(start+i*sp,()=>{el.textContent=text.slice(0,i);if(i===text.length)el.classList.remove('typing')});return start+text.length*sp}
+function cursorTo(el){const r=el.getBoundingClientRect(),c=$('cur');c.style.opacity=1;c.style.left=(r.left+r.width*.5)+'px';c.style.top=(r.top+r.height*.55)+'px'}
+function press(el,ms){at(ms,()=>el.classList.add('press'));at(ms+250,()=>el.classList.remove('press'))}
+function focus(w){$('wJ').classList.toggle('focus',w==='J');$('wA').classList.toggle('focus',w==='A')}
+function reset(){timers.forEach(clearTimeout);timers=[];$('ask').classList.remove('asked');['pop','shelf','sidx','ask','wait','req','got','sentJ','tagShared'].forEach(i=>$(i).classList.remove('in'));$('tgHide').classList.remove('off');$('itHide').classList.remove('off');$('box').classList.remove('on');$('req').style.display='';$('btnShare').style.display='';['qA','qJ','ansJ','gotP'].forEach(i=>{$(i).textContent='';$(i).classList.remove('typing')});$('cur').style.opacity=0;focus('')}
+function run(){reset();apply();
+  focus('J');cap('a','c1');
+  at(700,()=>cursorTo($('btnShare')));press($('btnShare'),1400);
+  at(1700,()=>$('pop').classList.add('in'));at(2500,()=>cursorTo($('tgHide')));at(3100,()=>{$('tgHide').classList.add('off');$('itHide').classList.add('off')});at(3700,()=>cursorTo($('btnPop')));press($('btnPop'),4300);
+  at(4700,()=>{$('pop').classList.remove('in');$('btnShare').style.display='none';$('tagShared').classList.add('in');$('cur').style.opacity=0});
+  at(5400,()=>{focus('A');cap('b','c2');$('shelf').classList.add('in')});at(6000,()=>$('sidx').classList.add('in'));
+  at(7200,()=>$('ask').classList.add('in'));
+  const e=type($('qA'),t('qText'),7600,28);
+  at(e+300,()=>cursorTo($('btnAsk')));press($('btnAsk'),e+1000);
+  at(e+1300,()=>{$('wait').classList.add('in');$('ask').classList.add('asked');$('cur').style.opacity=0});
+  const s3=e+2200;
+  at(s3,()=>{focus('J');cap('c','c3');$('qJ').textContent=t('qText');$('req').classList.add('in')});
+  const e2=type($('ansJ'),t('aText'),s3+700,12);
+  at(e2+400,()=>cursorTo($('box')));at(e2+1000,()=>$('box').classList.add('on'));
+  at(e2+1400,()=>cursorTo($('btnApprove')));press($('btnApprove'),e2+2100);
+  const s4=e2+2500;
+  at(s4,()=>{$('req').classList.remove('in');$('req').style.display='none';$('sentJ').classList.add('in');$('cur').style.opacity=0});
+  at(s4+700,()=>{focus('A');cap('d','c4');$('wait').classList.remove('in');$('gotP').textContent=t('aText');$('got').classList.add('in')});
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;run()}));
+$('replay').addEventListener('click',run);run();
+})();
+</script>
+</body>
+</html>
