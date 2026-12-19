@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { track } from "@vercel/analytics";
 import { analyticsAllowed, browserStorage, effectiveConsent } from "@/lib/consent";
+import { trackWebEvent } from "@/lib/posthog";
 
 /**
  * Single delegated listener for every `[data-cta]` element on the page.
@@ -41,11 +42,13 @@ export function CtaTracker() {
       const cta = target.closest<HTMLElement>("[data-cta]");
       if (!cta) return;
       const name = cta.getAttribute("data-cta") || "unknown";
-      track("cta_click", {
+      const props = {
         cta: name,
         landing: inferLanding(window.location.pathname),
         path: window.location.pathname,
-      });
+      };
+      track("cta_click", props);
+      trackWebEvent("cta_click", props);
     };
 
     let fired75 = false;
@@ -56,10 +59,12 @@ export function CtaTracker() {
       const total = doc.scrollHeight;
       if (total > 0 && scrolled / total >= 0.75) {
         fired75 = true;
-        track("scroll_75", {
+        const props = {
           landing: inferLanding(window.location.pathname),
           path: window.location.pathname,
-        });
+        };
+        track("scroll_75", props);
+        trackWebEvent("scroll_75", props);
       }
     };
 

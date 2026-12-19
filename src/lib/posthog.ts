@@ -36,3 +36,14 @@ export function initPostHog(publicKey: string): void {
   // escritorio dentro del mismo proyecto.
   posthog.register({ surface: "landing" });
 }
+
+/**
+ * Espejo de eventos de negocio (CtaTracker: cta_click, scroll_75) hacia
+ * PostHog, para que los embudos existan también acá y no solo en Vercel
+ * Analytics. No-op seguro si el SDK no cargó (sin consentimiento o sin key):
+ * CtaTracker ya vuelve a comprobar el consentimiento antes de llamar.
+ */
+export function trackWebEvent(name: string, props: Record<string, string>): void {
+  if (!posthog.__loaded) return;
+  posthog.capture(name, props);
+}
