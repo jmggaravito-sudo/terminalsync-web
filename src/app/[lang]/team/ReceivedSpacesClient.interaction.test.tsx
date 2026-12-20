@@ -105,6 +105,21 @@ describe("Team trial entry interaction", () => {
     expect(screen.queryByRole("heading", { name: "Private Team seat invitations" })).toBeNull();
   });
 
+  it("offers the paid checkout entry behind the paid rollout gate even without an active roster", async () => {
+    authedFetch
+      .mockResolvedValueOnce(response(200, { eligible: false, seat_limit: 1, source: null, expires_at: null }))
+      .mockResolvedValueOnce(response(200, []))
+      .mockResolvedValueOnce(response(200, []))
+      .mockResolvedValueOnce(response(403, {}))
+      .mockResolvedValueOnce(response(404, {}));
+
+    render(createElement(ReceivedSpacesClient, { lang: "en", paidRosterEnabled: true }));
+
+    expect(await screen.findByRole("heading", { name: "Subscribe to paid Team" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Buy Team with Stripe" })).toBeTruthy();
+    expect(screen.getByLabelText("Total seats (including yours)")).toBeTruthy();
+  });
+
   it("keeps the no-card trial claim available when an auxiliary list rejects at transport level", async () => {
     authedFetch
       .mockResolvedValueOnce(response(200, { eligible: false, seat_limit: 1, source: null, expires_at: null }))

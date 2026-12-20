@@ -9,9 +9,15 @@ describe("Team trial UI contract", () => {
     expect(source).toContain('authedFetch("/api/team/trial", { signal: controller.signal })');
     expect(source).toContain('authedFetch("/api/team/trial", { method: "POST" })');
     expect(source).toContain('onClick={() => void claimTrial()}');
-    expect(source).toContain("Team checkout is not available yet");
-    expect(source).toContain("El checkout de Team todavía no está disponible");
+    expect(source).not.toContain("Team checkout is not available yet");
+    expect(source).not.toContain("El checkout de Team todavía no está disponible");
     expect(source).not.toContain('useEffect(() => { void claimTrial()');
+  });
+
+  it("renders the paid checkout entry only behind the paid rollout gate", () => {
+    expect(source).toContain("paidRosterEnabled ? <TeamPaidCheckoutCard lang={lang} onUnauthorized={markUnauthorized} onUnavailable={markUnavailable} />");
+    expect(source).toContain("Al terminar la prueba puedes contratar Team pagado desde esta página.");
+    expect(source).toContain("When the trial ends you can subscribe to paid Team from this page.");
   });
 
   it("handles started, prior-claim/expired, and unauthorized responses without exposing identifiers", () => {

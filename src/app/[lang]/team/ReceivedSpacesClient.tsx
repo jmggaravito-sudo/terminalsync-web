@@ -7,6 +7,7 @@ import { parseOwnerApprovals, type OwnerApproval } from "./ownerApprovals";
 import { parsePaidRosterOwnerView, type PaidRosterOwnerView } from "./paidRosterOwnerView";
 import { PaidRosterOwnerPanel } from "./PaidRosterOwnerPanel";
 import { PaidRosterInvitationPanel } from "./PaidRosterInvitationPanel";
+import { TeamPaidCheckoutCard } from "./TeamPaidCheckoutCard";
 import { TeamSpaceSetupPanel } from "./TeamSpaceSetupPanel";
 import { TeamConversationPanel } from "./TeamConversationPanel";
 import { parseOwnedTeamSpaces, type OwnedTeamSpace } from "./teamSharedSpaces";
@@ -229,11 +230,12 @@ export function ReceivedSpacesClient({ lang, paidRosterEnabled = false }: { lang
     {!loading && !unavailable && authenticated && entitlement && entitlement.eligible === false ? <p>{es ? "Tu cuenta no tiene acceso Team activo en este momento." : "Your account does not currently have active Team access."}</p> : null}
     {!loading && !unavailable && authenticated && entitlement && entitlement.eligible === false ? <section aria-labelledby="team-trial-heading">
       <h2 id="team-trial-heading">{es ? "Prueba Team sin tarjeta" : "Team trial, no card required"}</h2>
-      <p>{es ? "Puedes solicitar una única prueba de 7 días (168 horas). No hay cobro automático. El checkout de Team todavía no está disponible; al terminar, no podrás contratar desde este sitio." : "You may claim one 7-day (168-hour) trial. There is no automatic charge. Team checkout is not available yet, so you cannot subscribe from this site when it ends."}</p>
+      <p>{es ? "Puedes solicitar una única prueba de 7 días (168 horas). No hay cobro automático. Al terminar la prueba puedes contratar Team pagado desde esta página." : "You may claim one 7-day (168-hour) trial. There is no automatic charge. When the trial ends you can subscribe to paid Team from this page."}</p>
       <button disabled={claimingTrial} onClick={() => void claimTrial()}>{claimingTrial ? (es ? "Iniciando…" : "Starting…") : (es ? "Iniciar prueba Team" : "Claim Team trial")}</button>
       {trialMessage ? <p role="status">{trialMessage}</p> : null}
     </section> : null}
-    {!loading && !unavailable && authenticated && entitlement?.eligible ? <p role="status">{es ? `Acceso Team activo${entitlement.expires_at ? ` hasta ${new Date(entitlement.expires_at).toLocaleDateString("es")}` : ""}. El checkout de Team todavía no está disponible.` : `Team access is active${entitlement.expires_at ? ` until ${new Date(entitlement.expires_at).toLocaleDateString("en")}` : ""}. Team checkout is not available yet.`}</p> : null}
+    {!loading && !unavailable && authenticated && entitlement?.eligible ? <p role="status">{es ? `Acceso Team activo${entitlement.expires_at ? ` hasta ${new Date(entitlement.expires_at).toLocaleDateString("es")}` : ""}.` : `Team access is active${entitlement.expires_at ? ` until ${new Date(entitlement.expires_at).toLocaleDateString("en")}` : ""}.`}</p> : null}
+    {!loading && !unavailable && authenticated && paidRosterEnabled ? <TeamPaidCheckoutCard lang={lang} onUnauthorized={markUnauthorized} onUnavailable={markUnavailable} /> : null}
     {!loading && !unavailable && authenticated && paidRosterEnabled && paidRoster?.has_active_team ? <PaidRosterOwnerPanel lang={lang} roster={paidRoster} /> : null}
     {!loading && !unavailable && authenticated && paidRosterEnabled && paidRoster?.has_active_team ? <PaidRosterInvitationPanel lang={lang} roster={paidRoster} /> : null}
     {!loading && !unavailable && authenticated && entitlement?.eligible ? <TeamSpaceSetupPanel lang={lang} spaces={ownedSpaces} ownedInvitations={ownedInvitations} onChanged={load} onUnauthorized={markUnauthorized} /> : null}
