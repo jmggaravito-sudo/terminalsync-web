@@ -393,6 +393,12 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 .aprob-cards{grid-template-columns:repeat(5,minmax(0,1fr))}
 .aprob-ic{display:grid;place-items:center;width:40px;height:40px;margin-bottom:12px;border-radius:11px;background:var(--accent-soft);color:var(--accent-2)}
 .aprob-foot{margin:26px auto 0;text-align:center;color:var(--fg-2);font-size:15px}
+.team-demo{margin-top:30px;aspect-ratio:1280/840;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -60px rgb(40 20 120/.5);background:#f4f3f8}
+.team-demo iframe{width:100%;height:100%;border:0;display:block}
+.team-how{display:inline-block;margin:-10px 0 18px;font-weight:600;font-size:14.5px;color:var(--accent-2)}
+.team-cards{margin-top:22px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.team-cards{grid-template-columns:1fr}.team-demo{aspect-ratio:auto;height:720px}}
+@media (max-width:760px){.team-demo{height:1260px}}
 .dolor-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dolor-q{margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35;color:var(--fg)}
 .dolor-a{margin:0;padding-top:12px;border-top:1px dashed var(--line-2);color:var(--fg-2);font-size:14.5px;line-height:1.55}
@@ -968,6 +974,22 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
+<section class="sec" id="equipo">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">TS Team</span>
+      <h2>Comparte un espacio con tu equipo. Tú decides qué sale.</h2>
+      <p class="sub">Tu compañero ve qué hay en el espacio que le compartes, solo los títulos, y te hace preguntas. La IA de ese espacio prepara la respuesta y tú la apruebas antes de enviarla. Tus otros espacios nunca se mezclan.</p>
+    </div>
+    <div class="team-demo"><iframe src="/landing-b/demos/demo-equipo.html" title="Demo: compartir un espacio y aprobar la respuesta a un compañero." loading="lazy" scrolling="no"></iframe></div>
+    <div class="cards team-cards">
+      <article class="card"><span class="aprob-ic"><i data-lucide="eye" width="20" height="20"></i></span><h3>Ve el mapa, no el contenido.</h3><p>Tu compañero ve los títulos del contexto que tú elijas. No puede abrir documentos ni usarlos con su IA.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="sparkles" width="20" height="20"></i></span><h3>La IA responde por ti.</h3><p>Cuando te preguntan, la IA del espacio prepara el borrador con sus fuentes. Lo revisas y lo apruebas.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="lock" width="20" height="20"></i></span><h3>Dejas de compartir en un clic.</h3><p>El acceso se corta al instante y tu compañero recibe un aviso. Tus espacios privados siguen intactos.</p></article>
+    </div>
+  </div>
+</section>
+
 <section class="sec" id="aprobacion">
   <div class="wrap">
     <div class="head center">
@@ -1039,6 +1061,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
           <li>Tú decides quién entra y qué puede ver</li>
           <li>El pago se hace con tarjeta a través de Stripe</li>
         </ul>
+        <a class="team-how" href="#equipo">Ver cómo funciona →</a>
         <a class="btn btn-primary" href="/api/download" data-cta="pricing-b-team">Probar 7 días gratis</a>
         <p class="no-card-note">SIN TARJETA DE CRÉDITO · SIN COBRO AUTOMÁTICO</p>
       </article>
