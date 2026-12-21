@@ -239,7 +239,7 @@
       vBroker:'Broker',vAgencia:'Agency',vEcom:'Ecommerce',
       working:'Working…',waiting:'Queued',done:'Done',running:'Running',finished:'Demo complete',simulated:'Simulated result',demoNote:'Illustrative demo'}
   };
-  let lang='es';
+  let lang=((new URLSearchParams(location.search).get('lang')==='en')?'en':'es');
   const t=()=>T[lang];
 
   const STEP={es:['PASO 1','PASO 2','PASO 3'],en:['STEP 1','STEP 2','STEP 3']};

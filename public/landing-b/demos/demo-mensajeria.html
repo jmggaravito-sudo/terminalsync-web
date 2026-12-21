@@ -267,7 +267,7 @@
 	      tg_ai2:'Ready for review. No email has been sent. ✅'
     }
   };
-  let lang='es';
+  let lang=((new URLSearchParams(location.search).get('lang')==='en')?'en':'es');
   const t=()=>T[lang];
 
   function applyStatic(){

@@ -1243,6 +1243,14 @@
         ? 'TS dashboard with separate workspaces for clients, projects, and departments.'
         : 'Dashboard de TS con espacios separados para clientes, proyectos y departamentos.';
     }
+    // Embedded and linked demos follow the page language.
+    document.querySelectorAll('iframe[src^="/landing-b/demos/"], a[href^="/landing-b/demos/"]').forEach(function (el) {
+      var attr = el.tagName === 'IFRAME' ? 'src' : 'href';
+      var url = new URL(el.getAttribute(attr), location.origin);
+      if (url.searchParams.get('lang') === lang) return;
+      url.searchParams.set('lang', lang);
+      el.setAttribute(attr, url.pathname + url.search);
+    });
   var spaceProof = document.getElementById('spaceProofImage');
     if (spaceProof) {
     spaceProof.src = '/landing-b/assets/workspace-capture-' + lang + '.html';

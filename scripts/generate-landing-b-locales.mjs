@@ -174,6 +174,13 @@ export function renderLandingLocale(sourceHtml, i18nSource, locale) {
     const frame = card.querySelector("iframe");
     if (frame) frame.setAttribute("src", demoUrl);
   });
+  // Every embedded or linked demo opens in the page's language.
+  document.querySelectorAll('iframe[src^="/landing-b/demos/"], a[href^="/landing-b/demos/"]').forEach((element) => {
+    const attribute = element.tagName === "IFRAME" ? "src" : "href";
+    const url = new URL(element.getAttribute(attribute), ORIGIN);
+    url.searchParams.set("lang", locale);
+    element.setAttribute(attribute, url.pathname + url.search);
+  });
   document.querySelectorAll("[data-accounting-demo-en]").forEach((element) => {
     if (locale === "en") element.textContent = element.getAttribute("data-accounting-demo-en") || element.textContent;
   });
