@@ -239,7 +239,7 @@ html.var-dark .theme-toggle .ic-moon{display:block}
 .dcard-win iframe{position:absolute;top:0;left:0;width:250%;height:250%;border:0;transform:scale(.4);transform-origin:top left;pointer-events:none;background:#fff}
 .dcard-win--phone{background:linear-gradient(170deg,#f6f4ff,#ece6ff)}
 .dcard-win--tall{aspect-ratio:16/13}
-@media (min-width:1050px){.dgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dgrid>.dcard{grid-column:span 2}}
+@media (min-width:1050px){.dgrid{grid-template-columns:repeat(6,minmax(0,1fr))}.dgrid>.dcard{grid-column:span 2}.dgrid>.dcard:nth-child(3n+1):nth-last-child(2){grid-column:2/span 2}}
 .dcard-win--tall iframe{width:340%;height:340%;transform:scale(.294)}
 .dcard-win--phone iframe{width:106.5%;height:213%;transform:scale(.47);left:50%;margin-left:-25.03%}
 .dcard-try{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:rgb(255 255 255/.86);backdrop-filter:blur(3px);display:grid;place-items:center;box-shadow:0 12px 30px -10px rgba(11,12,20,.45);transition:background .18s,transform .18s}
@@ -393,6 +393,11 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 .aprob-cards{grid-template-columns:repeat(5,minmax(0,1fr))}
 .aprob-ic{display:grid;place-items:center;width:40px;height:40px;margin-bottom:12px;border-radius:11px;background:var(--accent-soft);color:var(--accent-2)}
 .aprob-foot{margin:26px auto 0;text-align:center;color:var(--fg-2);font-size:15px}
+.feature-demo{margin-top:30px;aspect-ratio:1280/780;border-radius:20px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 90px -60px rgb(40 20 120/.5);background:#f4f3f8}
+.feature-demo iframe{width:100%;height:100%;border:0;display:block}
+.feature-cards{margin-top:22px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.feature-cards{grid-template-columns:1fr}.feature-demo{aspect-ratio:auto;height:720px}}
+@media (max-width:760px){.feature-demo{position:relative;height:600px}.feature-demo iframe{position:absolute;top:0;left:0;width:145%;height:145%;transform:scale(.69);transform-origin:top left}}
 .dolor-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dolor-q{margin:0 0 12px;font-size:18px;font-weight:600;line-height:1.35;color:var(--fg)}
 .dolor-a{margin:0;padding-top:12px;border-top:1px dashed var(--line-2);color:var(--fg-2);font-size:14.5px;line-height:1.55}
@@ -607,59 +612,18 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   <div class="wrap subnav-in">
     <div class="subnav-scroll" tabindex="0" role="region" aria-label="Secciones de la página">
     <a href="#departamentos">Tu empresa</a>
-    <a href="#capacidades" class="on">Demos</a>
-    <a href="#contabilidad">Contabilidad</a>
+    <a href="#contabilidad" class="on">Contabilidad</a>
+    <a href="#firma">Firma</a>
     <a href="#integraciones">Conectores</a>
     <a href="#meta">Meta Ads</a>
+    <a href="#capacidades">Demos</a>
     <a href="#precios">Precios</a>
     </div>
     <a href="/api/download" class="btn btn-primary btn-sm rt" data-cta="subnav-b-start">Empieza gratis</a>
   </div>
 </div>
 
-<section class="sec first" id="capacidades">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Sin conocimientos técnicos ni prompts complejos</span>
-      <h2 class="head-mark head-mark--simple"><span class="mk"><i data-lucide="sparkles" width="22" height="22"></i></span>No necesitas saber de IA. TS lo hace fácil.</h2>
-      <p class="sub">Pide lo que necesitas en tus propias palabras — como hablar con alguien de tu equipo. TS organiza la información, prepara el trabajo y te lo deja listo para aprobar.</p>
-    </div>
-    <div class="dgrid">
-      <a class="dcard" href="/landing-b/demos/demo-resultados.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-resultados.html" title="No es un chat. Es trabajo terminado." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>No es un chat. Es trabajo terminado.</h3>
-        <span class="dcard-pill"><i data-lucide="file-check-2" width="13" height="13"></i>Trabajo terminado</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-contexto.html">
-        <span class="dcard-win dcard-win--tall"><iframe src="/landing-b/demos/demo-contexto.html" title="Cada espacio de trabajo tiene su propio contexto." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Cada espacio sabe de lo suyo.</h3>
-        <span class="dcard-pill"><i data-lucide="globe" width="13" height="13"></i>Contexto</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-pregunta-otro-espacio.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-pregunta-otro-espacio.html" title="Tus espacios se preguntan entre ellos." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Tus espacios se preguntan entre ellos.</h3>
-        <span class="dcard-pill"><i data-lucide="messages-square" width="13" height="13"></i>Pregunta a otro espacio</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-firma.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-firma.html" title="Firma electrónica en cuatro pasos, con sello verificable." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Contratos firmados sin imprimir nada.</h3>
-        <span class="dcard-pill"><i data-lucide="pen-line" width="13" height="13"></i>Firma electrónica</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-varios-agentes.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-varios-agentes.html" title="La IA trabaja en varias tareas a la vez." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>La IA trabaja en varias tareas a la vez.</h3>
-        <span class="dcard-pill"><i data-lucide="users" width="13" height="13"></i>Multitarea</span>
-      </a>
-      <a class="dcard" href="/landing-b/demos/demo-mensajeria.html">
-        <span class="dcard-win"><iframe src="/landing-b/demos/demo-mensajeria.html" title="Empieza en tu computador. Sigue en WhatsApp y Telegram." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
-        <h3>Empieza en tu computador. Sigue en WhatsApp y Telegram.</h3>
-        <span class="dcard-pill"><i data-lucide="message-circle" width="13" height="13"></i>Mensajería</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="sec alt accounting-section" id="contabilidad">
+<section class="sec alt first accounting-section" id="contabilidad">
   <div class="wrap">
     <div class="head center">
       <span class="eyebrow">TS Contabilidad</span>
@@ -687,6 +651,67 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
+<section class="sec" id="firma">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Firma electrónica</span>
+      <h2>Contratos firmados sin imprimir nada.</h2>
+      <p class="sub">Prepara el documento, di quién firma y en qué orden, y TS lo envía cuando tú lo confirmas. Al final queda un PDF sellado que cualquiera puede verificar.</p>
+    </div>
+    <div class="feature-demo"><iframe src="/landing-b/demos/demo-firma.html" title="Firma electrónica en cuatro pasos, con sello verificable." loading="lazy" scrolling="no"></iframe></div>
+    <div class="cards feature-cards">
+      <article class="card"><span class="aprob-ic"><i data-lucide="file-check-2" width="20" height="20"></i></span><h3>Tu PDF o una plantilla.</h3><p>Sube un PDF o Word que ya tengas, o crea el contrato con una plantilla llenando solo los datos principales.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="users" width="20" height="20"></i></span><h3>Firman en el orden que digas.</h3><p>Quienes comparten paso firman al mismo tiempo; pasos distintos firman en orden. Cada persona recibe su enlace por correo.</p></article>
+      <article class="card"><span class="aprob-ic"><i data-lucide="pen-line" width="20" height="20"></i></span><h3>Sellado y verificable.</h3><p>El PDF queda sellado con su registro de auditoría. Verificar el sello comprueba que nadie lo cambió después de firmarlo.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="comunicacion">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Comunicación y contenido</span>
+      <h2>Tus mensajes y tus piezas visuales, en el mismo lugar.</h2>
+      <p class="sub">Atiende lo que llega por correo y redes, y crea las imágenes y videos para responder y publicar, sin cambiar de herramienta.</p>
+    </div>
+    <div class="cc-block" id="inbox">
+      <h3 class="cc-h"><span class="cc-tag">Inbox</span>Cada conversación llega al espacio correcto.</h3>
+      <p class="cc-sub">Reúne correos, adjuntos y mensajes de tus canales conectados en el Inbox de TS. Llévalos al espacio correcto y pídele a tu IA que resuma, encuentre datos y prepare respuestas con contexto. Tú eliges qué puede usar.</p>
+    <div class="split">
+      <div class="split-tx">
+        <p class="lead-claim">Cada conversación llega al espacio que entiende su contexto.</p>
+        <ul class="split-list">
+          <li><b>Reúne lo importante.</b> Revisa correos, adjuntos y mensajes conectados en un solo inbox.</li>
+          <li><b>Enruta con intención.</b> Lleva cada conversación al cliente, proyecto o área correcta.</li>
+          <li><b>Prepara, no envía por ti.</b> La IA resume, extrae datos y redacta; tú decides qué usar y qué enviar.</li>
+        </ul>
+      </div>
+      <div class="win">
+        <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Inbox de TS</span></div>
+        <div style="padding:20px;display:grid;gap:11px">
+          <div class="file"><span class="ext">@</span>Correo · Proveedor · Factura de noviembre<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">Sin enviar</span></div>
+          <div class="file"><span class="ext">M</span>Instagram · Cliente · Consulta por disponibilidad<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">En revisión</span></div>
+          <div class="file"><span class="ext">W</span>WhatsApp · Proyecto Norte · Cambio de fecha<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">En revisión</span></div>
+          <div class="appr" style="margin-top:6px"><div class="appr-top"><span class="ic"><i data-lucide="sparkles" width="18" height="18"></i></span><span><b>Resumen listo para Proyecto Norte</b><span>La respuesta espera tu aprobación.</span></span></div></div>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div class="cc-block" id="estudio">
+      <h3 class="cc-h"><span class="cc-tag">Estudio creativo</span>Imágenes, video y edición, con el precio antes de crear.</h3>
+      <p class="cc-sub">Describe lo que necesitas y TS te muestra proveedor y precio antes de crear. Genera piezas para redes, productos, campañas y presentaciones; guárdalas en Mis diseños, descárgalas o vuelve a modificarlas cuando quieras.</p>
+    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+      <article class="card"><h3>Imágenes y Mis diseños</h3><p>Abre cualquier imagen, toca Modificar y pide cambios naturales: colores, fondo, encuadre o detalles. Siempre ves proveedor y precio antes de confirmar; nada se crea ni se cobra sin tu aprobación.</p></article>
+      <article class="card"><h3>Videos listos para publicar</h3><p>Genera clips, anima imágenes, agrega o cambia textos y logos, adapta el formato para Reels o Stories y exporta el resultado con instrucciones simples como “hazlo vertical” o “cambia el logo”.</p></article>
+    </div>
+    <div class="win" style="max-width:650px;margin:26px auto 0">
+      <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Vista previa · cotización antes de confirmar</span></div>
+      <div class="appr"><div class="appr-top"><span class="ic"><i data-lucide="image" width="18" height="18"></i></span><span><b>Modificar diseño · Formato vertical</b><span>Proveedor y precio exacto a la vista.</span></span></div><dl><div><dt>Proveedor</dt><dd>Visible antes de confirmar</dd></div><div><dt>Precio</dt><dd>Cotización previa</dd></div><div><dt>Estado</dt><dd><span class="risk">Esperando tu aprobación</span></dd></div></dl><div class="appr-acts"><span class="ok">Confirmar creación</span><span class="no">Cancelar</span></div></div>
+    </div>
+    </div>
+  </div>
+</section>
+
 <section class="sec" id="dolores">
   <div class="wrap">
     <div class="head center">
@@ -704,6 +729,9 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     </div>
   </div>
 </section>
+
+
+
 
 
 <section class="sec alt" id="integraciones">
@@ -866,52 +894,8 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
-<section class="sec alt" id="comunicacion">
-  <div class="wrap">
-    <div class="head">
-      <span class="eyebrow">Comunicación y contenido</span>
-      <h2>Tus mensajes y tus piezas visuales, en el mismo lugar.</h2>
-      <p class="sub">Atiende lo que llega por correo y redes, y crea las imágenes y videos para responder y publicar, sin cambiar de herramienta.</p>
-    </div>
-    <div class="cc-block" id="inbox">
-      <h3 class="cc-h"><span class="cc-tag">Inbox</span>Cada conversación llega al espacio correcto.</h3>
-      <p class="cc-sub">Reúne correos, adjuntos y mensajes de tus canales conectados en el Inbox de TS. Llévalos al espacio correcto y pídele a tu IA que resuma, encuentre datos y prepare respuestas con contexto. Tú eliges qué puede usar.</p>
-    <div class="split">
-      <div class="split-tx">
-        <p class="lead-claim">Cada conversación llega al espacio que entiende su contexto.</p>
-        <ul class="split-list">
-          <li><b>Reúne lo importante.</b> Revisa correos, adjuntos y mensajes conectados en un solo inbox.</li>
-          <li><b>Enruta con intención.</b> Lleva cada conversación al cliente, proyecto o área correcta.</li>
-          <li><b>Prepara, no envía por ti.</b> La IA resume, extrae datos y redacta; tú decides qué usar y qué enviar.</li>
-        </ul>
-      </div>
-      <div class="win">
-        <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Inbox de TS</span></div>
-        <div style="padding:20px;display:grid;gap:11px">
-          <div class="file"><span class="ext">@</span>Correo · Proveedor · Factura de noviembre<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">Sin enviar</span></div>
-          <div class="file"><span class="ext">M</span>Instagram · Cliente · Consulta por disponibilidad<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">En revisión</span></div>
-          <div class="file"><span class="ext">W</span>WhatsApp · Proyecto Norte · Cambio de fecha<span style="margin-left:auto;color:var(--violet-ink);font-size:11px">En revisión</span></div>
-          <div class="appr" style="margin-top:6px"><div class="appr-top"><span class="ic"><i data-lucide="sparkles" width="18" height="18"></i></span><span><b>Resumen listo para Proyecto Norte</b><span>La respuesta espera tu aprobación.</span></span></div></div>
-        </div>
-      </div>
-    </div>
-    </div>
-    <div class="cc-block" id="estudio">
-      <h3 class="cc-h"><span class="cc-tag">Estudio creativo</span>Imágenes, video y edición, con el precio antes de crear.</h3>
-      <p class="cc-sub">Describe lo que necesitas y TS te muestra proveedor y precio antes de crear. Genera piezas para redes, productos, campañas y presentaciones; guárdalas en Mis diseños, descárgalas o vuelve a modificarlas cuando quieras.</p>
-    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
-      <article class="card"><h3>Imágenes y Mis diseños</h3><p>Abre cualquier imagen, toca Modificar y pide cambios naturales: colores, fondo, encuadre o detalles. Siempre ves proveedor y precio antes de confirmar; nada se crea ni se cobra sin tu aprobación.</p></article>
-      <article class="card"><h3>Videos listos para publicar</h3><p>Genera clips, anima imágenes, agrega o cambia textos y logos, adapta el formato para Reels o Stories y exporta el resultado con instrucciones simples como “hazlo vertical” o “cambia el logo”.</p></article>
-    </div>
-    <div class="win" style="max-width:650px;margin:26px auto 0">
-      <div class="win-bar"><span class="d"></span><span class="d"></span><span class="d"></span><span class="t">Vista previa · cotización antes de confirmar</span></div>
-      <div class="appr"><div class="appr-top"><span class="ic"><i data-lucide="image" width="18" height="18"></i></span><span><b>Modificar diseño · Formato vertical</b><span>Proveedor y precio exacto a la vista.</span></span></div><dl><div><dt>Proveedor</dt><dd>Visible antes de confirmar</dd></div><div><dt>Precio</dt><dd>Cotización previa</dd></div><div><dt>Estado</dt><dd><span class="risk">Esperando tu aprobación</span></dd></div></dl><div class="appr-acts"><span class="ok">Confirmar creación</span><span class="no">Cancelar</span></div></div>
-    </div>
-    </div>
-  </div>
-</section>
 
-<section class="sec" id="meta">
+<section class="sec alt" id="meta">
   <div class="wrap">
     <div class="head">
       <h2 class="head-mark"><span class="mk mk--meta"><img src="https://cdn.simpleicons.org/meta" alt="Meta" /></span>Arma y optimiza campañas en Meta Ads conversando</h2>
@@ -952,7 +936,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
 
 
 
-<section class="sec alt" id="memoria">
+<section class="sec" id="memoria">
   <div class="wrap">
     <div class="head center">
       <span class="eyebrow eyebrow--v">Memoria de negocio</span>
@@ -968,7 +952,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
   </div>
 </section>
 
-<section class="sec" id="aprobacion">
+<section class="sec alt" id="aprobacion">
   <div class="wrap">
     <div class="head center">
       <span class="eyebrow">Tú apruebas</span>
@@ -983,6 +967,43 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       <article class="card"><span class="aprob-ic"><i data-lucide="trash-2" width="20" height="20"></i></span><h3>Antes de borrar.</h3><p>Ningún archivo ni registro se elimina sin que lo confirmes.</p></article>
     </div>
     <p class="aprob-foot">El freno está en el código, no en una instrucción que la IA pueda ignorar.</p>
+  </div>
+</section>
+
+<section class="sec" id="capacidades">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Más demos</span>
+      <h2 class="head-mark head-mark--simple"><span class="mk"><i data-lucide="sparkles" width="22" height="22"></i></span>No necesitas saber de IA. TS lo hace fácil.</h2>
+      <p class="sub">Pide lo que necesitas en tus propias palabras — como hablar con alguien de tu equipo. TS organiza la información, prepara el trabajo y te lo deja listo para aprobar.</p>
+    </div>
+    <div class="dgrid">
+      <a class="dcard" href="/landing-b/demos/demo-resultados.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-resultados.html" title="No es un chat. Es trabajo terminado." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>No es un chat. Es trabajo terminado.</h3>
+        <span class="dcard-pill"><i data-lucide="file-check-2" width="13" height="13"></i>Trabajo terminado</span>
+      </a>
+      <a class="dcard" href="/landing-b/demos/demo-contexto.html">
+        <span class="dcard-win dcard-win--tall"><iframe src="/landing-b/demos/demo-contexto.html" title="Cada espacio de trabajo tiene su propio contexto." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Cada espacio sabe de lo suyo.</h3>
+        <span class="dcard-pill"><i data-lucide="globe" width="13" height="13"></i>Contexto</span>
+      </a>
+      <a class="dcard" href="/landing-b/demos/demo-pregunta-otro-espacio.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-pregunta-otro-espacio.html" title="Tus espacios se preguntan entre ellos." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Tus espacios se preguntan entre ellos.</h3>
+        <span class="dcard-pill"><i data-lucide="messages-square" width="13" height="13"></i>Pregunta a otro espacio</span>
+      </a>
+      <a class="dcard" href="/landing-b/demos/demo-varios-agentes.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-varios-agentes.html" title="La IA trabaja en varias tareas a la vez." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>La IA trabaja en varias tareas a la vez.</h3>
+        <span class="dcard-pill"><i data-lucide="users" width="13" height="13"></i>Multitarea</span>
+      </a>
+      <a class="dcard" href="/landing-b/demos/demo-mensajeria.html">
+        <span class="dcard-win"><iframe src="/landing-b/demos/demo-mensajeria.html" title="Empieza en tu computador. Sigue en WhatsApp y Telegram." loading="lazy" tabindex="-1" scrolling="no"></iframe><span class="dcard-try" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></span>
+        <h3>Empieza en tu computador. Sigue en WhatsApp y Telegram.</h3>
+        <span class="dcard-pill"><i data-lucide="message-circle" width="13" height="13"></i>Mensajería</span>
+      </a>
+    </div>
   </div>
 </section>
 
