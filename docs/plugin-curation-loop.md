@@ -61,6 +61,36 @@ Plugin runs follow `docs/integration-loop-two-pr-policy.md`: **landing PR first,
 
 ## Run log
 
+### 2026-12-21 — automated run, no focus input given
+
+**Shipped 1 Plugin**, pairing an already-published, `available` connector with an already-evaluated, `available` skill (eval evidence on disk: `docs/skills-evals/brand-voice.md` + `scripts/skills-eval/fixtures/brand-voice.json`), picked so the connector's documented asks feed the skill's actual steps (no invented capability):
+
+- **wordpress** (`marketing`) — WordPress connector (posts/pages over the WordPress REST API with an application password) + Brand Voice. The connector's canonical asks are literally the skill's artifact set: *"draft a short post announcing our new home-delivery service, friendly tone"*, *"Write a 300-word post … save it as a draft"*, *"Publish the draft about the holiday hours"* — and `brand-voice` is what turns "friendly tone" into the owner's actual voice (profile extracted from 3–5 real samples, applied to the post, drift lines flagged). Disclosed in the body: the voice profile comes from samples the owner pastes — the pack does not claim the agent reads the site's publishing history on its own; a draft stays a draft until the owner publishes (the desktop publish confirmation is the connector's own gate, not something the pack adds); the skill writes copy, not SEO/keyword/hosting work; it refuses to imitate a real person from material that person did not hand you.
+
+**The headline finding of this run: the strongest candidates are all claimed by open plugin PRs — no slug was re-shipped.** Frontmatter + a sweep of the open PRs (7 plugin PRs awaiting review) re-verified that these slugs already belong to someone, so writing them here would repeat the same-slug collision that hit `xero` (2026-08-02) and that the 2026-10-05 run documented:
+
+- **canva** + brand-guidelines — **claimed by open PR #584** (with #616 also carrying a canva pack). This run had drafted the pairing independently (the 2026-09-28/2026-10-19 blocker — `brand-guidelines` `catalogReady: false` — is indeed resolved), verified the mapping, wrote the files, and then **set them aside untouched** when the PR sweep surfaced #584 shipping the same product/skill pair. Same for **brevo** + brand-voice (claimed by #584) and **pipedrive** (#616, #599).
+- **holded** (#634, #648) and **facturapi** (#634, #685) — claimed. This run had re-evaluated the 2026-10-19 `holded` + `cobros-vencidos` deferral (the connector's documented surface now covers areas/profiles/canonical asks, though still no flat tool list) and also set it aside once the sweep showed #634/#648 shipping holded packs. The deferral note's evidence concern is now answerable from the connector's committed 2026-10-16 documentation — whoever resolves #634/#648 can cite it.
+- **quipu** (#599, #648, #685), **klaviyo** (#673), **wompi** (#673), **bird** (#665) — claimed.
+- **Action for the coordinator:** seven open plugin PRs (#584 #599 #616 #634 #648 #665 #673 #685) sit awaiting review with overlapping pairings (holded/facturapi/quipu each in two). Reviewing and merging them is worth more than another run this cycle.
+
+**Deferred / SKIP with fresh evidence (frontmatter re-verified 2026-12-21):**
+
+- **fintoc** — connector `available` (CL/MX) but no honest pairing: Billing invoices are create/finalize/void and the docs list paying invoices as dashboard-only, so `cobros-vencidos` has no invoice-reading + reminder surface to claim (same finding as #665).
+- **make** — automation hub; no skill teaches a specific Make workflow, and `zapier-automation-blueprint` names Zapier's own server — pairing it would be the overclaim precedent.
+- **typeform** — no skill produces a survey/form workflow (unchanged since 2026-10-19).
+- **calendly / zoom** — `meeting-notes` still `catalogReady: false`.
+- **intercom** — `email-drafter` still `soon` + `hidden`.
+- **qonto** — standing rejection (EU banking vs US/IRS-flavored tax skills); its natural skill (`flujo-de-caja`) is still unmerged (#586/#618).
+- **google-calendar** — no scheduling skill (unchanged).
+- Standing: `lifecycle-email`, `referral-program`, `notebooklm-source-architect` still `catalogReady: false`; connectors `alegra`, `conekta`, `factorial`, `shopify`, `whatsapp` still `soon` — no Plugin until the Connector Loop flips them.
+
+**Logos:** no new debt. `public/plugins/wordpress.svg` is a copy of the connector's committed mark (`public/connectors/wordpress.svg`), same as `airtable`/`higgsfield`/`ideogram`. The canva/holded logos written during the abandoned drafts were removed from the branch; no entry added to "Logos pendientes".
+
+Validation: `npm test -- --run src/lib/plugins.integrity.test.ts src/lib/plugins.test.ts src/lib/logoAssets.test.ts` (17/17 pass) + `tsc --noEmit` (clean).
+
+App PR: no aplica — la app consume el catálogo. The plugin reuses a shape the desktop already renders: `wordpress` is an npx+secret connector (like `square` in `seo-audit` / `facturapi` in #634/#685) with plain `connectorSlug` + `skillSlugs` composition the generic plugin renderer handles.
+
 ### 2026-10-19 — automated run, no focus input given
 
 **Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-evaluated, `available` skill, picked so the connector's verbatim tools feed the skill's actual steps (no invented capability):
