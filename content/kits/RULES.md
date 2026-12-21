@@ -342,6 +342,24 @@ Until these are present, keep the kit out of the published marketplace catalog.
 
 ## Loop run log
 
+### 2026-12-21 — Support Knowledge Base Kit; the longest-standing deferred candidate ships on its resolved connector; skip queue re-checked
+
+**Shipped (1 kit, EN/ES parity):**
+
+- `support-knowledge-base` (category: support) — `intercom` + `doc-coauthoring` + `internal-comms`. Scoped to the support-knowledge loop of an owner or support lead whose Intercom inbox answers the same questions every week: find the repeat in real conversations (`search_conversations`/`get_conversation`), turn the recurring question into a structured help-center article (Doc Co-authoring for a long-form doc a customer reads on their own — not a chat reply), publish/update it through the connector's article tools, and close the loop internally (`add_internal_note` + Internal Comms team brief). `intercom` is used by zero prior kits; this closes the Support kit deferred since 2026-08-02. The connector blocker resolved when intercom shipped its manifest (2026-10-14); this run resolves the skill-side blocker by **narrowing the promise** instead of stretching a skill: the kit never claims customer-facing reply drafting, which no whitelisted skill serves and the connector cannot do anyway (no reply tool — the connector card says so, and the kit's Limits repeat it). Distinct from every other kit: it is the only one anchored on the support inbox and its help center.
+
+**Evidence note (honest):** installability verified at catalog level — every `items[]` slug resolves to a published installable item (`intercom` has `status: available` + `manifest:` OAuth molde B and passed `smoke-remote-login` at its own ship time; both skills are on the 7-skill whitelist and catalog-ready), and `kitsIntegrity.test.ts` + the catalog route test pass on the PR branch. **Workflow smoke: not run live.** A real smoke needs a live Intercom workspace + browser OAuth, which an automated run cannot perform; the PR documents a full walkthrough (goal, installed items, prompt, expected behavior, gaps) at content level and flags it for JM's human review, which this file makes the publishing decision anyway. Same honest gap applies to the negative fit check: it is documented as a claim the kit explicitly does not make (reply drafting, ticket ops), not as a live scenario run.
+
+**Skip queue re-check (facts verified this run, all still blocked — no second kit forced):**
+
+- **Factorial HR / people-ops kit** — was this run's second-item candidate (no HR kit exists), but `factorial` ships as `status: soon` / `installableForAi: false` (login blocked by the RFC 8414 issuer mismatch documented on its card) → fails the "only published, installable pieces" gate. Revisit when the connector flips to `available`.
+- **Klaviyo retention kit** — unchanged: every skill that makes it coherent is outside the 7-skill whitelist.
+- **PayPal invoicing/collections kit** — `paypal` is installable and unused, but the kit reduces to connector + report drafting and overlaps `small-business-finance`'s artifact shape (same reasoning as the 2026-10-12 Siigo SKIP); the natural fit skill (`cobros-vencidos`) is outside the whitelist.
+- **Pipedrive sales kit** — relabel risk: reproduces `b2b-sales-pipeline`'s purpose (CRM pipeline + docs + comms) with another vendor.
+- **Brevo marketing kit** — campaign copy needs a short-copy skill; `doc-coauthoring` is long-form, the same stretch rejected in 2026-08-03 (support replies) and 2026-10-05 (Canva collateral).
+
+**App mirror:** not opened — per `docs/integration-loop-two-pr-policy.md` this kit needs no desktop code (standard connector + skill items the app already renders from `/api/marketplace/catalog`); opening a record-only mirror PR is exactly what the policy forbids. Landing body states `App PR: no aplica — la app consume el catálogo`.
+
 ### 2026-10-12 — Spend Review Kit; ramp unblocked after its connector landed; deferred queue re-checked
 
 **Shipped (1 kit, EN/ES parity):**
