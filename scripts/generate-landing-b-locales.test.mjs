@@ -41,7 +41,7 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector("#heroSubtitle")?.textContent).toContain("with built-in AI under your approval.");
     expect(document.querySelector(".hero-copy .eyebrow")?.textContent).toBe("TS for Business · macOS");
     expect(document.querySelector(".hero-plat")?.textContent).toContain("Nothing is published, sent, or spent without your OK");
-    expect(document.querySelector("#capacidades .eyebrow")?.textContent).toBe("No technical skills or complex prompts required");
+    expect(document.querySelector("#capacidades .eyebrow")?.textContent).toBe("More demos");
     expect(document.querySelector("#capacidades h2")?.textContent).toBe("You don't need to know AI. TS makes it easy.");
     expect(document.querySelector("#capacidades .sub")?.textContent).toContain("Ask for what you need in plain language");
     expect(document.querySelector(".final h2")?.textContent).toBe("You don't need to know AI to get started.");
@@ -91,7 +91,7 @@ describe("localized static Landing B artifacts", () => {
     }
   });
 
-  it("places benefit-led accounting below demos and above connectors with responsive card copy", () => {
+  it("places benefit-led accounting first, connectors after it and the demo grid near the end", () => {
     for (const locale of ["es", "en"]) {
       const document = documentFor(locale);
       const demos = document.querySelector("#capacidades");
@@ -102,11 +102,18 @@ describe("localized static Landing B artifacts", () => {
       const cardTitles = [...document.querySelectorAll("#contabilidad .accounting-cards > .card h3")].map((heading) => heading.textContent.trim());
       const accountingCopy = accounting?.textContent ?? "";
 
-      expect(demos?.compareDocumentPosition(accounting) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      expect(accounting?.compareDocumentPosition(demos) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      expect(integrations?.compareDocumentPosition(demos) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+      expect(demos?.compareDocumentPosition(document.querySelector("#precios")) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
       expect(accounting?.compareDocumentPosition(integrations) & document.defaultView.Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-      expect(sectionLinks.indexOf("#capacidades")).toBeLessThan(sectionLinks.indexOf("#contabilidad"));
+      expect(sectionLinks.indexOf("#contabilidad")).toBeLessThan(sectionLinks.indexOf("#firma"));
+      expect(sectionLinks.indexOf("#integraciones")).toBeLessThan(sectionLinks.indexOf("#capacidades"));
       expect(sectionLinks.indexOf("#contabilidad")).toBeLessThan(sectionLinks.indexOf("#integraciones"));
       expect(document.querySelector('#capacidades .dcard[data-demo-module]')).toBeNull();
+      expect(document.querySelector('#firma .feature-demo iframe')?.getAttribute("src")).toBe("/landing-b/demos/demo-firma.html");
+      expect(document.querySelectorAll("#firma .feature-cards > .card")).toHaveLength(3);
+      expect(document.querySelector('#capacidades .dcard[href*="demo-firma"]')).toBeNull();
+      expect(document.querySelectorAll("#capacidades .dcard")).toHaveLength(5);
       expect(cardTitles).toEqual(locale === "en"
         ? ["Get started in 5 minutes, without starting from scratch", "Get paid faster and never run out of stock", "Reconcile your bank accounts in one click, not hours", "Multi-company, multi-currency, 100% yours"]
         : ["Arranca en 5 minutos, sin empezar de cero", "Cobra más rápido y nunca te quedes sin stock", "Concilia tus bancos en un clic, no en horas", "Multi-empresa, multimoneda y 100% tuya"]);
@@ -222,7 +229,7 @@ describe("localized static Landing B artifacts", () => {
     expect(document.querySelector("#heroHeadlineLead")?.textContent).toBe("Tu suite empresarial con IA");
     expect(document.querySelector("#windows h2")?.textContent).toBe("Windows está en desarrollo activo.");
     expect(document.querySelector(".hero-copy .eyebrow")?.textContent).toBe("TS para empresas · macOS");
-    expect(document.querySelector("#capacidades .eyebrow")?.textContent).toBe("Sin conocimientos técnicos ni prompts complejos");
+    expect(document.querySelector("#capacidades .eyebrow")?.textContent).toBe("Más demos");
     expect(document.querySelector("#capacidades h2")?.textContent).toBe("No necesitas saber de IA. TS lo hace fácil.");
     expect(document.querySelector(".final h2")?.textContent).toBe("No necesitas saber de IA para empezar.");
     expect(document.querySelector(".final .wrap > p")?.textContent).toBe("Descarga TS, abre tu primer espacio y pídele algo en tus palabras.");
