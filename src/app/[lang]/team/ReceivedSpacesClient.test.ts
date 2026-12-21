@@ -14,10 +14,13 @@ describe("Team trial UI contract", () => {
     expect(source).not.toContain('useEffect(() => { void claimTrial()');
   });
 
-  it("renders the paid checkout entry only behind the paid rollout gate", () => {
-    expect(source).toContain("paidRosterEnabled ? <TeamPaidCheckoutCard lang={lang} onUnauthorized={markUnauthorized} onUnavailable={markUnavailable} />");
-    expect(source).toContain("Al terminar la prueba puedes contratar Team pagado desde esta página.");
-    expect(source).toContain("When the trial ends you can subscribe to paid Team from this page.");
+  it("keeps purchases app-only: no web checkout card, the trial copy points to Settings", () => {
+    expect(source).not.toContain("TeamPaidCheckoutCard");
+    expect(source).not.toContain("/api/team/checkout");
+    expect(source).toContain("Al terminar la prueba puedes contratar Team desde la app, en Ajustes → Plan.");
+    expect(source).toContain("When the trial ends you can subscribe to Team from the app, under Settings → Plan.");
+    expect(source).not.toContain("contratar Team pagado desde esta página");
+    expect(source).not.toContain("subscribe to paid Team from this page");
   });
 
   it("handles started, prior-claim/expired, and unauthorized responses without exposing identifiers", () => {

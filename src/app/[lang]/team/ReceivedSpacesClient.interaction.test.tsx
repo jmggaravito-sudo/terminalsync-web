@@ -105,7 +105,7 @@ describe("Team trial entry interaction", () => {
     expect(screen.queryByRole("heading", { name: "Private Team seat invitations" })).toBeNull();
   });
 
-  it("offers the paid checkout entry behind the paid rollout gate even without an active roster", async () => {
+  it("never offers a web purchase: with the paid gate on, the trial copy points to the app", async () => {
     authedFetch
       .mockResolvedValueOnce(response(200, { eligible: false, seat_limit: 1, source: null, expires_at: null }))
       .mockResolvedValueOnce(response(200, []))
@@ -115,9 +115,13 @@ describe("Team trial entry interaction", () => {
 
     render(createElement(ReceivedSpacesClient, { lang: "en", paidRosterEnabled: true }));
 
-    expect(await screen.findByRole("heading", { name: "Subscribe to paid Team" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Buy Team with Stripe" })).toBeTruthy();
-    expect(screen.getByLabelText("Total seats (including yours)")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Claim Team trial" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: "Subscribe to paid Team" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Buy Team with Stripe" })).toBeNull();
+    expect(screen.queryByLabelText("Total seats (including yours)")).toBeNull();
+    expect(screen.getByText(
+      "You may claim one 7-day (168-hour) trial. There is no automatic charge. When the trial ends you can subscribe to Team from the app, under Settings → Plan.",
+    )).toBeTruthy();
   });
 
   it("keeps the no-card trial claim available when an auxiliary list rejects at transport level", async () => {
