@@ -32,7 +32,7 @@ const OUTREACH_REPLY_WEBHOOK_URL = process.env.OUTREACH_REPLY_WEBHOOK_URL ?? "";
  * "Ver resultados" button so JM can click straight to the artifact
  * (instead of scrolling individual exec drill-downs to reconstruct).
  *
- * - `resultUrl` can be an internal Next route (e.g. `/admin/trends`)
+ * - `resultUrl` can be an internal Next route (e.g. `/admin/ops`)
  *   or an absolute URL (Sheets, GHL pipeline, etc.). Internal routes
  *   get the current `[lang]` prefix applied client-side.
  * - `resultLabel` is the button label. Keep it 2-3 words.
@@ -280,7 +280,7 @@ const WORKFLOW_META: Record<
   HlcheukdgF7x2vkz: {
     project: "NexFlowAI",
     description:
-      "Trend Hunter (Exploding Topics) — abandonado. Bloqueado por API de $1k/mo + extracción de cookies. Reemplazado por Trend Signals Daily.",
+      "Trend Hunter (Exploding Topics) — abandonado. Bloqueado por API de $1k/mo + extracción de cookies.",
     cadence: "deprecated",
   },
   Ht8Nym3P5L3w32hR: {
@@ -397,19 +397,6 @@ const WORKFLOW_META: Record<
   // just lead to a login-gated admin page (those pages exist because
   // they have approve/reject buttons that need auth, but the read-only
   // view is now inline on /admin/ops).
-  "2gbpZFPPlYMo6k3f": {
-    project: "TerminalSync",
-    description:
-      "Business + Agency Opportunity Radar — captura señales de empresarios, agencias, automatización, IA para negocios, pain points, competidores y hooks de contenido. Antes era tech/dev genérico; ahora debe servir para ventas y marketing de TerminalSync.",
-    cadence: "diario",
-    resultUrl: "/admin/trends",
-    resultLabel: "Ver radar",
-    operatorActions: [
-      { label: "Elegir señales útiles", href: "/admin/trends", note: "Separar ideas vendibles de ruido." },
-      { label: "Convertir en contenido", note: "Usar las mejores señales como hooks para LinkedIn, emails y demos." },
-      { label: "Actualizar oferta", note: "Si se repite un dolor, convertirlo en paquete o feature." },
-    ],
-  },
   "7ooGFm2XvT8SLdde": {
     project: "TerminalSync",
     description:
@@ -684,7 +671,6 @@ const OPS_LANDING_VISIBLE_WORKFLOW_IDS = new Set([
   // Core growth/outreach operating system for the current empresarios/agencias niche.
   "21DqwyeruJlFNqgW", // Sender · Influencer Emails/DMs
   "jINNqL72z9yNcKx6", // Tracker · Replies
-  "2gbpZFPPlYMo6k3f", // Trend Signals Daily
   "9sMs1ExYtue9ay1n", // Welcome Flow
   "i5Miq18SAdvaTnbK", // Feedback / sugerencias
   "bIQyZUPQOvmVXwj5", // Discovery/Ops Error Alert
@@ -739,7 +725,7 @@ interface OpsWorkflow {
   recent: { id: string; status: string; startedAt: string }[];
   /**
    * Live business-result snapshot for workflows that write into a known
-   * Supabase table (trend signals, discovery items, prospects, bundle
+   * Supabase table (discovery items, prospects, bundle
    * proposals). Rendered inline on the dashboard so JM can see WHAT the
    * flow produced (titles, dates, sources) without clicking through to
    * the dedicated admin page.
@@ -831,7 +817,7 @@ interface WorkflowResults {
  * - `timeField`: timestamp to use for "last 24h / 7d" counts + ordering
  * - `select`: comma-separated columns to fetch for the recent-items list
  * - `mapItem`: shapes a raw row into the dashboard's `ResultItem`
- * - `label`/`unit`: how the count is described to the user ("47 trends")
+ * - `label`/`unit`: how the count is described to the user ("47 leads")
  *
  * Keep this in sync with WORKFLOW_META — if a TerminalSync workflow
  * starts writing to a new table, both maps want an entry.
@@ -861,22 +847,6 @@ const WORKFLOW_RESULTS_SOURCE: Record<
     itemsLimit?: number;
   }
 > = {
-  // Trend Signals Daily → trend_signals
-  "2gbpZFPPlYMo6k3f": {
-    table: "trend_signals",
-    timeField: "captured_at",
-    select:
-      "title,source,source_url,source_subtype,signal_type,review_status,captured_at",
-    label: "Señales capturadas",
-    unit: "señales",
-    mapItem: (r) => ({
-      title: String(r.title ?? "(sin título)"),
-      subtitle: [r.source, r.source_subtype].filter(Boolean).join(" · ") || undefined,
-      url: r.source_url ? String(r.source_url) : undefined,
-      timestamp: String(r.captured_at ?? ""),
-      badge: r.review_status ? String(r.review_status) : undefined,
-    }),
-  },
   // Connectors & Skills Discovery → discovery_connectors
   "6LuNDI8Hs90WyiUO": {
     table: "discovery_connectors",
@@ -1127,7 +1097,6 @@ function projectFromName(name: string): string {
   if (/kelaya/i.test(name)) return "Kelaya";
   if (/selva/i.test(name)) return "Selva";
   if (/(terminalsync|tsync|sync.ai|outreach|discovery)/i.test(name)) return "TerminalSync";
-  if (/trend/i.test(name)) return "Trends";
   return "Other";
 }
 
