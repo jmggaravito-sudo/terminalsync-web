@@ -261,7 +261,7 @@ export function TrendsReview({ lang }: { lang: string }) {
               onClick={() => setDays(d)}
               className={`rounded-md px-2 py-1 ${
                 days === d
-                  ? "bg-[var(--color-accent)] text-white"
+                  ? "bg-[var(--color-accent-solid)] text-white"
                   : "bg-[var(--color-panel-2)]/60 text-[var(--color-fg-muted)] hover:bg-[var(--color-panel-2)]"
               }`}
             >
@@ -424,7 +424,7 @@ function TrendCard({
           <button
             onClick={() => onTransition("promote")}
             disabled={busy}
-            className="h-10 rounded-xl text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] disabled:opacity-50 text-[12px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
+            className="h-10 rounded-xl text-white bg-[var(--color-accent-solid)] hover:bg-[var(--color-accent-solid-hover)] disabled:opacity-50 text-[12px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <TrendingUp size={12} />
             {busy ? "…" : t.promote}
@@ -629,9 +629,9 @@ function InsightBox({
 
 function MetricCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-3">
-      <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-emerald-100/70">{label}</p>
-      <p className="mt-1 text-[20px] font-semibold text-white">{value}</p>
+    <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel)] p-3">
+      <p className="text-[11px] font-mono uppercase tracking-[0.12em] text-[var(--color-fg-muted)]">{label}</p>
+      <p className="mt-1 text-[20px] font-semibold text-[var(--color-fg-strong)]">{value}</p>
     </div>
   );
 }
@@ -650,7 +650,7 @@ function FilterChip({
       onClick={onClick}
       className={`rounded-full px-3 py-1 text-[12px] font-medium transition-colors inline-flex items-center ${
         active
-          ? "bg-[var(--color-accent)] text-white"
+          ? "bg-[var(--color-accent-solid)] text-white"
           : "bg-[var(--color-panel-2)]/60 text-[var(--color-fg-muted)] hover:bg-[var(--color-panel-2)]"
       }`}
     >

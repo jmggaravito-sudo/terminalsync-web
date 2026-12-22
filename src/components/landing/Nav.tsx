@@ -21,7 +21,7 @@ interface Props {
 // Download CTA stays as the primary action across the site.
 function isMarketplaceContext(pathname: string | null): boolean {
   if (!pathname) return false;
-  return /^\/(es|en)\/(marketplace|admin|publishers|connectors|skills|cli-tools)(\/|$)/.test(pathname);
+  return /^\/(es|en)\/(marketplace|publishers|connectors|skills|cli-tools)(\/|$)/.test(pathname);
 }
 
 function isLandingBContentRoute(pathname: string | null): boolean {
@@ -35,6 +35,9 @@ export function Nav({ dict, lang }: Props) {
   const pathname = usePathname();
   const marketplace = isMarketplaceContext(pathname);
   const [open, setOpen] = useState(false);
+
+  // The admin renders its own header and sidebar (AdminShell).
+  if (pathname && /^\/(es|en)\/admin(\/|$)/.test(pathname)) return null;
 
   // Landing B owns the public chrome on its homepage and its linked content
   // pages. Keep the older navigation for unrelated application/marketplace routes.

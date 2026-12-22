@@ -551,7 +551,7 @@ function LoopCard({
           disabled={
             dispatching || disabled || (loop.requiresFocus === true && !focus.trim()) || (loop.requiresCountry === true && !country)
           }
-          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--color-accent)] px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-45"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[var(--color-accent-solid)] px-4 py-2 text-[13px] font-semibold text-white disabled:opacity-45"
         >
           {dispatching ? (
             <Loader2 size={14} className="animate-spin" />

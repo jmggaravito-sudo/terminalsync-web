@@ -7,7 +7,7 @@ interface Metrics {
   generatedAt: string;
   outreach: { target: number; sent: number | null; replied: number | null; responseRate: number | null };
   signups: { total: number | null; last7d: number | null; last30d: number | null; daily: { day: string; count: number }[] | null };
-  revenue: { activeSubscriptions: number | null; mrr: number | null; trialConversionPct: number | null };
+  revenue: { paidSubscriptions: number | null; compAccounts: number | null };
   welcomeFlow: { fired: number | null; failed: number | null };
   aiSelection: AiSelection | null;
   warnings: string[];
@@ -79,7 +79,7 @@ export function LaunchMetricsClient({ lang }: { lang: string }) {
         <header className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-[26px] font-semibold tracking-tight text-[var(--color-fg-strong)]">
-              {isEs ? "Launch Metrics" : "Launch Metrics"}
+              {isEs ? "Métricas" : "Metrics"}
             </h1>
             <p className="text-[13px] text-[var(--color-fg-muted)] mt-1">
               {data
@@ -114,7 +114,7 @@ export function LaunchMetricsClient({ lang }: { lang: string }) {
             ) : null}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <Card title={isEs ? "Outreach enviados" : "Outreach sent"}
+              <Card title={isEs ? "Mensajes enviados" : "Outreach sent"}
                 value={data.outreach.sent}
                 sub={`/ ${data.outreach.target} ${isEs ? "objetivo" : "target"}`}
               />
@@ -124,34 +124,32 @@ export function LaunchMetricsClient({ lang }: { lang: string }) {
                   ? `${(data.outreach.responseRate * 100).toFixed(1)}% ${isEs ? "tasa de respuesta" : "response rate"}`
                   : isEs ? "sin envíos aún" : "no sends yet"}
               />
-              <Card title={isEs ? "Welcome emails" : "Welcome emails"}
+              <Card title={isEs ? "Correos de bienvenida" : "Welcome emails"}
                 value={data.welcomeFlow.fired}
                 sub={data.welcomeFlow.failed != null && data.welcomeFlow.failed > 0
                   ? `${data.welcomeFlow.failed} ${isEs ? "fallidos" : "failed"}`
                   : isEs ? "sin fallos (30d)" : "no failures (30d)"}
                 tone={(data.welcomeFlow.failed ?? 0) > 0 ? "warn" : "ok"}
               />
-              <Card title={isEs ? "Signups totales" : "Total signups"}
+              <Card title={isEs ? "Registros totales" : "Total signups"}
                 value={data.signups.total}
                 sub={`+${data.signups.last7d ?? 0} ${isEs ? "últimos 7d" : "last 7d"}`}
               />
-              <Card title={isEs ? "Subscripciones activas" : "Active subs"}
-                value={data.revenue.activeSubscriptions}
-                sub={data.revenue.trialConversionPct != null
-                  ? `${data.revenue.trialConversionPct}% ${isEs ? "conversión trial" : "trial conv"}`
-                  : ""}
-              />
-              <Card title="MRR"
-                value={data.revenue.mrr != null ? `$${data.revenue.mrr.toLocaleString()}` : null}
-                sub=""
+              <Card title={isEs ? "Suscripciones pagas" : "Paid subscriptions"}
+                value={data.revenue.paidSubscriptions}
+                sub={isEs ? "Pro y Max activas" : "active Pro and Max"}
                 accent
+              />
+              <Card title={isEs ? "Cuentas de cortesía" : "Comp accounts"}
+                value={data.revenue.compAccounts}
+                sub={isEs ? "activas, sin pago" : "active, not paying"}
               />
             </div>
 
             {data.signups.daily ? (
               <section className="mt-10">
                 <h2 className="text-[14px] font-mono uppercase tracking-[0.14em] text-[var(--color-fg-muted)] mb-4">
-                  {isEs ? "Signups diarios — 30 días" : "Daily signups — last 30 days"}
+                  {isEs ? "Registros por día, últimos 30 días" : "Daily signups — last 30 days"}
                 </h2>
                 <SparkBars data={data.signups.daily} />
               </section>

@@ -31,7 +31,7 @@ export function FeedbackInbox({ lang }: { lang: string }) {
   if (!data) return <AdminDataNotice error={error} isEs={isEs} />;
 
   return (
-    <main className="admin-ops-readable-buttons min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)]">
+    <main className="min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)]">
       <section className="mx-auto max-w-5xl px-4 sm:px-6 pt-12 sm:pt-16 pb-16">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -48,8 +48,8 @@ export function FeedbackInbox({ lang }: { lang: string }) {
             </p>
           </div>
           <Link
-            href={`/${lang}/admin/ops`}
-            className="admin-ops-nav-button inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors"
+            href={`/${lang}/admin/automatizaciones`}
+            className="border-[var(--color-border-strong)] bg-[var(--color-panel)] inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors"
           >
             ← {isEs ? "Volver a flujos" : "Back to flows"}
           </Link>

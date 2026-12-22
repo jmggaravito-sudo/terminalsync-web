@@ -149,7 +149,7 @@ export function MercadoPagoSetupClient({ lang }: { lang: string }) {
           <button
             onClick={createPlans}
             disabled={busy}
-            className="rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
+            className="rounded-xl bg-[var(--color-accent-solid)] px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
           >
             {busy ? (isEs ? "Creando…" : "Creating…") : isEs ? "Crear planes" : "Create plans"}
           </button>

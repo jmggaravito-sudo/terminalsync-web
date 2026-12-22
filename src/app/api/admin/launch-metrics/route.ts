@@ -67,9 +67,8 @@ interface MetricsPayload {
     daily: { day: string; count: number }[] | null;
   };
   revenue: {
-    activeSubscriptions: number | null;
-    mrr: number | null;
-    trialConversionPct: number | null;
+    paidSubscriptions: number | null;
+    compAccounts: number | null;
   };
   welcomeFlow: {
     fired: number | null;
@@ -90,7 +89,7 @@ export async function GET(req: Request) {
     generatedAt: new Date().toISOString(),
     outreach: { target: OUTREACH_TARGET, sent: null, replied: null, responseRate: null },
     signups: { total: null, last7d: null, last30d: null, daily: null },
-    revenue: { activeSubscriptions: null, mrr: null, trialConversionPct: null },
+    revenue: { paidSubscriptions: null, compAccounts: null },
     welcomeFlow: { fired: null, failed: null },
     aiSelection: null,
     warnings,
@@ -157,32 +156,27 @@ async function fetchSupabase(warnings: string[]) {
     }
     const daily = Array.from(dailyMap, ([day, count]) => ({ day, count }));
 
-    // Subscriptions — table from the Stripe webhook (`subscriptions` per
-    // .env.example notes). Schema we expect: { user_id, status, plan, price_cents, created_at }.
-    let activeSubscriptions: number | null = null;
-    let mrr: number | null = null;
-    let trialConversionPct: number | null = null;
+    // Comp accounts share the `subscriptions` table under the "comp" customer
+    // id. Keep them apart so the paid count is only real customers.
+    let paidSubscriptions: number | null = null;
+    let compAccounts: number | null = null;
     try {
       const { data: subs, error: se } = await admin
         .from("subscriptions")
-        .select("status,price_cents,plan,created_at")
-        .in("status", ["active", "trialing", "past_due"]);
+        .select("stripe_customer_id,provider_customer_id")
+        .eq("status", "active")
+        .neq("plan", "free");
       if (se) throw se;
-      const active = (subs || []).filter((s) => s.status === "active");
-      activeSubscriptions = active.length;
-      mrr = +(active.reduce((sum, s) => sum + (s.price_cents || 0), 0) / 100).toFixed(2);
-      const trialing = (subs || []).filter((s) => s.status === "trialing").length;
-      const totalTrialing = active.length + trialing;
-      trialConversionPct = totalTrialing > 0
-        ? +((active.length / totalTrialing) * 100).toFixed(1)
-        : null;
+      const comps = (subs || []).filter((s) => s.stripe_customer_id === "comp" || s.provider_customer_id === "comp");
+      compAccounts = comps.length;
+      paidSubscriptions = (subs || []).length - comps.length;
     } catch (e) {
       warnings.push(`subscriptions table unavailable: ${errMsg(e)}`);
     }
 
     return {
       signups: { total, last7d, last30d, daily },
-      revenue: { activeSubscriptions, mrr, trialConversionPct },
+      revenue: { paidSubscriptions, compAccounts },
     };
   } catch (e) {
     warnings.push(`supabase: ${errMsg(e)}`);

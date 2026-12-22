@@ -415,10 +415,10 @@ const WORKFLOW_META: Record<
     description:
       "CRM/Radar de Influencers YT+X para agencias — busca creators que hablan a dueños de agencias, los filtra con IA y guarda los buenos en Supabase (agency_influencers). Este flujo NO envía correos ni DMs: su trabajo es capturar, priorizar y alimentar el seguimiento.",
     cadence: "diario 9am COL",
-    resultUrl: "/admin/ops/outreach",
+    resultUrl: "/admin/ops",
     resultLabel: "Aprobar leads",
     operatorActions: [
-      { label: "Aprobar o rechazar leads", href: "/admin/ops/outreach", note: "Los Pending significan falta revisión humana." },
+      { label: "Aprobar o rechazar leads", href: "/admin/ops", note: "Los Pending significan falta revisión humana." },
       { label: "Abrir perfil/canal", note: "Confirmar que sí hablan a agencias o empresarios." },
       { label: "Escoger contacto", note: "Priorizar DM si hay IG/X/LinkedIn; email si el perfil lo trae." },
       { label: "Editar mensaje", note: "Personalizar antes de cualquier envío." },
@@ -435,10 +435,10 @@ const WORKFLOW_META: Record<
     description:
       "Re-enrich Influencers DB — segunda pieza del seguimiento: vuelve sobre los influencers capturados y refresca emails, perfiles y datos de contacto para que el CRM no se quede viejo.",
     cadence: "cada 6 horas",
-    resultUrl: "/admin/ops/outreach",
+    resultUrl: "/admin/ops",
     resultLabel: "Ver CRM",
     operatorActions: [
-      { label: "Revisar leads sin contacto", href: "/admin/ops/outreach", note: "Buscar perfiles buenos que todavía no tienen email/DM usable." },
+      { label: "Revisar leads sin contacto", href: "/admin/ops", note: "Buscar perfiles buenos que todavía no tienen email/DM usable." },
       { label: "Actualizar canal preferido", note: "Si aparece nuevo IG/X/LinkedIn, usarlo para outreach." },
       { label: "Re-ejecutar solo si falta data", note: "No es para enviar; solo enriquece información." },
     ],
@@ -511,10 +511,10 @@ const WORKFLOW_META: Record<
       ? "Tracker · Replies — SÍ lo necesitamos: es el puente cuando alguien responde. Debe clasificar la respuesta, crear/actualizar contacto en GHL, mover pipeline, avisarte por Telegram y preparar análisis IA para que sepas qué contestar."
       : "Tracker · Replies — SÍ lo necesitamos, pero todavía falta conectar el webhook OUTREACH_REPLY_WEBHOOK_URL. Sin eso, marcar 'Respondió' queda en Supabase/local y NO empuja todavía a GHL/Telegram/IA.",
     cadence: "cuando llega una respuesta",
-    resultUrl: "/admin/ops/outreach",
+    resultUrl: "/admin/ops",
     resultLabel: "Ver cola",
     operatorActions: [
-      { label: "Ver respuestas", href: "/admin/ops/outreach", note: "Revisar quién respondió y qué intención tiene." },
+      { label: "Ver respuestas", href: "/admin/ops", note: "Revisar quién respondió y qué intención tiene." },
       { label: "Conectar GHL + Telegram", note: "Si falta webhook, la respuesta no entra al pipeline ni alerta completa." },
       { label: "Usar análisis IA", note: "Preparar siguiente respuesta sin inventar ni perder contexto." },
     ],
@@ -530,11 +530,11 @@ const WORKFLOW_META: Record<
     description:
       "Sender · Influencer Emails/DMs (PAUSED) — SÍ lo necesitamos, pero pausado a propósito. Es la pieza que enviará emails/DMs usando plantillas editables y registrará contacto; no debe mezclarse con la captura ni con replies.",
     cadence: "pausado hasta launch",
-    resultUrl: "/admin/ops/outreach",
+    resultUrl: "/admin/ops",
     resultLabel: "Ver cola",
     operatorActions: [
       { label: "Mantener pausado", note: "No enviar masivo hasta aprobar leads, templates y canales." },
-      { label: "Revisar plantillas", href: "/admin/ops/outreach", note: "Mensajes deben ser personalizados por segmento." },
+      { label: "Revisar plantillas", href: "/admin/ops", note: "Mensajes deben ser personalizados por segmento." },
       { label: "Smoke con 1 lead", note: "Primero prueba controlada; después se activa automatización." },
       { label: "Registrar enviado", note: "Después del smoke debe quedar historial para seguimiento." },
     ],
@@ -556,7 +556,6 @@ const WORKFLOW_META: Record<
     description:
       "Bundle Curator — SÍ puede servir, pero como research de oferta: propone paquetes por persona/dolor para vender mejor a empresarios/agencias. No es lead gen ni seguimiento.",
     cadence: "diario",
-    resultUrl: "/admin-bypass/bundles/proposals",
     resultLabel: "Ver ideas",
   },
   bIQyZUPQOvmVXwj5: {
@@ -566,7 +565,7 @@ const WORKFLOW_META: Record<
     cadence: "cuando algo falla",
     operatorActions: [
       { label: "Revisar error rojo", note: "Ver qué flujo falló y desde qué nodo." },
-      { label: "Abrir Auto-Reparación", href: "/admin/ops?tab=repair", note: "Usar el panel inferior de Ops si el error es repetido." },
+      { label: "Abrir Auto-Reparación", href: "/admin/automatizaciones?tab=repair", note: "Usar el panel inferior de Ops si el error es repetido." },
       { label: "Decidir si es crítico", note: "Si afecta captura/sender/replies, arreglar antes de seguir." },
     ],
   },
