@@ -1,6 +1,7 @@
 export const BUSINESS_LEAD_STATUSES = [
   "nuevo",
   "contactado",
+  "respondio",
   "agendado",
   "cliente",
   "descartado",

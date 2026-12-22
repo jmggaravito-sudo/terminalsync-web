@@ -5,9 +5,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
 import type { Lead, OpStatus, ReviewStatus } from "@/lib/outreach/types";
 import { bogotaDay, PAGE_SIZE, PROSPECT_SOURCES, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
+import type { ProspectContact } from "@/lib/prospects/contacts";
 import { parseTregNote } from "@/lib/prospects/tregNote";
 import type { ProspectsSummary } from "@/lib/prospects/summary";
 import { authedFetch } from "@/lib/supabase/browser";
+import { contactSummary, type RecordContact } from "./ContactLog";
 import { CompanyDetail } from "./CompanyDetail";
 import { CreatorDetail } from "./CreatorDetail";
 import { buttonCls, inputCls, Tag } from "./ui";
@@ -16,6 +18,7 @@ type Prospect = Lead | BusinessLead;
 
 interface ListResponse {
   items: Prospect[];
+  contacts: ProspectContact[];
   total: number;
   counts: Record<string, number>;
   lead: Prospect | null;
@@ -115,18 +118,29 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
     setSaving(true);
     setError(null);
     try {
-      const res = await readJson<{ replyBridge?: { status: string } }>(await authedFetch(url, { method: "POST", body: JSON.stringify(body) }));
-      await loadList();
+      const res = await readJson<{ replyBridge?: { status: string }; status?: string }>(await authedFetch(url, { method: "POST", body: JSON.stringify(body) }));
+      // A new contact can move the prospect to another tab: follow it there.
+      if (res.status && res.status !== status) setParams({ status: res.status, lead: String(body.id) });
+      else await loadList();
+      loadSummary();
       if (res.replyBridge?.status === "not_configured") {
         setError(isEs ? "Quedó guardado aquí. No se avisó a GHL ni a Telegram porque falta configurar ese enlace." : "Saved here. GHL and Telegram were not notified because that link is not set up.");
       }
     } catch (e) {
-      setError(`${isEs ? "No se pudo guardar" : "Could not save"}: ${e instanceof Error ? e.message : "Error"}`);
+      const reason = e instanceof Error ? e.message : "Error";
       await loadList();
+      setError(
+        reason === "already_recorded"
+          ? isEs ? "Ese mismo mensaje ya está registrado para este prospecto." : "That same message is already recorded for this prospect."
+          : `${isEs ? "No se pudo guardar" : "Could not save"}: ${reason}`,
+      );
     } finally {
       setSaving(false);
     }
   }
+
+  const contactsOf = (id: Prospect["id"]) => list?.contacts.filter((c) => c.prospect_id === String(id)) ?? [];
+  const record: RecordContact = (contact) => selected && void save("/api/admin/prospects/contacts", { tab, id: selected.id, ...contact });
 
   const info = summary?.[tab];
   const run = info?.days.find((d) => d.day === day);
@@ -242,7 +256,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   onClick={() => setSelected(item)}
                   className={`block w-full px-5 py-3.5 text-left transition-colors ${selected?.id === item.id ? "bg-[var(--color-accent-glow)]" : "hover:bg-[var(--color-panel-2)]"}`}
                 >
-                  <Row item={item} tab={tab} isEs={isEs} />
+                  <Row item={item} tab={tab} isEs={isEs} contacts={contactsOf(item.id)} />
                 </button>
               </li>
             ))}
@@ -267,7 +281,9 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   isEs={isEs}
                   saving={saving}
                   onReview={(review: ReviewStatus) => void save("/api/outreach/review", { id: selected.id, status: review })}
-                  onStatus={(next: OpStatus, message) => void save("/api/outreach/update", { id: selected.id, op_status: next, op_last_message: message })}
+                  onStatus={(next: OpStatus) => void save("/api/outreach/update", { id: selected.id, op_status: next })}
+                  contacts={contactsOf(selected.id)}
+                  onRecord={record}
                 />
               ) : (
                 <CompanyDetail
@@ -276,6 +292,8 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   isEs={isEs}
                   saving={saving}
                   onSave={(next: BusinessLeadStatus, notes) => void save("/api/business-leads/update", { id: selected.id, status: next, notes })}
+                  contacts={contactsOf(selected.id)}
+                  onRecord={record}
                 />
               )}
             </>
@@ -303,7 +321,7 @@ function DayChip({ active, onClick, children }: { active: boolean; onClick: () =
   );
 }
 
-function Row({ item, tab, isEs }: { item: Prospect; tab: ProspectTab; isEs: boolean }) {
+function Row({ item, tab, isEs, contacts }: { item: Prospect; tab: ProspectTab; isEs: boolean; contacts: ProspectContact[] }) {
   const found = item.discovered_at
     ? new Date(item.discovered_at).toLocaleDateString(isEs ? "es-CO" : "en-US", { day: "numeric", month: "short", timeZone: "America/Bogota" })
     : "";
@@ -324,6 +342,7 @@ function Row({ item, tab, isEs }: { item: Prospect; tab: ProspectTab; isEs: bool
         {item.source_keyword && <Tag>{item.source_keyword}</Tag>}
         <span className="text-[12px] text-[var(--color-fg-muted)]">{found}</span>
       </span>
+      <span className={`mt-1.5 block text-[12px] ${contacts[0]?.direction === "respuesta" ? "font-semibold text-emerald-400" : "text-[var(--color-fg-muted)]"}`}>{contactSummary(contacts, isEs)}</span>
     </>
   );
 }

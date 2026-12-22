@@ -3,6 +3,8 @@
 import { useState } from "react";
 import type { Lead, OpStatus, ReviewStatus } from "@/lib/outreach/types";
 import { OUTREACH_TEMPLATES, recommendedTemplateId, renderOutreachTemplate, templateLang } from "@/lib/outreach/templates";
+import { suggestChannel, type ProspectContact } from "@/lib/prospects/contacts";
+import { contactSummary, ContactLog, SentForm, type RecordContact } from "./ContactLog";
 import { buttonCls, Fact, inputCls, SafeLink, Tag } from "./ui";
 
 function initialMessage(lead: Lead): string {
@@ -19,18 +21,22 @@ export function CreatorDetail({
   saving,
   onReview,
   onStatus,
+  contacts,
+  onRecord,
 }: {
   lead: Lead;
   isEs: boolean;
   saving: boolean;
   onReview: (status: ReviewStatus) => void;
-  onStatus: (status: OpStatus, message?: string) => void;
+  onStatus: (status: OpStatus) => void;
+  contacts: ProspectContact[];
+  onRecord: RecordContact;
 }) {
   const [message, setMessage] = useState(() => initialMessage(lead));
   const [copied, setCopied] = useState(false);
   const approved = lead.status === "qualified";
   const templates = OUTREACH_TEMPLATES.filter((t) => t.lang === templateLang(lead.language));
-  const contacts = [
+  const links = [
     { label: "Instagram", href: handleUrl("https://instagram.com/", lead.instagram_handle) },
     { label: "X", href: handleUrl("https://x.com/", lead.twitter_handle) },
     { label: "TikTok", href: handleUrl("https://tiktok.com/@", lead.tiktok_handle) },
@@ -59,16 +65,18 @@ export function CreatorDetail({
         {lead.niche && <Tag>{lead.niche}</Tag>}
       </div>
 
+      <p className="mt-3 rounded-lg bg-[var(--color-panel-2)] px-3 py-2 text-[13px] font-medium">{contactSummary(contacts, isEs)}</p>
+
       <dl className="mt-4">
         <Fact label={isEs ? "Búsqueda" : "Search"}>{lead.source_keyword || "—"}</Fact>
         <Fact label={isEs ? "Perfil" : "Profile"}>
           <SafeLink href={lead.profile_url || lead.source_url}>{isEs ? "Abrir" : "Open"}</SafeLink>
         </Fact>
         <Fact label="Email">{lead.email || "—"}</Fact>
-        {contacts.length > 0 && (
+        {links.length > 0 && (
           <Fact label={isEs ? "Contacto" : "Contact"}>
             <span className="inline-flex flex-wrap justify-end gap-x-3">
-              {contacts.map((c) => (
+              {links.map((c) => (
                 <SafeLink key={c.label} href={c.href}>{c.label}</SafeLink>
               ))}
             </span>
@@ -108,16 +116,6 @@ export function CreatorDetail({
         <button type="button" className={buttonCls(approved ? "primary" : "plain")} onClick={() => void copy()}>
           {copied ? (isEs ? "Copiado" : "Copied") : isEs ? "Copiar mensaje" : "Copy message"}
         </button>
-        {lead.op_status === "pendiente" && (
-          <button type="button" className={buttonCls()} disabled={saving || !approved} title={approved ? undefined : isEs ? "Apruébalo primero" : "Approve it first"} onClick={() => onStatus("enviado", message)}>
-            {isEs ? "Marcar enviado" : "Mark as sent"}
-          </button>
-        )}
-        {lead.op_status === "enviado" && (
-          <button type="button" className={buttonCls()} disabled={saving} onClick={() => onStatus("respondio")}>
-            {isEs ? "Respondió" : "Replied"}
-          </button>
-        )}
         {lead.op_status === "descartado" ? (
           <button type="button" className={buttonCls()} disabled={saving} onClick={() => onStatus("pendiente")}>
             {isEs ? "Recuperar" : "Restore"}
@@ -128,6 +126,15 @@ export function CreatorDetail({
           </button>
         )}
       </div>
+      <SentForm
+        message={message}
+        suggested={contacts[0]?.channel ?? suggestChannel(lead.source_url ?? lead.profile_url, lead.platform)}
+        isEs={isEs}
+        disabled={saving || !approved}
+        hint={approved ? undefined : isEs ? "Aprueba al creador antes de marcarlo como enviado." : "Approve the creator before marking it as sent."}
+        onRecord={onRecord}
+      />
+      <ContactLog contacts={contacts} isEs={isEs} saving={saving} onRecord={onRecord} />
     </>
   );
 }

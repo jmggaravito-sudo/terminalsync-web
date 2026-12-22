@@ -50,9 +50,20 @@ export async function GET(req: Request) {
   const leadId = params.get("lead");
   const lead = leadId ? await sb.from(source.table).select("*").eq("id", leadId).maybeSingle() : null;
 
+  const rows = (items.data ?? []) as unknown as { id: string | number }[];
+  const ids = [...rows.map((row) => String(row.id)), ...(leadId ? [leadId] : [])];
+  const contacts = await sb
+    .from("prospect_contacts")
+    .select("id,prospect_id,direction,channel,message,recorded_by,happened_at")
+    .eq("prospect_type", tab)
+    .in("prospect_id", ids)
+    .order("happened_at", { ascending: false });
+  if (contacts.error) return fail(contacts.error.message, 500);
+
   return NextResponse.json(
     {
-      items: items.data ?? [],
+      items: rows,
+      contacts: contacts.data ?? [],
       total: items.count ?? 0,
       counts: Object.fromEntries(source.statuses.map((s, i) => [s, counts[i].count ?? 0])),
       lead: lead?.data ?? null,

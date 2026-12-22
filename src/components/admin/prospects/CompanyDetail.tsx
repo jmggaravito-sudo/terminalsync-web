@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { genericMessage, messageLang, type MessageLang } from "@/lib/businessLeads/templates";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
+import { suggestChannel, type ProspectContact } from "@/lib/prospects/contacts";
 import { parseTregNote } from "@/lib/prospects/tregNote";
+import { contactSummary, ContactLog, SentForm, type RecordContact } from "./ContactLog";
 import { buttonCls, Fact, inputCls, SafeLink, Tag } from "./ui";
 
 /** The cron stores the post it found in `google_maps_url`, so name the link
@@ -21,11 +23,15 @@ export function CompanyDetail({
   isEs,
   saving,
   onSave,
+  contacts,
+  onRecord,
 }: {
   lead: BusinessLead;
   isEs: boolean;
   saving: boolean;
   onSave: (status: BusinessLeadStatus, notes: string) => void;
+  contacts: ProspectContact[];
+  onRecord: RecordContact;
 }) {
   const note = parseTregNote(lead.notes);
   const messageIn = (l: MessageLang) => note[l] ?? genericMessage(lead.name, l);
@@ -35,7 +41,6 @@ export function CompanyDetail({
   const [copied, setCopied] = useState(false);
   const phone = lead.phone_e164?.replace(/\D/g, "");
   const next: { status: BusinessLeadStatus; label: string }[] = [
-    { status: "contactado", label: isEs ? "Contactado" : "Contacted" },
     { status: "agendado", label: isEs ? "Agendado" : "Booked" },
     { status: "cliente", label: isEs ? "Ya es cliente" : "Now a customer" },
   ];
@@ -54,6 +59,8 @@ export function CompanyDetail({
         {lead.niche && <Tag>{lead.niche}</Tag>}
         {lead.rating != null && <Tag>★ {lead.rating} ({lead.reviews_count ?? 0})</Tag>}
       </div>
+
+      <p className="mt-3 rounded-lg bg-[var(--color-panel-2)] px-3 py-2 text-[13px] font-medium">{contactSummary(contacts, isEs)}</p>
 
       <dl className="mt-4">
         <Fact label={isEs ? "Búsqueda" : "Search"}>{lead.source_keyword || "—"}</Fact>
@@ -114,7 +121,9 @@ export function CompanyDetail({
           </a>
         )}
       </div>
-      <div className="mt-3 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-3">
+      <SentForm message={message} suggested={contacts[0]?.channel ?? suggestChannel(lead.google_maps_url)} isEs={isEs} disabled={saving} onRecord={onRecord} />
+      <ContactLog contacts={contacts} isEs={isEs} saving={saving} onRecord={onRecord} />
+      <div className="mt-6 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-3">
         {next.filter((n) => n.status !== lead.status).map((n) => (
           <button key={n.status} type="button" className={buttonCls()} disabled={saving} onClick={() => onSave(n.status, notes)}>{n.label}</button>
         ))}
