@@ -28,23 +28,6 @@ export function contactSummary(contacts: ProspectContact[], isEs: boolean, now =
 
 export type RecordContact = (contact: { direction: Direction; channel: Channel; message: string }) => void;
 
-/** Marks the message above as sent on a channel. */
-export function SentForm({ message, suggested, isEs, disabled, hint, onRecord }: { message: string; suggested: Channel; isEs: boolean; disabled: boolean; hint?: string; onRecord: RecordContact }) {
-  const [channel, setChannel] = useState<Channel>(suggested);
-  return (
-    <div className="mt-4 border-t border-[var(--color-border)] pt-4">
-      <label htmlFor="sent-channel" className="block text-[13px] font-medium">{isEs ? "¿Por dónde lo enviaste?" : "Where did you send it?"}</label>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <ChannelSelect id="sent-channel" value={channel} onChange={setChannel} isEs={isEs} />
-        <button type="button" className={buttonCls()} disabled={disabled || !message.trim()} onClick={() => onRecord({ direction: "enviado", channel, message })}>
-          {isEs ? "Marcar enviado" : "Mark as sent"}
-        </button>
-      </div>
-      {hint && <p className="mt-1.5 text-[12px] text-[var(--color-fg-muted)]">{hint}</p>}
-    </div>
-  );
-}
-
 export function ContactLog({ contacts, isEs, saving, onRecord }: { contacts: ProspectContact[]; isEs: boolean; saving: boolean; onRecord: RecordContact }) {
   const [text, setText] = useState("");
   const [channel, setChannel] = useState<Channel>(contacts[0]?.channel ?? "facebook_dm");
@@ -83,7 +66,7 @@ export function ContactLog({ contacts, isEs, saving, onRecord }: { contacts: Pro
   );
 }
 
-function ChannelSelect({ id, value, onChange, isEs }: { id: string; value: Channel; onChange: (channel: Channel) => void; isEs: boolean }) {
+export function ChannelSelect({ id, value, onChange, isEs }: { id: string; value: Channel; onChange: (channel: Channel) => void; isEs: boolean }) {
   return (
     <select id={id} aria-label={isEs ? "Canal" : "Channel"} className={inputCls} value={value} onChange={(e) => onChange(e.target.value as Channel)}>
       {(Object.keys(CHANNELS) as Channel[]).map((key) => (

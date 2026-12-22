@@ -73,6 +73,10 @@ export async function POST(req: Request) {
     if (updated.error) return reply({ error: updated.error.message }, 500);
   }
 
+  // The draft was sent, or their reply makes it stale.
+  const cleared = await sb.from("prospect_drafts").delete().match({ prospect_type: tab, prospect_id: id });
+  if (cleared.error) return reply({ error: cleared.error.message }, 500);
+
   const replyBridge =
     creators && direction === "respuesta" && waiting
       ? await notifyReplyBridge({ lead: { ...prospect, ...patch }, payload: { op_status: "respondio", op_last_message: message }, nowIso: now })

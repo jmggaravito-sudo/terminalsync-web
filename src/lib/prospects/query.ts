@@ -6,6 +6,9 @@ export type ProspectTab = (typeof PROSPECT_TABS)[number];
 
 export const PAGE_SIZE = 50;
 
+/** The view of approved messages that wait to be sent. Not a stored status. */
+export const QUEUE_VIEW = "por_enviar";
+
 /** Treg is the only client source. Its daily search started on this day; rows
  *  before it came from n8n and Google Maps. They stay in the database, but the
  *  board does not show them. */

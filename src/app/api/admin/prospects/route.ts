@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { denyUnlessAdmin } from "@/lib/adminGuard";
-import { bogotaDayRange, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, toProspectTab } from "@/lib/prospects/query";
+import { bogotaDayRange, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -21,7 +21,8 @@ export async function GET(req: Request) {
   const tab = toProspectTab(params.get("tab"));
   const source = PROSPECT_SOURCES[tab];
   const status = params.get("status") ?? source.statuses[0];
-  if (!source.statuses.includes(status)) return fail("invalid status", 400);
+  const queueOnly = status === QUEUE_VIEW;
+  if (!queueOnly && !source.statuses.includes(status)) return fail("invalid status", 400);
   const page = Number(params.get("page") ?? 0);
   if (!Number.isInteger(page) || page < 0) return fail("invalid page", 400);
   const day = params.get("day");
@@ -30,8 +31,18 @@ export async function GET(req: Request) {
   const keyword = params.get("keyword");
   const niche = params.get("niche");
 
-  const query = (inStatus: string, head: boolean) => {
-    let q = onlyTreg(sb.from(source.table).select(head ? "id" : "*", { count: "exact", head }).eq(source.statusColumn, inStatus), tab);
+  const queued = await sb.from("prospect_drafts").select("prospect_id").eq("prospect_type", tab).eq("state", "por_enviar");
+  if (queued.error) return fail(queued.error.message, 500);
+  const queue = queued.data.map((d) => d.prospect_id as string);
+
+  // What waits to be sent has its own view, so it leaves the "new" one.
+  const query = (view: string, head: boolean) => {
+    let q = onlyTreg(sb.from(source.table).select(head ? "id" : "*", { count: "exact", head }), tab);
+    if (view === QUEUE_VIEW) q = q.in("id", queue);
+    else {
+      q = q.eq(source.statusColumn, view);
+      if (view === source.statuses[0] && queue.length > 0) q = q.not("id", "in", `(${queue.join(",")})`);
+    }
     if (range) q = q.gte("discovered_at", range.from).lt("discovered_at", range.to);
     if (keyword) q = q.eq("source_keyword", keyword);
     if (niche) q = q.eq("niche", niche);
@@ -43,7 +54,8 @@ export async function GET(req: Request) {
     .order(byReach ? "subscribers" : "discovered_at", { ascending: false, nullsFirst: false })
     .order("id", { ascending: true })
     .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-  const [items, ...counts] = await Promise.all([list, ...source.statuses.map((s) => query(s, true))]);
+  const views = [...source.statuses, QUEUE_VIEW];
+  const [items, ...counts] = await Promise.all([list, ...views.map((v) => query(v, true))]);
   const failed = [items, ...counts].find((res) => res.error);
   if (failed?.error) return fail(failed.error.message, 500);
 
@@ -52,6 +64,8 @@ export async function GET(req: Request) {
 
   const rows = (items.data ?? []) as unknown as { id: string | number }[];
   const ids = [...rows.map((row) => String(row.id)), ...(leadId ? [leadId] : [])];
+  const drafts = await sb.from("prospect_drafts").select("prospect_id,message,channel,state,warning").eq("prospect_type", tab).in("prospect_id", ids);
+  if (drafts.error) return fail(drafts.error.message, 500);
   const contacts = await sb
     .from("prospect_contacts")
     .select("id,prospect_id,direction,channel,message,recorded_by,happened_at")
@@ -64,8 +78,9 @@ export async function GET(req: Request) {
     {
       items: rows,
       contacts: contacts.data ?? [],
+      drafts: drafts.data ?? [],
       total: items.count ?? 0,
-      counts: Object.fromEntries(source.statuses.map((s, i) => [s, counts[i].count ?? 0])),
+      counts: Object.fromEntries(views.map((v, i) => [v, counts[i].count ?? 0])),
       lead: lead?.data ?? null,
     },
     { headers },

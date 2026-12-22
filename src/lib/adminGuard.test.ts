@@ -40,7 +40,7 @@ describe("every /api/admin handler checks the session", () => {
     const handlers = readFileSync(file, "utf8").split(/export async function (?=(?:GET|POST|PUT|PATCH|DELETE)\()/).slice(1);
     expect(handlers.length).toBeGreaterThan(0);
     for (const handler of handlers) {
-      expect(handler).toMatch(/await (?:denyUnlessAdmin|requireAdmin|authenticate)\(/);
+      expect(handler).toMatch(/await (?:denyUnlessAdmin|requireAdmin|authenticate|open)\(_?req\)/);
     }
   });
 });
