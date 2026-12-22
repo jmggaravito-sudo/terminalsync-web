@@ -111,18 +111,44 @@ async function handler(req: Request, putBody: { bodyEs?: string; bodyEn?: string
 
     if (!putBody) {
       // GET
-      let lastRunInfo: { status: string; date: string | null } | null = null;
+      const lastRunInfo: { status: string; date: string | null } | null = null;
+      let lastExecutions: { id: string; status: string; startedAt: string | null; error: string | null }[] = [];
       try {
-        const r = await fetch(`${N8N_URL}/api/v1/executions?workflowId=${WORKFLOW_ID}&limit=1`, {
+        const r = await fetch(`${N8N_URL}/api/v1/executions?workflowId=${WORKFLOW_ID}&limit=5`, {
           headers: n8nHeaders(),
         });
         if (r.ok) {
-          const data = (await r.json()) as { data?: { status?: string; startedAt?: string }[] };
-          const first = data.data?.[0];
-          if (first) lastRunInfo = { status: first.status ?? "?", date: first.startedAt ?? null };
+          const data = (await r.json()) as {
+            data?: { id?: string; status?: string; startedAt?: string }[];
+          };
+          const runs = data.data ?? [];
+          lastExecutions = runs.slice(0, 5).map((x) => ({
+            id: x.id ?? "",
+            status: x.status ?? "?",
+            startedAt: x.startedAt ?? null,
+            error: null as string | null,
+          }));
+          // Para las que fallaron, traer el detalle (nodo y mensaje del error).
+          for (const ejecucion of lastExecutions.filter((x) => x.status === "error").slice(0, 2)) {
+            try {
+              const det = await fetch(`${N8N_URL}/api/v1/executions/${ejecucion.id}`, {
+                headers: n8nHeaders(),
+              });
+              if (!det.ok) continue;
+              const d = (await det.json()) as {
+                resultData?: { error?: { message?: string; node?: { name?: string } } };
+              };
+              const err = d.resultData?.error;
+              if (err) {
+                ejecucion.error = `${err.node?.name ? `${err.node.name}: ` : ""}${err.message ?? "sin detalle"}`.slice(0, 220);
+              }
+            } catch {
+              /* el detalle es best-effort */
+            }
+          }
         }
       } catch {
-        /* la última ejecución es informativa; su fallo no tumba el GET */
+        /* las ejecuciones son informativas; su fallo no tumba el GET */
       }
       return NextResponse.json({
         bodies,
@@ -131,6 +157,7 @@ async function handler(req: Request, putBody: { bodyEs?: string; bodyEn?: string
         workflowUpdatedAt: wf.updatedAt ?? null,
         active: wf.active ?? null,
         lastRun: lastRunInfo,
+        lastExecutions,
       });
     }
 
