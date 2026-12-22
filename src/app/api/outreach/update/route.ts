@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { authenticate, isAdmin } from "@/lib/marketplace/auth";
-import { notifyReplyBridge } from "@/lib/outreach/replyBridge";
 import { isOpStatus, OP_STATUSES, type OpStatus } from "@/lib/outreach/types";
 
 export const runtime = "nodejs";
@@ -44,12 +43,6 @@ export async function POST(req: Request) {
   const nowIso = new Date().toISOString();
   const patch: Record<string, unknown> = { op_status: body.op_status };
 
-  // GHL/Telegram bridge: web stays credential-free and only notifies n8n.
-  // n8n owns GoHighLevel credentials, pipeline movement, Telegram alerts,
-  // and AI response analysis. If OUTREACH_REPLY_WEBHOOK_URL is unset, the
-  // Supabase state still updates but the API returns replyBridge.not_configured
-  // so the UI/operator can see that GHL is still pending.
-
   if (body.op_status === "enviado") {
     patch.op_contacted_at = nowIso;
     if (body.op_hook !== undefined) patch.op_hook = body.op_hook;
@@ -73,7 +66,5 @@ export async function POST(req: Request) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const replyBridge = await notifyReplyBridge({ lead: data ?? null, payload: body, nowIso });
-  const ok = replyBridge.status !== "failed";
-  return NextResponse.json({ ok, lead: data, replyBridge }, { status: ok ? 200 : 502 });
+  return NextResponse.json({ ok: true, lead: data });
 }
