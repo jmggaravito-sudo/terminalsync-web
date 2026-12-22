@@ -320,3 +320,40 @@ describe("Team comp schema and admin UI", () => {
     expect(client).toContain("Team no reemplaza el plan base");
   });
 });
+
+describe("GET — comps activos sincronizados con la figura de la app (JM 2026-12-22)", () => {
+  it("solo lista comps base vigentes (filtra canceladas) y etiqueta Team como cortesía", async () => {
+    mocks.isAdmin.mockReturnValue(true);
+    const sb = supabaseFor({
+      subscriptions: [{ data: [
+        { user_id: "u-1", plan: "free", status: "canceled", current_period_end: "2027-10-15", updated_at: "2026-12-01" },
+        { user_id: "u-2", plan: "max", status: "active", current_period_end: "2027-07-18", updated_at: "2026-12-02" },
+      ], error: null }],
+      profiles: [
+        { data: [{ id: "u-1", email: "b@example.com" }, { id: "u-2", email: "a@example.com" }], error: null },
+        { data: [{ id: "u-1", email: "b@example.com" }], error: null },
+      ],
+      comp_grants: { data: [], error: null },
+      team_memberships: { data: [
+        { user_id: "u-1", status: "active", expires_at: null, updated_at: "2026-12-03" },
+      ], error: null },
+      team_comp_grants: { data: [], error: null },
+    });
+    mocks.getSupabaseAdmin.mockReturnValue(sb);
+
+    const { GET } = await import("./route");
+    const response = await GET(new Request("https://terminalsync.ai/api/admin/comp", {
+      headers: { Authorization: "Bearer admin-token" },
+    }));
+    const body = await response.json();
+
+    // La consulta de base comps debe venir filtrada a vigentes: una comp
+    // cancelada es historial, no una cortesía activa (el double no filtra
+    // filas, así que el contrato se afirma sobre la forma de la consulta).
+    expect(sb.queries.subscriptions[0].in).toHaveBeenCalledWith("status", ["active", "trialing"]);
+    // Las cortesías Team activas siguen listadas como comps del admin.
+    expect(body.comps).toEqual(expect.arrayContaining([
+      expect.objectContaining({ email: "b@example.com", plan: "team", status: "active", currentPeriodEnd: null }),
+    ]));
+  });
+});

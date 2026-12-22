@@ -283,7 +283,10 @@ export function CompClient({ lang }: { lang: string }) {
                 {comps.map((c) => (
                   <tr key={c.email} className="border-t border-[var(--color-border)]">
                     <td className="px-4 py-2">{c.email}</td>
-                    <td className="px-4 py-2 uppercase">{c.plan}</td>
+                    <td className="px-4 py-2 uppercase">
+                      {/* 5 figuras (JM): una comp Team del admin ES la cortesía. */}
+                      {c.plan === "team" ? t("Team cortesía", "Courtesy Team") : c.plan}
+                    </td>
                     <td className="px-4 py-2">{c.status}</td>
                     <td className="px-4 py-2">{fmtDate(c.currentPeriodEnd)}</td>
                     <td className="px-4 py-2 text-right">

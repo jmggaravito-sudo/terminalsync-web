@@ -291,10 +291,14 @@ export async function GET(req: Request) {
     );
   }
 
+  // Solo comps VIGENTES: la sección se llama "Comps activos" — una comp
+  // cancelada es historial de facturación, no una cortesía vigente, y
+  // mostrarla desconecta el admin de la figura que ve el cliente en la app.
   const { data: subs, error } = await sb
     .from("subscriptions")
     .select("user_id,plan,status,current_period_end,updated_at")
     .eq("stripe_customer_id", COMP_CUSTOMER)
+    .in("status", ["active", "trialing"])
     .order("updated_at", { ascending: false });
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
