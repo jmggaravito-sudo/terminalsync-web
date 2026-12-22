@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { adminFetch } from "@/lib/adminFetch";
+import { authedFetch } from "@/lib/supabase/browser";
 
 /** Loads one admin API as the signed-in user. `data` stays null until it arrives. */
 export function useAdminData<T>(url: string, isEs: boolean) {
@@ -10,7 +10,7 @@ export function useAdminData<T>(url: string, isEs: boolean) {
 
   useEffect(() => {
     let alive = true;
-    adminFetch(url)
+    authedFetch(url, { cache: "no-store" })
       .then(async (res) => {
         if (!alive) return;
         if (res.status === 401) setError(isEs ? "Inicia sesión para ver esta página." : "Sign in to see this page.");

@@ -1,6 +1,6 @@
 "use client";
 
-import { adminFetch } from "@/lib/adminFetch";
+import { authedFetch } from "@/lib/supabase/browser";
 import { useEffect, useState } from "react";
 import {
   Loader2,
@@ -71,7 +71,7 @@ export function AutoRepairPanel({
     setLoading(true);
     setErr(null);
     try {
-      const r = await adminFetch("/api/admin/ops/auto-actions", { cache: "no-store" });
+      const r = await authedFetch("/api/admin/ops/auto-actions", { cache: "no-store" });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
       setData(j);
@@ -249,7 +249,7 @@ function ProposalCard({
     setBusy(kind);
     setActErr(null);
     try {
-      const r = await adminFetch(`/api/admin/ops/proposals/${p.id}/${kind}`, {
+      const r = await authedFetch(`/api/admin/ops/proposals/${p.id}/${kind}`, {
         method: "POST",
       });
       const j = await r.json();
