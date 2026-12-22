@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -308,10 +309,12 @@ async function ensureTemplateSeeds(
  * rows and upgrades only stale dev-centric copy from the old strategy
  * (Claude/Gemini/Codex wording). JM edits are preserved afterward.
  *
- * No auth — same reasoning as /api/admin/ops. Server-only DB access,
- * page is robots-noindex, JM is the only audience.
+ * Auth: signed-in user on the ADMIN_EMAILS allowlist.
  */
 export async function GET(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   const sb = getSupabaseAdmin();
   if (!sb)
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
@@ -350,6 +353,9 @@ export async function GET(req: Request) {
  * if we ever needed audit trail.
  */
 export async function PATCH(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   const sb = getSupabaseAdmin();
   if (!sb)
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });

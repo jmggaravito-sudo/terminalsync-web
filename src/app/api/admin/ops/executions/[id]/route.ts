@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -94,9 +95,12 @@ function sampleOf(entry: N8nRunDataEntry | undefined): string | null {
 }
 
 export async function GET(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   if (!N8N_API_KEY) {
     return NextResponse.json({ error: "N8N_API_KEY not configured" }, { status: 503 });
   }

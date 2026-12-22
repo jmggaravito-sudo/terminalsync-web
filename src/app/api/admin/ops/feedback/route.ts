@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -52,7 +53,10 @@ function mapFeedbackRow(row: RawRow, table: string) {
   };
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   const supabase = getSupabaseAdmin();
   if (!supabase) {
     return NextResponse.json({

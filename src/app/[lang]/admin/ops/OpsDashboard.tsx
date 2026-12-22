@@ -1,5 +1,6 @@
 "use client";
 
+import { adminFetch } from "@/lib/adminFetch";
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
@@ -135,7 +136,7 @@ export function OpsDashboard({ lang }: { lang: string }) {
   }
 
   useEffect(() => {
-    fetch("/api/admin/ops")
+    adminFetch("/api/admin/ops")
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
         if (!ok) throw new Error(d.error ?? "Error");
@@ -410,7 +411,7 @@ function WorkflowCard({
     setRenaming(true);
     setRenameErr(null);
     try {
-      const r = await fetch(`/api/admin/ops/workflows/${wf.id}`, {
+      const r = await adminFetch(`/api/admin/ops/workflows/${wf.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: next }),
@@ -1305,7 +1306,7 @@ function RecentRunsPanel({
     setLoading(true);
     setErr(null);
     try {
-      const r = await fetch(`/api/admin/ops/executions/${id}`);
+      const r = await adminFetch(`/api/admin/ops/executions/${id}`);
       const j = await r.json();
       if (!r.ok) throw new Error(j.error ?? `HTTP ${r.status}`);
       setDetail(j);

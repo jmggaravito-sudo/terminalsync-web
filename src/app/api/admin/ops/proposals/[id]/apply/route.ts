@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
@@ -53,9 +54,12 @@ async function n8nFetch(path: string, init?: RequestInit) {
 }
 
 export async function POST(
-  _req: Request,
+  req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   if (!N8N_API_KEY) {
     return NextResponse.json({ error: "N8N_API_KEY missing" }, { status: 503 });
   }
