@@ -32,6 +32,7 @@ const STATUS_LABELS: Record<string, { es: string; en: string }> = {
   contactado: { es: "Contactadas", en: "Contacted" },
   agendado: { es: "Agendadas", en: "Booked" },
   cliente: { es: "Clientes", en: "Customers" },
+  espera_windows: { es: "Esperan Windows", en: "Waiting for Windows" },
   descartado: { es: "Descartados", en: "Discarded" },
 };
 

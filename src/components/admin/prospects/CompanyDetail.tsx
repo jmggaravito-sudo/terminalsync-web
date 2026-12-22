@@ -43,6 +43,7 @@ export function CompanyDetail({
   const next: { status: BusinessLeadStatus; label: string }[] = [
     { status: "agendado", label: isEs ? "Agendado" : "Booked" },
     { status: "cliente", label: isEs ? "Ya es cliente" : "Now a customer" },
+    { status: "espera_windows", label: isEs ? "Espera Windows" : "Waiting for Windows" },
   ];
 
   async function copy() {
@@ -121,13 +122,18 @@ export function CompanyDetail({
           </a>
         )}
       </div>
-      <SentForm message={message} suggested={contacts[0]?.channel ?? suggestChannel(lead.google_maps_url)} isEs={isEs} disabled={saving} onRecord={onRecord} />
+      {lead.status === "espera_windows" && (
+        <p className="mt-4 rounded-lg bg-amber-500/15 px-3 py-2 text-[13px] text-amber-300">
+          {isEs ? "Necesita Windows. No le escribas hasta que salga esa versión." : "Needs Windows. Do not write until that version is out."}
+        </p>
+      )}
+      <SentForm message={message} suggested={contacts[0]?.channel ?? suggestChannel(lead.google_maps_url)} isEs={isEs} disabled={saving || lead.status === "espera_windows"} onRecord={onRecord} />
       <ContactLog contacts={contacts} isEs={isEs} saving={saving} onRecord={onRecord} />
       <div className="mt-6 flex flex-wrap gap-2 border-t border-[var(--color-border)] pt-3">
         {next.filter((n) => n.status !== lead.status).map((n) => (
           <button key={n.status} type="button" className={buttonCls()} disabled={saving} onClick={() => onSave(n.status, notes)}>{n.label}</button>
         ))}
-        {lead.status === "descartado" ? (
+        {lead.status === "descartado" || lead.status === "espera_windows" ? (
           <button type="button" className={buttonCls()} disabled={saving} onClick={() => onSave("nuevo", notes)}>{isEs ? "Recuperar" : "Restore"}</button>
         ) : (
           <button type="button" className={buttonCls("quiet")} disabled={saving} onClick={() => onSave("descartado", notes)}>{isEs ? "Descartar" : "Discard"}</button>

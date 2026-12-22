@@ -23,3 +23,7 @@ grant select, insert on public.prospect_contacts to service_role;
 
 -- Creators already had a "replied" status; companies did not.
 alter type public.business_lead_status add value if not exists 'respondio' after 'contactado';
+
+-- Companies that need TS on Windows wait here, without a message, until that
+-- version is out.
+alter type public.business_lead_status add value if not exists 'espera_windows' after 'cliente';
