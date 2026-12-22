@@ -69,16 +69,16 @@ export default function AuthCallbackPage() {
 
 function CallbackShell({ stage, lang }: { stage: "detecting" | "session" | "error"; lang: "es" | "en" }) {
   return (
-    <main className="min-h-screen grid-bg flex items-center justify-center px-5 md:px-6 py-12">
+    <main className="landing-b-theme min-h-screen flex items-center justify-center px-5 md:px-6 py-12">
       <div className="w-full max-w-[440px] rounded-3xl border border-[var(--color-border)] bg-[var(--color-panel)] shadow-floating p-8 text-center">
         <a
           href="https://terminalsync.ai"
           className="inline-flex items-center gap-2 font-semibold text-[14px] text-[var(--color-fg-strong)] no-underline mb-6"
         >
           <Logo size={26} />
-          Terminal Sync
+          TS
         </a>
-        <div className="mx-auto h-16 w-16 rounded-full flex items-center justify-center bg-[var(--color-ok)]/10 text-[var(--color-ok)]">
+        <div className="mx-auto h-16 w-16 rounded-full flex items-center justify-center bg-[var(--color-accent-glow)] text-[var(--color-accent)]">
           <Loader2 size={28} className="animate-spin" />
         </div>
         <h1 className="mt-5 text-[22px] font-semibold tracking-tight text-[var(--color-fg-strong)]">
@@ -137,8 +137,8 @@ function CallbackInner() {
           const expired = errCode === "otp_expired" || errCode === "access_denied";
           const friendly = expired
             ? lang === "en"
-              ? "Your magic link was already used or expired. Request a new one from the login page."
-              : "Tu link mágico ya fue usado o expiró. Pedinos uno nuevo desde la página de login."
+              ? "This link was already used or has expired. Request a new one to sign in."
+              : "Este enlace ya se usó o venció. Pide uno nuevo para entrar."
             : `${errCode}${errDesc ? ` — ${errDesc}` : ""}`;
           setError(friendly);
           setStage("error");
@@ -210,8 +210,8 @@ function CallbackInner() {
 
         setError(
           lang === "en"
-            ? "Couldn't find a code or token in this link. This usually happens when your email client pre-fetches the link (Gmail security scanners do this). Request a new link and open it in a separate tab without previewing the email."
-            : "No encontré ni código ni token en este enlace. Suele pasar cuando tu cliente de email pre-fetchea el link (Gmail con scanning de seguridad). Pedinos un link nuevo y abrilo en una pestaña aparte sin previsualizar el correo.",
+            ? "This link can't sign you in. Sometimes the email app opens it before you do and uses it up. Request a new one or use Google."
+            : "Este enlace no sirve para entrar. A veces el correo lo abre antes que tú y lo gasta. Pide uno nuevo o entra con Google.",
         );
         setStage("error");
       } catch (e) {
@@ -222,19 +222,19 @@ function CallbackInner() {
   }, [router]);
 
   return (
-    <main className="min-h-screen grid-bg flex items-center justify-center px-5 md:px-6 py-12">
+    <main className="landing-b-theme min-h-screen flex items-center justify-center px-5 md:px-6 py-12">
       <div className="w-full max-w-[440px] rounded-3xl border border-[var(--color-border)] bg-[var(--color-panel)] shadow-floating p-8 text-center">
         <a
           href="https://terminalsync.ai"
           className="inline-flex items-center gap-2 font-semibold text-[14px] text-[var(--color-fg-strong)] no-underline mb-6"
         >
           <Logo size={26} />
-          Terminal Sync
+          TS
         </a>
 
         {stage !== "error" ? (
           <div
-            className="mx-auto h-16 w-16 rounded-full flex items-center justify-center bg-[var(--color-ok)]/10 text-[var(--color-ok)]"
+            className="mx-auto h-16 w-16 rounded-full flex items-center justify-center bg-[var(--color-accent-glow)] text-[var(--color-accent)]"
           >
             {stage === "session" ? (
               <CheckCircle2 size={30} strokeWidth={2} />
@@ -258,16 +258,16 @@ function CallbackInner() {
           {stage === "session" &&
             (lang === "en" ? "Session started. Taking you where you were going." : "Sesión iniciada. Te llevamos a donde ibas.")}
           {stage === "detecting" &&
-            (lang === "en" ? "Processing your magic link…" : "Procesando tu enlace mágico…")}
-          {stage === "error" && (error || (lang === "en" ? "Try again from the login page." : "Reintentá desde el login."))}
+            (lang === "en" ? "Signing you in." : "Estamos iniciando tu sesión.")}
+          {stage === "error" && (error || (lang === "en" ? "Please try again." : "Vuelve a intentarlo."))}
         </p>
 
         {stage === "error" && (
           <a
             href={`/${lang}/login`}
-            className="mt-6 inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-[13px] font-semibold text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+            className="mt-6 inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-[13px] font-semibold text-white bg-[var(--color-accent-solid)] hover:bg-[var(--color-accent-solid-hover)]"
           >
-            {lang === "en" ? "Back to login" : "Volver al login"}
+            {lang === "en" ? "Back to sign in" : "Volver a iniciar sesión"}
           </a>
         )}
       </div>

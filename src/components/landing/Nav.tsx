@@ -36,8 +36,8 @@ export function Nav({ dict, lang }: Props) {
   const marketplace = isMarketplaceContext(pathname);
   const [open, setOpen] = useState(false);
 
-  // The admin renders its own header and sidebar (AdminShell).
-  if (pathname && /^\/(es|en)\/admin(\/|$)/.test(pathname)) return null;
+  // The admin and the login page render their own header.
+  if (pathname && /^\/(es|en)\/(admin|login)(\/|$)/.test(pathname)) return null;
 
   // Landing B owns the public chrome on its homepage and its linked content
   // pages. Keep the older navigation for unrelated application/marketplace routes.

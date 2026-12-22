@@ -31,7 +31,7 @@ export function LoginForm({ lang }: { lang: string }) {
     setError(null);
     const sb = getSupabaseBrowser();
     if (!sb) {
-      setError(isEs ? "Sign-in no configurado" : "Sign-in not configured");
+      setError(isEs ? "El inicio de sesión no está configurado" : "Sign-in not configured");
       setGoogleSubmitting(false);
       return;
     }
@@ -64,7 +64,7 @@ export function LoginForm({ lang }: { lang: string }) {
     setError(null);
     const sb = getSupabaseBrowser();
     if (!sb) {
-      setError(isEs ? "Sign-in no configurado" : "Sign-in not configured");
+      setError(isEs ? "El inicio de sesión no está configurado" : "Sign-in not configured");
       setSubmitting(false);
       return;
     }
@@ -119,19 +119,19 @@ export function LoginForm({ lang }: { lang: string }) {
 
   if (sent) {
     return (
-      <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-5 space-y-2">
-        <p className="text-[14px] font-semibold text-emerald-400">
-          {isEs ? "Revisá tu correo" : "Check your inbox"}
+      <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel-2)] p-5 space-y-2">
+        <p className="text-[15px] font-semibold">
+          {isEs ? "Revisa tu correo" : "Check your inbox"}
         </p>
         <p className="text-[13px] text-[var(--color-fg-muted)] leading-relaxed">
           {isEs
-            ? `Te mandamos el enlace a ${email}. Hacé click y volvé acá.`
-            : `We sent the link to ${email}. Click it and come back here.`}
+            ? `Te mandamos el enlace a ${email}. Ábrelo para entrar.`
+            : `We sent the link to ${email}. Open it to sign in.`}
         </p>
         <p className="text-[12px] text-[var(--color-fg-dim)] leading-relaxed">
           {isEs
-            ? "¿No te llegó en 30 seg? Revisá Spam / Promociones. Si todo bien sigue vacío, "
-            : "Not in 30s? Check Spam / Promotions. Still empty? "}
+            ? "¿No te llegó? Mira en Spam o Promociones, o "
+            : "Nothing yet? Check Spam or Promotions, or "}
           <button
             type="button"
             onClick={() => {
@@ -140,7 +140,7 @@ export function LoginForm({ lang }: { lang: string }) {
             }}
             className="text-[var(--color-accent)] hover:underline underline-offset-2"
           >
-            {isEs ? "reintentar" : "retry"}
+            {isEs ? "intenta de nuevo" : "try again"}
           </button>
           .
         </p>
@@ -150,45 +150,11 @@ export function LoginForm({ lang }: { lang: string }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-3">
-      <label className="block">
-        <span className="block text-[12px] font-mono uppercase tracking-[0.12em] text-[var(--color-fg-dim)] mb-1.5">
-          Email
-        </span>
-        <input
-          type="email"
-          required
-          autoFocus
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="vos@empresa.com"
-          className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-panel)] px-3 py-2.5 text-[14px] focus:outline-none focus:border-[var(--color-accent)]"
-        />
-      </label>
-      {error && <p className="text-[12.5px] text-red-500">{error}</p>}
-      <button
-        type="submit"
-        disabled={submitting}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-[14px] font-semibold text-white bg-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] disabled:opacity-50 transition-colors"
-      >
-        <Mail size={14} strokeWidth={2.4} />
-        {submitting
-          ? (isEs ? "Enviando…" : "Sending…")
-          : (isEs ? "Mandarme el enlace" : "Send me the link")}
-      </button>
-
-      <div className="flex items-center gap-3 py-1" aria-hidden="true">
-        <span className="h-px flex-1 bg-[var(--color-border)]" />
-        <span className="text-[11px] font-mono lowercase tracking-[0.12em] text-[var(--color-fg-dim)]">
-          {isEs ? "o" : "or"}
-        </span>
-        <span className="h-px flex-1 bg-[var(--color-border)]" />
-      </div>
-
       <button
         type="button"
         onClick={onGoogle}
         disabled={googleSubmitting}
-        className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-panel)] px-5 py-2.5 text-[14px] font-semibold text-[var(--color-fg)] hover:bg-[var(--color-panel-2)] disabled:opacity-50 transition-colors"
+        className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-panel)] px-5 py-3 text-[14px] font-semibold text-[var(--color-fg)] hover:bg-[var(--color-panel-2)] disabled:opacity-50 transition-colors"
       >
         <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true">
           <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.89 2.68-6.62z" />
@@ -199,6 +165,40 @@ export function LoginForm({ lang }: { lang: string }) {
         {googleSubmitting
           ? (isEs ? "Redirigiendo…" : "Redirecting…")
           : (isEs ? "Entrar con Google" : "Continue with Google")}
+      </button>
+
+      <div className="flex items-center gap-3 py-1" aria-hidden="true">
+        <span className="h-px flex-1 bg-[var(--color-border)]" />
+        <span className="text-[13px] text-[var(--color-fg-muted)]">
+          {isEs ? "o" : "or"}
+        </span>
+        <span className="h-px flex-1 bg-[var(--color-border)]" />
+      </div>
+
+      <label className="block">
+        <span className="block text-[13px] font-medium mb-1.5">
+          {isEs ? "Correo" : "Email"}
+        </span>
+        <input
+          type="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+          placeholder={isEs ? "tu@empresa.com" : "you@company.com"}
+          className="w-full rounded-xl border border-[var(--color-border-strong)] bg-[var(--color-panel)] px-3.5 py-3 text-[14px] focus:outline-none focus:border-[var(--color-accent)]"
+        />
+      </label>
+      {error && <p role="alert" className="text-[13px] text-red-600">{error}</p>}
+      <button
+        type="submit"
+        disabled={submitting}
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-[14px] font-semibold text-white bg-[var(--color-accent-solid)] hover:bg-[var(--color-accent-solid-hover)] disabled:opacity-50 transition-colors"
+      >
+        <Mail size={14} strokeWidth={2.4} />
+        {submitting
+          ? (isEs ? "Enviando…" : "Sending…")
+          : (isEs ? "Enviarme el enlace" : "Send me the link")}
       </button>
     </form>
   );
