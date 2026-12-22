@@ -1,7 +1,7 @@
 /**
  * Ops reports loader (server-only).
  *
- * The four analytics pipelines run as GitHub Actions crons in the
+ * The three analytics pipelines run as GitHub Actions crons in the
  * `terminal-sync` repo and commit an AGGREGATE-ONLY markdown snapshot to the
  * `ops/metrics` branch (docs/*.md — never PII). This loader fetches those
  * snapshots + each pipeline's latest run status via the GitHub API so the
@@ -30,16 +30,6 @@ export interface OpsReportDef {
 }
 
 export const REPORT_DEFS: OpsReportDef[] = [
-  {
-    slug: "discovery-metrics",
-    emoji: "🔎",
-    titleEs: "Discovery — recolección de creators",
-    titleEn: "Discovery — creator harvest",
-    blurbEs: "Cuántos creators se cosecharon, por nicho/idioma/plataforma. Detecta si la captura se cayó.",
-    blurbEn: "How many creators were harvested, by niche/language/platform. Flags a stalled capture.",
-    doc: "docs/discovery-metrics.md",
-    workflow: "discovery-metrics.yml",
-  },
   {
     slug: "support-gaps",
     emoji: "❓",

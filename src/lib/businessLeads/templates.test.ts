@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { firstMessage } from "./templates";
+import { genericMessage, messageLang } from "./templates";
 
-describe("firstMessage", () => {
-  it("writes in English to a company in the United States", () => {
-    expect(firstMessage({ name: "Acme", niche: "software/ia para pymes", country: "US" })).toMatch(/^Hi Acme, I saw your post/);
+describe("company messages", () => {
+  it("picks English for the United States and Spanish when the country is unknown", () => {
+    expect(messageLang({ country: "US" })).toBe("en");
+    expect(messageLang({ country: null })).toBe("es");
   });
 
-  it("answers what the person asked for instead of the local-business pitch", () => {
-    expect(firstMessage({ name: "Ana", niche: "ia/insatisfechos", country: "Colombia" })).toContain("vi tu publicación");
-  });
-
-  it("keeps the local-business pitch for Google Maps leads", () => {
-    expect(firstMessage({ name: "Clínica", niche: "salud", country: "Colombia" })).toContain("clínicas y consultorios");
+  it("writes the generic message in the chosen language", () => {
+    expect(genericMessage("Acme", "en")).toMatch(/^Hi Acme,/);
+    expect(genericMessage("Ana", "es")).toMatch(/^Hola Ana,/);
   });
 });

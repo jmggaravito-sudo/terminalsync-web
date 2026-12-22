@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { denyUnlessAdmin } from "@/lib/adminGuard";
-import { bogotaDayRange, PAGE_SIZE, PROSPECT_SOURCES, toProspectTab } from "@/lib/prospects/query";
+import { bogotaDayRange, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, toProspectTab } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -31,7 +31,7 @@ export async function GET(req: Request) {
   const niche = params.get("niche");
 
   const query = (inStatus: string, head: boolean) => {
-    let q = sb.from(source.table).select(head ? "id" : "*", { count: "exact", head }).eq(source.statusColumn, inStatus);
+    let q = onlyTreg(sb.from(source.table).select(head ? "id" : "*", { count: "exact", head }).eq(source.statusColumn, inStatus), tab);
     if (range) q = q.gte("discovered_at", range.from).lt("discovered_at", range.to);
     if (keyword) q = q.eq("source_keyword", keyword);
     if (niche) q = q.eq("niche", niche);

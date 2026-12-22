@@ -25,8 +25,8 @@ export function OpsReports({ lang }: { lang: string }) {
         </h1>
         <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
           {isEs
-            ? "Los 4 pipelines de analytics corren solos (cron diario) y publican un resumen agregado. Acá ves el último resultado de cada uno y si la corrida salió bien."
-            : "The 4 analytics pipelines run on a daily cron and publish an aggregate summary. Here's each one's latest result and whether the run succeeded."}
+            ? "Los 3 pipelines de analytics corren solos (cron diario) y publican un resumen agregado. Acá ves el último resultado de cada uno y si la corrida salió bien."
+            : "The 3 analytics pipelines run on a daily cron and publish an aggregate summary. Here's each one's latest result and whether the run succeeded."}
         </p>
 
         {!configured ? (

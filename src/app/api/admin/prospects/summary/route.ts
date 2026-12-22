@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { denyUnlessAdmin } from "@/lib/adminGuard";
-import { bogotaDay, bogotaDayRange, groupByDay, PROSPECT_SOURCES, type ProspectTab } from "@/lib/prospects/query";
+import { bogotaDay, bogotaDayRange, groupByDay, onlyTreg, PROSPECT_SOURCES, type ProspectTab } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -22,8 +22,8 @@ export async function GET(req: Request) {
   const load = async (tab: ProspectTab) => {
     const { table, statusColumn, statuses } = PROSPECT_SOURCES[tab];
     const [recent, waiting] = await Promise.all([
-      sb.from(table).select("discovered_at,source_keyword,niche").gte("discovered_at", since).order("discovered_at", { ascending: false }).limit(1000),
-      sb.from(table).select("id", { count: "exact", head: true }).eq(statusColumn, statuses[0]),
+      onlyTreg(sb.from(table).select("discovered_at,source_keyword,niche"), tab).gte("discovered_at", since).order("discovered_at", { ascending: false }).limit(1000),
+      onlyTreg(sb.from(table).select("id", { count: "exact", head: true }), tab).eq(statusColumn, statuses[0]),
     ]);
     const error = recent.error ?? waiting.error;
     if (error) throw new Error(error.message);

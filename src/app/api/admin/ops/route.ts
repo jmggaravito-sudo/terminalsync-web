@@ -682,8 +682,6 @@ const WORKFLOW_META: Record<
 
 const OPS_LANDING_VISIBLE_WORKFLOW_IDS = new Set([
   // Core growth/outreach operating system for the current empresarios/agencias niche.
-  "7ooGFm2XvT8SLdde", // Captura diaria Influencers YT+X Agencias
-  "5JJPordwuTwaPPPK", // Re-enrich Influencers DB
   "21DqwyeruJlFNqgW", // Sender · Influencer Emails/DMs
   "jINNqL72z9yNcKx6", // Tracker · Replies
   "2gbpZFPPlYMo6k3f", // Trend Signals Daily
