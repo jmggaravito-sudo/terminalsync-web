@@ -20,6 +20,7 @@ type AdminNavItem =
 export function adminNavItems(isEs: boolean): AdminNavItem[] {
   return [
     { kind: "link", slug: "launch-metrics", label: isEs ? "Métricas" : "Metrics" },
+    { kind: "link", slug: "emails", label: isEs ? "Emails" : "Emails" },
     { kind: "link", slug: "trends", label: "Trends" },
     { kind: "link", slug: "marketplace", label: "Marketplace" },
     { kind: "link", slug: "comp", label: "Comp" },
