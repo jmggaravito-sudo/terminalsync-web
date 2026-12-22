@@ -443,7 +443,7 @@
       cap8:'Three agents working at once. On a single monitor.'
     }
   };
-  let lang='es'; const t=()=>T[lang];
+  let lang=((new URLSearchParams(location.search).get('lang')==='en')?'en':'es'); const t=()=>T[lang];
   const p=new URLSearchParams(location.search);
   const embed=p.get('embed')==='1';
   const SPEED=parseFloat(p.get('speed'))||1; // >1 = más rápido (ej. ?speed=1.4)

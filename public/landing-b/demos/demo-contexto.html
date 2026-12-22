@@ -498,7 +498,7 @@
     }
   };
 
-  let lang='es', timers=[], counts={};
+  let lang=((new URLSearchParams(location.search).get('lang')==='en')?'en':'es'), timers=[], counts={};
   const $=id=>document.getElementById(id);
   const thread=$('thread'), list=$('list'), sum=$('sum'), wstabs=$('wstabs'), ov=$('ov'), kindsBox=$('kinds');
   const after=(ms,fn)=>timers.push(setTimeout(fn,ms));

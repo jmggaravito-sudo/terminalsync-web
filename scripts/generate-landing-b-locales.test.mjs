@@ -87,7 +87,7 @@ describe("localized static Landing B artifacts", () => {
       expect(frame?.getAttribute("loading")).toBe("lazy");
       expect(frame?.getAttribute("style")).toContain("height:700px");
       expect(document.querySelector('#capacidades .dcard[href*="demo-contabilidad"]')).toBeNull();
-      expect(document.querySelector('#capacidades .dcard[href="/landing-b/demos/demo-contexto.html"]')).not.toBeNull();
+      expect(document.querySelector(`#capacidades .dcard[href="/landing-b/demos/demo-contexto.html?lang=${locale}"]`)).not.toBeNull();
     }
   });
 
@@ -110,10 +110,14 @@ describe("localized static Landing B artifacts", () => {
       expect(sectionLinks.indexOf("#integraciones")).toBeLessThan(sectionLinks.indexOf("#capacidades"));
       expect(sectionLinks.indexOf("#contabilidad")).toBeLessThan(sectionLinks.indexOf("#integraciones"));
       expect(document.querySelector('#capacidades .dcard[data-demo-module]')).toBeNull();
-      expect(document.querySelector('#firma .feature-demo iframe')?.getAttribute("src")).toBe("/landing-b/demos/demo-firma.html");
+      expect(document.querySelector('#firma .feature-demo iframe')?.getAttribute("src")).toBe(`/landing-b/demos/demo-firma.html?lang=${locale}`);
       expect(document.querySelectorAll("#firma .feature-cards > .card")).toHaveLength(3);
       expect(document.querySelector('#capacidades .dcard[href*="demo-firma"]')).toBeNull();
       expect(document.querySelectorAll("#capacidades .dcard")).toHaveLength(5);
+      for (const element of document.querySelectorAll('iframe[src^="/landing-b/demos/"], a[href^="/landing-b/demos/"]')) {
+        const url = new URL(element.getAttribute(element.tagName === "IFRAME" ? "src" : "href"), "https://terminalsync.ai");
+        expect(url.searchParams.get("lang")).toBe(locale);
+      }
       expect(cardTitles).toEqual(locale === "en"
         ? ["Get started in 5 minutes, without starting from scratch", "Get paid faster and never run out of stock", "Reconcile your bank accounts in one click, not hours", "Multi-company, multi-currency, 100% yours"]
         : ["Arranca en 5 minutos, sin empezar de cero", "Cobra más rápido y nunca te quedes sin stock", "Concilia tus bancos en un clic, no en horas", "Multi-empresa, multimoneda y 100% tuya"]);
