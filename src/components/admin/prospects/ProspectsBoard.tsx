@@ -222,7 +222,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
   const run = info?.days.find((d) => d.day === day);
   const keywords = run?.keywords ?? [];
   const tabs: { key: ProspectTab; label: string; hint: string }[] = [
-    { key: "creadores", label: isEs ? "Creadores" : "Creators", hint: "YouTube, Facebook, Reddit" },
+    { key: "creadores", label: isEs ? "Creadores" : "Creators", hint: "YouTube" },
     { key: "empresas", label: isEs ? "Empresas" : "Companies", hint: isEs ? "Buscan software o IA" : "Looking for software or AI" },
   ];
   const pages = list ? Math.ceil(list.total / PAGE_SIZE) : 0;

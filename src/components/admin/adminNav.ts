@@ -18,6 +18,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     en: "Sales",
     links: [
       { slug: "ops", es: "Prospectos", en: "Prospects" },
+      { slug: "ops/filtros", es: "Filtros de búsqueda", en: "Search filters" },
     ],
   },
   {
