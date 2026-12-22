@@ -139,7 +139,7 @@ const OUTREACH_TEMPLATE_SEEDS: TemplateSeed[] = [
     locale: "es",
     subject: "Te dejo el ejemplo concreto",
     body:
-      "Hola {name}, te dejo el ángulo más concreto: una agencia captura leads, la IA prioriza los que valen la pena, prepara el mensaje y cuando responden deja el próximo paso listo para CRM/GHL. Si hace fit con tu audiencia, te muestro la demo en 10 min. ¿Te sirve esta semana?",
+      "Hola {name}, te dejo el ángulo más concreto: una agencia captura leads, la IA prioriza los que valen la pena, prepara el mensaje y cuando responden deja el próximo paso listo para CRM. Si hace fit con tu audiencia, te muestro la demo en 10 min. ¿Te sirve esta semana?",
   },
   {
     workflow_id: INFLUENCER_WORKFLOW_ID,
@@ -150,7 +150,7 @@ const OUTREACH_TEMPLATE_SEEDS: TemplateSeed[] = [
     locale: "en",
     subject: "Concrete example for you",
     body:
-      "Hey {name}, making the angle more concrete: an agency captures leads, AI prioritizes the ones worth pursuing, prepares the message, and when they reply it leaves the next step ready for CRM/GHL. If it fits your audience, I can show the demo in 10 min. Does this week work?",
+      "Hey {name}, making the angle more concrete: an agency captures leads, AI prioritizes the ones worth pursuing, prepares the message, and when they reply it leaves the next step ready for CRM. If it fits your audience, I can show the demo in 10 min. Does this week work?",
   },
   {
     workflow_id: INFLUENCER_WORKFLOW_ID,

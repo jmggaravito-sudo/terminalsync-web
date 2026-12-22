@@ -127,14 +127,11 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
     setSaving(true);
     setError(null);
     try {
-      const res = await readJson<{ replyBridge?: { status: string }; status?: string }>(await authedFetch(url, { method: "POST", body: JSON.stringify(body) }));
+      const res = await readJson<{ status?: string }>(await authedFetch(url, { method: "POST", body: JSON.stringify(body) }));
       // A new contact can move the prospect to another tab: follow it there.
       if (res.status && res.status !== status) setParams({ status: res.status, lead: String(body.id) });
       else await loadList();
       loadSummary();
-      if (res.replyBridge?.status === "not_configured") {
-        setError(isEs ? "Quedó guardado aquí. No se avisó a GHL ni a Telegram porque falta configurar ese enlace." : "Saved here. GHL and Telegram were not notified because that link is not set up.");
-      }
     } catch (e) {
       const reason = e instanceof Error ? e.message : "Error";
       await loadList();

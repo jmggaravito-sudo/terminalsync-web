@@ -830,8 +830,8 @@ function ResultsPanel({
           <div className="rounded-md border border-amber-500/35 bg-amber-500/10 px-2.5 py-2 text-[11.5px] leading-relaxed text-[var(--color-fg-muted)]">
             <strong className="text-amber-300">{isEs ? "Importante:" : "Important:"}</strong>{" "}
             {isEs
-              ? "esta tarjeta es la base de seguimiento. El envío vive en el Sender pausado; las respuestas deben entrar por el Tracker de replies hacia GHL + Telegram + IA."
-              : "this card is the tracking base. Sending lives in the paused Sender; replies should flow through the Replies tracker into GHL + Telegram + AI."}
+              ? "esta tarjeta es la base de seguimiento. El envío vive en el Sender pausado; las respuestas se registran en Prospectos."
+              : "this card is the tracking base. Sending lives in the paused Sender; replies are recorded in Prospects."}
           </div>
         </div>
       )}
@@ -1034,13 +1034,13 @@ function ReplyTrackerBlueprint({ isEs }: { isEs: boolean }) {
   const rows = isEs
     ? [
         ["Para qué sirve", "Que ninguna respuesta de influencer se pierda: clasifica interés, te avisa y manda el lead al pipeline."],
-        ["Dónde debe terminar", "GHL como pipeline comercial + Telegram como alerta rápida + IA como ayuda para responder."],
-        ["Estado real", "La web ya manda el evento cuando marcás Respondió; si falta OUTREACH_REPLY_WEBHOOK_URL, GHL/Telegram queda pendiente."],
+        ["Dónde debe terminar", "En el historial de cada persona, dentro de Prospectos."],
+        ["Estado real", "La respuesta se guarda en Prospectos y la IA sugiere qué contestar."],
       ]
     : [
         ["What it does", "Prevents influencer replies from getting lost: classifies interest, alerts you, and pushes the lead to pipeline."],
-        ["Where it should land", "GHL as the sales pipeline + Telegram as the quick alert + AI as response helper."],
-        ["Real status", "The web emits the Responded event; if OUTREACH_REPLY_WEBHOOK_URL is missing, GHL/Telegram is still pending."],
+        ["Where it should land", "In each person's history, inside Prospects."],
+        ["Real status", "The reply is saved in Prospects and the AI suggests what to answer."],
       ];
   return (
     <div className="mt-3 rounded-lg border border-purple-500/35 bg-purple-500/10 p-3">
@@ -1098,12 +1098,12 @@ function InfluencerCrmBlueprint({ isEs }: { isEs: boolean }) {
     ? [
         ["1. Captura", "YT+X → IA filtra → Supabase/agency_influencers"],
         ["2. Envío", "Sender separado para emails/DMs, hoy pausado"],
-        ["3. Respuestas", "Replies tracker → GHL pipeline + Telegram + análisis IA"],
+        ["3. Respuestas", "Se registran en Prospectos y la IA sugiere qué contestar"],
       ]
     : [
         ["1. Capture", "YT+X → AI filter → Supabase/agency_influencers"],
         ["2. Sending", "Separate email/DM sender, currently paused"],
-        ["3. Replies", "Replies tracker → GHL pipeline + Telegram + AI analysis"],
+        ["3. Replies", "Recorded in Prospects; the AI suggests what to answer"],
       ];
 
   return (
@@ -1121,8 +1121,8 @@ function InfluencerCrmBlueprint({ isEs }: { isEs: boolean }) {
       </div>
       <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--color-fg-muted)]">
         {isEs
-          ? "Meta: que esta tarjeta sea tu mano derecha para decidir a quién contactar, por dónde, con qué mensaje y qué pasó después; GHL queda como pipeline comercial."
-          : "Goal: make this card your right hand for who to contact, where, with what message, and what happened next; GHL remains the sales pipeline."}
+          ? "Meta: que esta tarjeta sea tu mano derecha para decidir a quién contactar, por dónde, con qué mensaje y qué pasó después."
+          : "Goal: make this card your right hand for who to contact, where, with what message, and what happened next."}
       </p>
     </div>
   );

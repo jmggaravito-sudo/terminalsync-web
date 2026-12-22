@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { authenticate, isAdmin } from "@/lib/marketplace/auth";
-import { notifyReplyBridge } from "@/lib/outreach/replyBridge";
 import { isChannel } from "@/lib/prospects/contacts";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -77,9 +76,5 @@ export async function POST(req: Request) {
   const cleared = await sb.from("prospect_drafts").delete().match({ prospect_type: tab, prospect_id: id });
   if (cleared.error) return reply({ error: cleared.error.message }, 500);
 
-  const replyBridge =
-    creators && direction === "respuesta" && waiting
-      ? await notifyReplyBridge({ lead: { ...prospect, ...patch }, payload: { op_status: "respondio", op_last_message: message }, nowIso: now })
-      : { status: "not_needed" as const };
-  return reply({ ok: true, replyBridge, status: patch[creators ? "op_status" : "status"] ?? status });
+  return reply({ ok: true, status: patch[creators ? "op_status" : "status"] ?? status });
 }

@@ -18,7 +18,6 @@ export const revalidate = 0;
 
 const N8N_URL = process.env.N8N_URL ?? "https://n8n.nexflowai.net";
 const N8N_API_KEY = process.env.N8N_API_KEY ?? "";
-const OUTREACH_REPLY_WEBHOOK_URL = process.env.OUTREACH_REPLY_WEBHOOK_URL ?? "";
 
 /**
  * Curated metadata per workflow ID. Lives here (not in Supabase) because
@@ -33,7 +32,7 @@ const OUTREACH_REPLY_WEBHOOK_URL = process.env.OUTREACH_REPLY_WEBHOOK_URL ?? "";
  * (instead of scrolling individual exec drill-downs to reconstruct).
  *
  * - `resultUrl` can be an internal Next route (e.g. `/admin/ops`)
- *   or an absolute URL (Sheets, GHL pipeline, etc.). Internal routes
+ *   or an absolute URL (Sheets, etc.). Internal routes
  *   get the current `[lang]` prefix applied client-side.
  * - `resultLabel` is the button label. Keep it 2-3 words.
  *
@@ -494,15 +493,13 @@ const WORKFLOW_META: Record<
   },
   jINNqL72z9yNcKx6: {
     project: "TerminalSync",
-    description: OUTREACH_REPLY_WEBHOOK_URL
-      ? "Tracker · Replies — SÍ lo necesitamos: es el puente cuando alguien responde. Debe clasificar la respuesta, crear/actualizar contacto en GHL, mover pipeline, avisarte por Telegram y preparar análisis IA para que sepas qué contestar."
-      : "Tracker · Replies — SÍ lo necesitamos, pero todavía falta conectar el webhook OUTREACH_REPLY_WEBHOOK_URL. Sin eso, marcar 'Respondió' queda en Supabase/local y NO empuja todavía a GHL/Telegram/IA.",
+    description:
+      "Tracker · Replies — clasifica las respuestas que llegan. Las respuestas de cada prospecto se registran en Prospectos.",
     cadence: "cuando llega una respuesta",
     resultUrl: "/admin/ops",
     resultLabel: "Ver cola",
     operatorActions: [
       { label: "Ver respuestas", href: "/admin/ops", note: "Revisar quién respondió y qué intención tiene." },
-      { label: "Conectar GHL + Telegram", note: "Si falta webhook, la respuesta no entra al pipeline ni alerta completa." },
       { label: "Usar análisis IA", note: "Preparar siguiente respuesta sin inventar ni perder contexto." },
     ],
   },
