@@ -8,10 +8,25 @@ import type { Dict, Locale } from "@/content";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { authedFetch } from "@/lib/supabase/browser";
+import { authedFetch, getSupabaseBrowser } from "@/lib/supabase/browser";
 import { ADMIN_NAV, activeAdminSlug } from "./adminNav";
 
 type Access = "checking" | "ok" | "anon" | "forbidden" | "error";
+
+/** authedFetch sends the stored token as is, even if it expired. On a 401, let
+ *  Supabase renew the session and ask once more before showing the sign-in. */
+async function checkAccess(): Promise<Response> {
+  const ask = () => authedFetch("/api/admin/me", { cache: "no-store" });
+  const res = await ask();
+  const sb = getSupabaseBrowser();
+  if (res.status !== 401 || !sb) return res;
+  // getSession() can hang in long-lived profiles, so do not wait forever.
+  const renewed = await Promise.race([
+    sb.auth.getSession().then(({ data }) => Boolean(data.session)),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 5000)),
+  ]);
+  return renewed ? ask() : res;
+}
 
 /** Chrome for every /[lang]/admin page: its own top bar and sidebar instead of
  *  the public site header, and one session check before any section renders.
@@ -25,7 +40,7 @@ export function AdminShell({ lang, theme, children }: { lang: Locale; theme: Dic
 
   useEffect(() => {
     let alive = true;
-    authedFetch("/api/admin/me", { cache: "no-store" })
+    checkAccess()
       .then((res) => {
         if (alive) setAccess(res.ok ? "ok" : res.status === 401 ? "anon" : res.status === 403 ? "forbidden" : "error");
       })
