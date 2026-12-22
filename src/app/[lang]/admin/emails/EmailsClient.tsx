@@ -9,6 +9,7 @@ interface EmailsPayload {
   workflowUpdatedAt: string | null;
   active: boolean | null;
   lastRun: { status: string; date: string | null } | null;
+  lastExecutions?: { id: string; status: string; startedAt: string | null; error: string | null }[];
 }
 
 /**
@@ -143,6 +144,16 @@ export function EmailsClient({ lang }: { lang: string }) {
                   ? `${data.lastRun.status} — ${data.lastRun.date?.slice(0, 16).replace("T", " ")}`
                   : isEs ? "sin ejecuciones" : "no runs"}
               </p>
+              {data.lastExecutions && data.lastExecutions.length > 0 ? (
+                <ul className="mt-2 space-y-1 text-[11px]">
+                  {data.lastExecutions.map((x) => (
+                    <li key={x.id} className={x.status === "error" ? "text-red-400" : "text-[var(--color-fg-muted)]"}>
+                      {x.status} · {x.startedAt?.slice(0, 16).replace("T", " ")}
+                      {x.error ? ` — ${x.error}` : ""}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </div>
             <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel)]/60 p-4">
               <p className="font-mono uppercase tracking-[0.14em] text-[11px] mb-1.5">
