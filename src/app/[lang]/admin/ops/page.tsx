@@ -25,8 +25,8 @@ export default async function AdminOps({ params }: Props) {
         </h1>
         <p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">
           {isEs
-            ? "Resultados reales de cada flujo: qué produjo, cuándo, qué cambió. Todo visible sin login ni clicks."
-            : "Real results from each flow: what it produced, when, what changed. All visible without login or clicks."}
+            ? "Resultados reales de cada flujo: qué produjo, cuándo, qué cambió."
+            : "Real results from each flow: what it produced, when, what changed."}
         </p>
         <nav className="mt-4 flex flex-wrap gap-2">
           <a

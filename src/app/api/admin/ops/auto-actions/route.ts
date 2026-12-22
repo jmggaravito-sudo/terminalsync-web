@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 import { createClient } from "@supabase/supabase-js";
 
 export const runtime = "nodejs";
@@ -40,7 +41,10 @@ interface AutoActionRow {
   created_at: string;
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) {

@@ -1,5 +1,6 @@
 "use client";
 
+import { authedFetch } from "@/lib/supabase/browser";
 import { useEffect, useState } from "react";
 import { Mail, Save, ChevronDown, ChevronRight, FileText } from "lucide-react";
 
@@ -59,7 +60,7 @@ export function EmailTemplatesPanel({
   useEffect(() => {
     if (!open || items !== null) return;
     setLoading(true);
-    fetch(`/api/admin/email-templates?workflow_id=${workflowId}`)
+    authedFetch(`/api/admin/email-templates?workflow_id=${workflowId}`)
       .then((r) => r.json())
       .then((d) => setItems(d.items ?? []))
       .catch(() => setItems([]))
@@ -70,7 +71,7 @@ export function EmailTemplatesPanel({
   // template badge without waiting for the user to click.
   const [count, setCount] = useState<number | null>(null);
   useEffect(() => {
-    fetch(`/api/admin/email-templates?workflow_id=${workflowId}`)
+    authedFetch(`/api/admin/email-templates?workflow_id=${workflowId}`)
       .then((r) => r.json())
       .then((d) => setCount((d.items ?? []).length))
       .catch(() => setCount(0));
@@ -132,7 +133,7 @@ function TemplateRow({
   async function save() {
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/email-templates", {
+      const res = await authedFetch("/api/admin/email-templates", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: tpl.id, subject, body }),

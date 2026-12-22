@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -12,9 +13,7 @@ export const revalidate = 0;
  * public API, then joins them with a curated description map so the
  * dashboard reads more like a status report than a raw API dump.
  *
- * No auth — same reasoning as /api/admin/trends. The page lives at
- * /admin/* (robots: noindex), the n8n API key never leaves the server,
- * and the response is read-only metadata about JM's own workflows.
+ * Auth: signed-in user on the ADMIN_EMAILS allowlist.
  */
 
 const N8N_URL = process.env.N8N_URL ?? "https://n8n.nexflowai.net";
@@ -1135,7 +1134,10 @@ function projectFromName(name: string): string {
   return "Other";
 }
 
-export async function GET() {
+export async function GET(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   if (!N8N_API_KEY) {
     return NextResponse.json(
       { error: "N8N_API_KEY env var not set on this deployment" },

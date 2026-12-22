@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -8,12 +9,12 @@ export const runtime = "nodejs";
  *
  * Returns the trend feed for /[lang]/admin/trends.
  *
- * No auth gate: every signal we surface here is already public (HN,
- * Reddit, GitHub feeds), the page is robots-noindex, and JM is the
- * only person who knows the URL. Login was blocking access for the
- * one user who actually uses this dashboard.
+ * Auth: signed-in user on the ADMIN_EMAILS allowlist.
  */
 export async function GET(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   const sb = getSupabaseAdmin();
   if (!sb)
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });
@@ -84,9 +85,12 @@ export async function GET(req: Request) {
  * State machine for the queue. 'promote' is informational for now —
  * it just flags the signal so the dashboard can highlight things JM
  * marked as worth chasing. Wiring to outreach / connector listings is
- * a separate step. No auth — same reasoning as GET.
+ * a separate step. Admin only.
  */
 export async function PATCH(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   const sb = getSupabaseAdmin();
   if (!sb)
     return NextResponse.json({ error: "Supabase not configured" }, { status: 503 });

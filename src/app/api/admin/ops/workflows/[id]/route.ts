@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,11 +19,7 @@ export const dynamic = "force-dynamic";
  *   `binaryMode`, `availableInMCP`), so we have to filter `settings`
  *   down to its allowed properties before round-tripping.
  *
- * Auth model: same as the GET handler — none. The dashboard is robots-
- * indexed off and the n8n API key never leaves the server. Adding a
- * write gate would re-introduce the login wall JM explicitly killed,
- * so the trade-off is: anyone who knows the unindexed URL can rename
- * a workflow. Accepted risk for now; revisit if it gets discovered.
+ * Auth: signed-in user on the ADMIN_EMAILS allowlist.
  */
 
 const N8N_URL = process.env.N8N_URL ?? "https://n8n.nexflowai.net";
@@ -55,6 +52,9 @@ export async function PATCH(
   req: Request,
   ctx: { params: Promise<{ id: string }> },
 ) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+
   if (!N8N_API_KEY) {
     return NextResponse.json(
       { error: "N8N_API_KEY not configured" },

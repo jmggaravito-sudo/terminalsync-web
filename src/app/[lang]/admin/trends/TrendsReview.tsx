@@ -1,5 +1,6 @@
 "use client";
 
+import { authedFetch } from "@/lib/supabase/browser";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Archive,
@@ -105,7 +106,7 @@ export function TrendsReview({ lang }: { lang: string }) {
       const params = new URLSearchParams({ status, days: String(days) });
       if (source !== "all") params.set("source", source);
       if (signalType !== "all") params.set("signal_type", signalType);
-      const res = await fetch(`/api/admin/trends?${params}`);
+      const res = await authedFetch(`/api/admin/trends?${params}`);
       const d = await res.json();
       if (!res.ok) throw new Error(d.error ?? "Error");
       setData(d);
@@ -121,7 +122,7 @@ export function TrendsReview({ lang }: { lang: string }) {
   async function transition(item: TrendItem, action: "keep" | "archive" | "promote") {
     setBusyId(item.id);
     try {
-      const res = await fetch(`/api/admin/trends`, {
+      const res = await authedFetch(`/api/admin/trends`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: item.id, action }),
