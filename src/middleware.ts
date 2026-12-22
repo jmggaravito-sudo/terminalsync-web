@@ -113,7 +113,7 @@ function route(req: NextRequest): NextResponse {
   }
 
   // Standalone video-editing landing ("TerminalSync Video Editing"), EN and
-  // language-agnostic like /voice-studio. The Muse-exported document is
+  // language-agnostic. The Muse-exported document is
   // byte-exact in public/videoedit.html; rewriting (not redirecting) keeps
   // the canonical /videoedit URL and skips all site chrome and globals.
   if (pathname === "/videoedit") {
@@ -132,7 +132,6 @@ function route(req: NextRequest): NextResponse {
     pathname.startsWith("/auth/callback") || // Supabase magic-link landing
     pathname === "/privacy" || // Google OAuth verification requires this exact URL
     pathname === "/download" || // top-level redirect to /api/download
-    pathname.startsWith("/voice-studio") || // standalone dubbing-business landing + license page (EN, language-agnostic)
     pathname.includes(".") ||
     locales.some((l) => pathname === `/${l}` || pathname.startsWith(`/${l}/`))
   ) {
