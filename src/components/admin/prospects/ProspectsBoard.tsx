@@ -14,14 +14,22 @@ import { Composer, type ComposerActions } from "./Composer";
 import { contactSummary, type RecordContact } from "./ContactLog";
 import { CompanyDetail } from "./CompanyDetail";
 import { CreatorDetail } from "./CreatorDetail";
-import { buttonCls, inputCls, Tag } from "./ui";
+import { buttonCls, inputCls, SafeLink, Tag } from "./ui";
 
 type Prospect = Lead | BusinessLead;
+
+interface CrmState {
+  prospect_id: string;
+  url: string | null;
+  synced_until: string | null;
+}
 
 interface ListResponse {
   items: Prospect[];
   contacts: ProspectContact[];
   drafts: ProspectDraft[];
+  /** null when the CRM is not connected. */
+  crm: CrmState[] | null;
   total: number;
   counts: Record<string, number>;
   lead: Prospect | null;
@@ -391,6 +399,15 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   onRecord={record}
                 />
               )}
+              {list?.crm && (
+                <CrmStatus
+                  contacts={contactsOf(selected.id)}
+                  state={list.crm.find((c) => c.prospect_id === String(selected.id)) ?? null}
+                  isEs={isEs}
+                  saving={saving}
+                  onRetry={() => void save("/api/admin/prospects/crm", { tab, id: selected.id })}
+                />
+              )}
             </>
           ) : (
             <p className="py-16 text-center text-[14px] text-[var(--color-fg-muted)]">{isEs ? "Elige un prospecto para ver sus datos y el historial." : "Pick a prospect to see its details and history."}</p>
@@ -398,6 +415,21 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** Whether someone who replied is in the CRM with the whole conversation. */
+function CrmStatus({ contacts, state, isEs, saving, onRetry }: { contacts: ProspectContact[]; state: CrmState | null; isEs: boolean; saving: boolean; onRetry: () => void }) {
+  if (!contacts.some((c) => c.direction === "respuesta")) return null;
+  const done = Boolean(state?.synced_until) && new Date(state!.synced_until!) >= new Date(contacts[0].happened_at);
+  return (
+    <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--color-border)] pt-3 text-[13px]">
+      <Tag tone={done ? "ok" : "wait"}>{done ? (isEs ? "En el CRM" : "In the CRM") : isEs ? "Falta pasarlo al CRM" : "Not in the CRM yet"}</Tag>
+      {state?.url && <SafeLink href={state.url}>{isEs ? "Abrir en el CRM" : "Open in the CRM"}</SafeLink>}
+      {!done && (
+        <button type="button" className={buttonCls()} disabled={saving} onClick={onRetry}>{isEs ? "Pasar ahora" : "Send now"}</button>
+      )}
+    </div>
   );
 }
 
