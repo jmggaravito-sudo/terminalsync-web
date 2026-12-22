@@ -2,14 +2,6 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { Resend } from "resend";
 import { stripe } from "@/lib/stripe";
-import { markDealWonByEmail } from "@/lib/voiceStudioCrm";
-import {
-  isVoiceStudioInvoice,
-  isVoiceStudioSubscription,
-  provisionVoiceStudioCheckout,
-  provisionVoiceStudioInvoice,
-  RetryableVoiceStudioEntitlementError,
-} from "@/lib/voiceStudioEntitlementPayments";
 import {
   sendWelcomeEmail,
   sendTrialEndingEmail,
@@ -272,16 +264,6 @@ export async function POST(req: Request) {
   try {
     await handle(event, signatureVerifiedWithLiveSecret);
   } catch (err) {
-    if (err instanceof RetryableVoiceStudioEntitlementError) {
-      console.error("[stripe] Voice Studio entitlement requires retry", {
-        eventId: event.id,
-        error: err.message,
-      });
-      return NextResponse.json(
-        { received: false, error: "Voice Studio entitlement sync failed; retry required" },
-        { status: 500 },
-      );
-    }
     console.error("[stripe] handler error", err);
     // Credit grants are money. A transient DB/migration failure must make
     // Stripe retry the signed event instead of acknowledging a paid checkout
@@ -299,12 +281,12 @@ export async function POST(req: Request) {
 }
 
 async function handle(event: Stripe.Event, signatureVerifiedWithLiveSecret: boolean) {
-  // A Voice Studio pack is not a desktop plan. Its customer may also own a
-  // TerminalSync subscription under the same billing email.
-  if (
-    event.type.startsWith("customer.subscription.") &&
-    isVoiceStudioSubscription(event.data.object as Stripe.Subscription)
-  ) return;
+  // Voice Studio was retired in December 2026. A late event from it must never
+  // reach the TerminalSync plan, welcome email or revocation logic below.
+  if (isVoiceStudioEvent(event)) {
+    console.error("[stripe] event for the retired Voice Studio, review it in Stripe", { id: event.id, type: event.type });
+    return;
+  }
 
   switch (event.type) {
     case "checkout.session.completed": {
@@ -336,15 +318,6 @@ async function handle(event: Stripe.Event, signatureVerifiedWithLiveSecret: bool
       // all up on the next /installed sync.
       if (session.metadata?.source === "terminalsync_bundle") {
         await handleBundleCheckout(session);
-        break;
-      }
-
-      // Voice Studio checkout is isolated from TerminalSync subscriptions.
-      // Only paid one-time production SKUs provision here; the recurring
-      // packs are granted by their own paid invoices.
-      if (session.metadata?.business === "voice-studio") {
-        await provisionVoiceStudioCheckout(session, event.created);
-        await handleVoiceStudioCheckout(session);
         break;
       }
 
@@ -397,10 +370,6 @@ async function handle(event: Stripe.Event, signatureVerifiedWithLiveSecret: bool
       const session = event.data.object as Stripe.Checkout.Session;
       if (session.metadata?.source === CREDIT_CHECKOUT_SOURCE) {
         await handleCreditCheckout(session, event, signatureVerifiedWithLiveSecret);
-      } else if (session.metadata?.business === "voice-studio") {
-        // The completed event already handles the legacy notification.
-        // Delayed payment only makes the one-time grant eligible now.
-        await provisionVoiceStudioCheckout(session, event.created);
       }
       break;
     }
@@ -520,44 +489,11 @@ async function handle(event: Stripe.Event, signatureVerifiedWithLiveSecret: bool
         amount: invoice.amount_paid,
         customer: invoice.customer,
       });
-      // Voice Studio pack purchase/renewal — reserve one period per paid
-      // invoice; no TerminalSync subscription logic applies.
-      if (isVoiceStudioInvoice(invoice)) {
-        await provisionVoiceStudioInvoice(
-          invoice,
-          async (id) => (await fetchCustomerProfile(id)).email,
-          async (id) => {
-            if (!stripe) throw new Error("Stripe not configured");
-            return stripe.invoices.listLineItems(id, { limit: 100 }).autoPagingToArray({ limit: 1000 });
-          },
-        );
-        await handleVoiceStudioRenewal(invoice);
-        break;
-      }
       break;
     }
 
     case "invoice.payment_failed": {
       const invoice = event.data.object as Stripe.Invoice;
-      // Voice Studio renewal failed: no TerminalSync-branded email should
-      // reach this customer. At Voice Studio volume JM handles collection
-      // manually from the Stripe dashboard.
-      if (isVoiceStudioInvoice(invoice)) {
-        console.warn("[stripe] voice-studio invoice.payment_failed", {
-          id: invoice.id,
-          customer: invoice.customer,
-        });
-        await notifyVoiceStudioPayment(
-          "⚠️ Voice Studio — pack renewal payment failed",
-          [
-            `Invoice: ${invoice.id ?? "unknown"}`,
-            `Customer: ${typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id ?? "unknown"}`,
-            "",
-            "Stripe will retry the card. Handle collection from the Stripe dashboard.",
-          ],
-        );
-        break;
-      }
       console.warn("[stripe] invoice.payment_failed", {
         id: invoice.id,
         customer: invoice.customer,
@@ -717,82 +653,12 @@ async function handle(event: Stripe.Event, signatureVerifiedWithLiveSecret: bool
   }
 }
 
-// ─── Voice Studio (standalone dubbing business) ──────────────────────────
-// Fulfillment is human. Keep the payment notifications to the production
-// team in addition to the paid credits that now drive the client dashboard.
-
-async function notifyVoiceStudioPayment(subject: string, lines: string[]) {
-  console.log("[stripe] voice-studio notification", { subject });
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return;
-  const resend = new Resend(key);
-  try {
-    await resend.emails.send({
-      from: "Voice Studio <hola@terminalsync.ai>",
-      to: "hola@terminalsync.ai",
-      subject,
-      text: [
-        ...lines,
-        "",
-        "Open the production queue: https://terminalsync.ai/admin/voice-studio/production",
-      ].join("\n"),
-    });
-  } catch (err) {
-    // A failed notification must never fail the webhook itself —
-    // payments are still recorded by Stripe.
-    console.error("[stripe] voice-studio notification failed", err);
-  }
-}
-
-function vsAmount(amount: number | null | undefined, currency: string | null) {
-  return `$${((amount ?? 0) / 100).toFixed(2)} ${(currency ?? "usd").toUpperCase()}`;
-}
-
-async function handleVoiceStudioCheckout(session: Stripe.Checkout.Session) {
-  const sku = session.metadata?.sku ?? "unknown";
-  const email = session.customer_details?.email ?? "—";
-  const name = session.customer_details?.name ?? "—";
-  await notifyVoiceStudioPayment(
-    `💰 Voice Studio payment — ${sku} (${vsAmount(session.amount_total, session.currency)})`,
-    [
-      `SKU: ${sku}`,
-      `Amount: ${vsAmount(session.amount_total, session.currency)}`,
-      `Customer: ${name} <${email}>`,
-      `Session: ${session.id}`,
-      "",
-      `Reply to the customer to start onboarding: signed voice license + intake (channel, glossary, sponsors).`,
-      `Funnel reminder: setup → approve test clip → first video. Full refund until production starts.`,
-    ],
-  );
-  // Landing → CRM (allowed direction per the handoff): the deal is Won —
-  // this creator is a paying client. Fail-open.
-  if (session.customer_details?.email) {
-    await markDealWonByEmail(session.customer_details.email);
-  }
-}
-
-async function handleVoiceStudioRenewal(invoice: Stripe.Invoice) {
-  const customerId =
-    typeof invoice.customer === "string" ? invoice.customer : invoice.customer?.id;
-  let email = invoice.customer_email ?? "—";
-  try {
-    if (customerId) {
-      const profile = await fetchCustomerProfile(customerId);
-      if (profile?.email) email = profile.email;
-    }
-  } catch {
-    // Email lookup is best-effort; the invoice id is enough to act.
-  }
-  await notifyVoiceStudioPayment(
-    `🔁 Voice Studio — pack renewal paid (${vsAmount(invoice.amount_paid, invoice.currency)})`,
-    [
-      `Invoice: ${invoice.id ?? "unknown"}`,
-      `Amount: ${vsAmount(invoice.amount_paid, invoice.currency)}`,
-      `Customer: ${email}`,
-      "",
-      `Start the new monthly delivery cycle for this client.`,
-    ],
-  );
+function isVoiceStudioEvent(event: Stripe.Event): boolean {
+  const object = event.data.object as {
+    metadata?: Stripe.Metadata | null;
+    parent?: { subscription_details?: { metadata?: Stripe.Metadata | null } | null } | null;
+  };
+  return object.metadata?.business === "voice-studio" || object.parent?.subscription_details?.metadata?.business === "voice-studio";
 }
 
 async function handleMarketplaceCheckout(session: Stripe.Checkout.Session) {
