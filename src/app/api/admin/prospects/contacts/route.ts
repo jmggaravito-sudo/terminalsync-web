@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { authenticate, isAdmin } from "@/lib/marketplace/auth";
 import { isChannel } from "@/lib/prospects/contacts";
+import { syncProspectToCrm } from "@/lib/prospects/crm";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 
@@ -75,6 +77,9 @@ export async function POST(req: Request) {
   // The draft was sent, or their reply makes it stale.
   const cleared = await sb.from("prospect_drafts").delete().match({ prospect_type: tab, prospect_id: id });
   if (cleared.error) return reply({ error: cleared.error.message }, 500);
+
+  // The message is already saved: a CRM failure only leaves it pending there.
+  await syncProspectToCrm(sb, tab, id);
 
   return reply({ ok: true, status: patch[creators ? "op_status" : "status"] ?? status });
 }

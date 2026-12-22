@@ -81,15 +81,15 @@ function replaceSegment(jsonBody: string, index: number, value: string): string 
 }
 
 export async function GET(req: Request) {
-  return handler(req, null);
-}
-
-async function handler(req: Request, putBody: { bodyEs?: string; bodyEn?: string } | null) {
   const user = await authenticate(req);
   if (!user || !isAdmin(user)) {
     return NextResponse.json({ error: "forbidden" }, { status: 403 });
   }
 
+  return handler(null);
+}
+
+async function handler(putBody: { bodyEs?: string; bodyEn?: string } | null) {
   try {
     const wf = await fetchWorkflow();
     const node = wf.nodes.find((n) => n.name === EMAIL_NODE_NAME);
@@ -201,11 +201,16 @@ async function handler(req: Request, putBody: { bodyEs?: string; bodyEn?: string
 }
 
 export async function PUT(req: Request) {
+  const user = await authenticate(req);
+  if (!user || !isAdmin(user)) {
+    return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  }
+
   let body: { bodyEs?: string; bodyEn?: string };
   try {
     body = (await req.json()) as { bodyEs?: string; bodyEn?: string };
   } catch {
     return NextResponse.json({ error: "invalid_json" }, { status: 400 });
   }
-  return handler(req, body);
+  return handler(body);
 }

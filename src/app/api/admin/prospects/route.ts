@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { denyUnlessAdmin } from "@/lib/adminGuard";
+import { crmConfig, crmLeadUrl } from "@/lib/prospects/crm";
 import { bogotaDayRange, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -74,11 +75,19 @@ export async function GET(req: Request) {
     .order("happened_at", { ascending: false });
   if (contacts.error) return fail(contacts.error.message, 500);
 
+  // Extra information: the board must load even when this table is missing.
+  const config = crmConfig();
+  const links = config ? await sb.from("prospect_crm_links").select("prospect_id,crm_lead,synced_until").eq("prospect_type", tab).in("prospect_id", ids) : null;
+  if (links?.error) console.error("[prospects crm] links", links.error.message);
+
   return NextResponse.json(
     {
       items: rows,
       contacts: contacts.data ?? [],
       drafts: drafts.data ?? [],
+      crm: config
+        ? (links?.data ?? []).map((l) => ({ prospect_id: l.prospect_id, url: l.crm_lead ? crmLeadUrl(config.site, l.crm_lead) : null, synced_until: l.synced_until }))
+        : null,
       total: items.count ?? 0,
       counts: Object.fromEntries(views.map((v, i) => [v, counts[i].count ?? 0])),
       lead: lead?.data ?? null,
