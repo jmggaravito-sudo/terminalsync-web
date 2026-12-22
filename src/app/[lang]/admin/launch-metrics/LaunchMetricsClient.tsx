@@ -158,6 +158,38 @@ export function LaunchMetricsClient({ lang }: { lang: string }) {
             <AiSelectionSection ai={data.aiSelection} isEs={isEs} />
           </>
         ) : null}
+
+        {/* PostHog — dashboard compartido de solo lectura (no requiere la
+            API ni Bearer: el share link es público e inmutable). Muestra
+            visitas, embudos, módulos y facturas; los KPIs financieros
+            sensibles viven en las Cards de arriba con auth. */}
+        <section className="mt-12">
+          <div className="flex items-baseline justify-between gap-3 mb-4">
+            <h2 className="text-[14px] font-mono uppercase tracking-[0.14em] text-[var(--color-fg-muted)]">
+              {isEs ? "Analítica de producto — PostHog" : "Product analytics — PostHog"}
+            </h2>
+            <a
+              href="https://eu.posthog.com/project/405513/dashboard/1227550"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[12px] text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] underline"
+            >
+              {isEs ? "Abrir en PostHog ↗" : "Open in PostHog ↗"}
+            </a>
+          </div>
+          <iframe
+            src="https://eu.posthog.com/shared/n4Kiwhd7ZMpTQmfexGBtte4Fcs2VJA"
+            title={isEs ? "Dashboard de PostHog — TerminalSync" : "PostHog dashboard — TerminalSync"}
+            loading="lazy"
+            className="w-full rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel)]/60"
+            style={{ height: 1100 }}
+          />
+          <p className="mt-2 text-[11px] text-[var(--color-fg-muted)]">
+            {isEs
+              ? "Vista compartida de solo lectura: visitas, embudos, módulos y facturas."
+              : "Read-only shared view: visits, funnels, modules and invoices."}
+          </p>
+        </section>
       </section>
     </main>
   );

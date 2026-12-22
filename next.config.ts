@@ -47,7 +47,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "frame-src 'self' https://accounts.google.com https://docs.google.com https://*.google.com",
+      "frame-src 'self' https://accounts.google.com https://docs.google.com https://*.google.com https://eu.posthog.com",
       "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google.com https://*.vercel.app https://vitals.vercel-insights.com https://r.wdfl.co https://api.getrewardful.com https://releases.terminalsync.ai https://telemetry.terminalsync.ai",
       "frame-ancestors 'self'",
       "base-uri 'self'",
