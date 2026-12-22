@@ -40,15 +40,17 @@ export function EmailsClient({ lang }: { lang: string }) {
       const r = await fetch("/api/admin/emails", {
         headers: { Authorization: `Bearer ${token}` },
       });
+      // Una sola lectura del body: text → parse, para no consumir el stream dos veces.
+      const raw = await r.text();
+      const payload = JSON.parse(raw || "{}") as EmailsPayload & { error?: string; detail?: string };
       if (r.status === 403) {
         setError(isEs ? "No sos admin." : "Not authorized.");
         return;
       }
       if (!r.ok) {
-        setError(`API ${r.status}`);
+        setError(`${payload.error ?? `API ${r.status}`}${payload.detail ? ` — ${payload.detail}` : ""}`);
         return;
       }
-      const payload = (await r.json()) as EmailsPayload;
       setData(payload);
       setBodyEs(payload.bodies.es);
       setBodyEn(payload.bodies.en);
