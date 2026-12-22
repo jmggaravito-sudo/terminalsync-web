@@ -342,10 +342,10 @@
   </section>
 
   <details class="video-overview" aria-label="Recorrido grabado de la demo de Contabilidad">
-    <summary>¿Prefieres verlo en video? Recorrido con voz · 95 segundos</summary>
-    <p>La narración y los subtítulos de este video están en español.</p>
-    <video controls preload="none" poster="/contabilidad/poster.png" aria-label="Video del recorrido de Contabilidad">
-      <source src="/contabilidad/demo-contabilidad.mp4" type="video/mp4">
+    <summary>¿Prefieres verlo en video? Recorrido con subtítulos · 95 segundos</summary>
+    <p>Los subtítulos de este video están en español.</p>
+    <video controls preload="none" poster="/contabilidad/poster.png" aria-label="Video del recorrido de Contabilidad" id="videoRecorrido">
+      <source src="/contabilidad/demo-contabilidad.mp4" type="video/mp4" id="videoRecorridoSrc">
       Tu navegador no admite la reproducción de video.
     </video>
   </details>
@@ -576,9 +576,12 @@
     "La diferencia tiene nombre y apellido: no es un error de tu libro.": "The difference has a specific explanation: it is not an error in your ledger.",
     "No te debe nadie: todas las facturas del mes están cobradas.": "No one owes you anything: all invoices for the month have been paid.",
     "El extracto ya cuadra con el libro.": "The statement now matches the ledger.",
+    "Aprobar": "Approve",
+    "Una bolsa menos": "One bag less",
+    "Una bolsa más": "One bag more",
     "Recorrido grabado · 95 segundos": "Recorded walkthrough · 95 seconds",
-    "¿Prefieres verlo en video? Recorrido con voz · 95 segundos": "Prefer a video? Narrated walkthrough · 95 seconds",
-    "La narración y los subtítulos de este video están en español.": "This video’s narration and captions are in Spanish.",
+    "¿Prefieres verlo en video? Recorrido con subtítulos · 95 segundos": "Prefer a video? Walkthrough with subtitles · 95 seconds",
+    "Los subtítulos de este video están en español.": "Subtitles in English.",
     "Recorrido grabado de la demo de Contabilidad": "Recorded accounting demo",
     "Video del recorrido de Contabilidad": "Accounting walkthrough video",
     "Tu navegador no admite la reproducción de video.": "Your browser does not support video playback.",
@@ -1183,6 +1186,19 @@
     if (PASOS[paso].mirar) S.hecho[paso] = true;
   }
 
+  // El recorrido grabado tiene una versión por idioma: en inglés se usa el
+  // video con narración y subtítulos en inglés, no el español.
+  function ajustarVideo() {
+    if (LANG !== "en") return;
+    // En modo embed el bloque de video está oculto: no hace falta pedir el
+    // archivo en inglés, y así el iframe del landing no baja 6 MB de más.
+    if (document.body.classList.contains("embed")) return;
+    const src = document.getElementById("videoRecorridoSrc");
+    if (src) src.src = "/contabilidad/demo-contabilidad-en.mp4";
+    const vid = document.getElementById("videoRecorrido");
+    if (vid) vid.poster = "/contabilidad/poster-en.png";
+  }
+
   function render() {
     marcarPasoVisto();
     renderRail();
@@ -1191,6 +1207,7 @@
     renderFoot();
     $("mesLabel").textContent = "Noviembre 2026";
     localizeDOM(document.body);
+    ajustarVideo();
   }
 
   /* ── Avisos ─────────────────────────────────────────────────────────── */
