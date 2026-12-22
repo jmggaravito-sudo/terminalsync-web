@@ -40,12 +40,13 @@ export function EmailsClient({ lang }: { lang: string }) {
       const r = await fetch("/api/admin/emails", {
         headers: { Authorization: `Bearer ${token}` },
       });
+      const errPayload = (await r.json().catch(() => ({}))) as { error?: string; detail?: string };
       if (r.status === 403) {
         setError(isEs ? "No sos admin." : "Not authorized.");
         return;
       }
       if (!r.ok) {
-        setError(`API ${r.status}`);
+        setError(`${errPayload.error ?? `API ${r.status}`}${errPayload.detail ? ` — ${errPayload.detail}` : ""}`);
         return;
       }
       const payload = (await r.json()) as EmailsPayload;
