@@ -1,15 +1,10 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isLocale } from "@/content";
-import { AdminNav } from "./AdminNav";
+import { getDict, isLocale } from "@/content";
+import { AdminShell } from "@/components/admin/AdminShell";
 
-/**
- * Shared shell for every /[lang]/admin page. Adds one consistent top nav so
- * the admin sections (metrics, trends, discovery, marketplace, comp,
- * mercadopago, ops) stop being disconnected islands. Each page keeps its own
- * <main>; this only prepends the nav. Auth stays where it already lives — the
- * middleware gates /admin (signed-in), and each /api/admin route enforces the
- * ADMIN_EMAILS allowlist.
- */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
+
 export default async function AdminLayout({
   children,
   params,
@@ -19,11 +14,9 @@ export default async function AdminLayout({
 }) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-
   return (
-    <div className="min-h-screen bg-[var(--color-bg)]">
-      <AdminNav lang={lang} />
+    <AdminShell lang={lang} theme={getDict(lang).theme}>
       {children}
-    </div>
+    </AdminShell>
   );
 }

@@ -81,3 +81,29 @@ Saludos,
 JM
 TerminalSync`;
 }
+
+const ENGLISH_COUNTRIES = new Set(["us", "usa", "united states", "ca", "canada", "gb", "uk", "united kingdom", "au", "australia", "nz", "ie"]);
+
+/** Leads the daily discovery finds because they asked for software or AI in
+ *  public. They need a reply to what they said, not the local-business pitch. */
+export function isIntentLead(lead: Pick<BusinessLead, "niche">): boolean {
+  return Boolean(lead.niche && /\bia\b/i.test(lead.niche));
+}
+
+export function speaksEnglish(lead: Pick<BusinessLead, "country">): boolean {
+  return ENGLISH_COUNTRIES.has((lead.country ?? "").trim().toLowerCase());
+}
+
+/** First message for a company, in its language. */
+export function firstMessage(lead: Pick<BusinessLead, "name" | "niche" | "country">): string {
+  if (speaksEnglish(lead)) {
+    const opening = isIntentLead(lead)
+      ? "I saw your post about the software you use to run your business."
+      : "I'm reaching out from TerminalSync.";
+    return `Hi ${lead.name}, ${opening} We make a Mac app that keeps the work of a small business (clients, messages, documents, accounting) in one place, with AI that prepares things and waits for your OK. You can try it free for 7 days, no card. Want me to show you how it would look for your business?`;
+  }
+  if (isIntentLead(lead)) {
+    return `Hola ${lead.name}, vi tu publicación sobre las herramientas que usas en tu negocio. En TerminalSync hicimos una app para Mac que reúne clientes, mensajes, documentos y contabilidad en un solo lugar, con IA que prepara el trabajo y espera tu visto bueno. La puedes probar 7 días gratis, sin tarjeta. ¿Te muestro cómo se vería en tu negocio?`;
+  }
+  return whatsappTemplate(lead);
+}

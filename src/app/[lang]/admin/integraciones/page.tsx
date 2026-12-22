@@ -43,7 +43,7 @@ export default async function IntegracionesPage({ params }: Props) {
         <nav className="flex flex-wrap gap-2">
           <a
             href={`/${lang}/admin/integraciones/loop-runs`}
-            className="admin-ops-nav-button inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors"
+            className="border-[var(--color-border-strong)] bg-[var(--color-panel)] inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors"
           >
             🔁 {isEs ? "Corridas del Loop" : "Loop runs"}
           </a>

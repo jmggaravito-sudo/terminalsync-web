@@ -358,7 +358,7 @@ function CandidateForm({ isEs }: { isEs: boolean }) {
                 key={t}
                 type="button"
                 onClick={() => setType(t)}
-                className={`rounded-lg px-3 py-1.5 text-[13px] ${type === t ? "bg-[var(--color-accent)] text-white" : "text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]"}`}
+                className={`rounded-lg px-3 py-1.5 text-[13px] ${type === t ? "bg-[var(--color-accent-solid)] text-white" : "text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]"}`}
               >
                 {TYPE_LABEL[t][isEs ? "es" : "en"]}
               </button>
@@ -631,7 +631,7 @@ function CandidateForm({ isEs }: { isEs: boolean }) {
         <button
           onClick={() => void submit()}
           disabled={busy}
-          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--color-accent)] px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
+          className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[var(--color-accent-solid)] px-5 py-2.5 text-[14px] font-semibold text-white disabled:opacity-50"
         >
           {busy ? (
             <Loader2 size={15} className="animate-spin" />

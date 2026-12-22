@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/adminGuard";
+import { bogotaDayRange, PAGE_SIZE, PROSPECT_SOURCES, toProspectTab } from "@/lib/prospects/query";
+import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const headers = { "Cache-Control": "private, no-store" };
+const fail = (error: string, status: number) => NextResponse.json({ error }, { status, headers });
+
+/** GET /api/admin/prospects?tab=&status=&day=&keyword=&niche=&sort=&page=&lead=
+ *  One page of prospects, plus how many match the filters in each status. */
+export async function GET(req: Request) {
+  const denied = await denyUnlessAdmin(req);
+  if (denied) return denied;
+  const sb = getSupabaseAdmin();
+  if (!sb) return fail("Supabase not configured", 503);
+
+  const params = new URL(req.url).searchParams;
+  const tab = toProspectTab(params.get("tab"));
+  const source = PROSPECT_SOURCES[tab];
+  const status = params.get("status") ?? source.statuses[0];
+  if (!source.statuses.includes(status)) return fail("invalid status", 400);
+  const page = Number(params.get("page") ?? 0);
+  if (!Number.isInteger(page) || page < 0) return fail("invalid page", 400);
+  const day = params.get("day");
+  const range = day ? bogotaDayRange(day) : null;
+  if (day && !range) return fail("invalid day", 400);
+  const keyword = params.get("keyword");
+  const niche = params.get("niche");
+
+  const query = (inStatus: string, head: boolean) => {
+    let q = sb.from(source.table).select(head ? "id" : "*", { count: "exact", head }).eq(source.statusColumn, inStatus);
+    if (range) q = q.gte("discovered_at", range.from).lt("discovered_at", range.to);
+    if (keyword) q = q.eq("source_keyword", keyword);
+    if (niche) q = q.eq("niche", niche);
+    return q;
+  };
+
+  const byReach = tab === "creadores" && params.get("sort") === "audiencia";
+  const list = query(status, false)
+    .order(byReach ? "subscribers" : "discovered_at", { ascending: false, nullsFirst: false })
+    .order("id", { ascending: true })
+    .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
+  const [items, ...counts] = await Promise.all([list, ...source.statuses.map((s) => query(s, true))]);
+  const failed = [items, ...counts].find((res) => res.error);
+  if (failed?.error) return fail(failed.error.message, 500);
+
+  const leadId = params.get("lead");
+  const lead = leadId ? await sb.from(source.table).select("*").eq("id", leadId).maybeSingle() : null;
+
+  return NextResponse.json(
+    {
+      items: items.data ?? [],
+      total: items.count ?? 0,
+      counts: Object.fromEntries(source.statuses.map((s, i) => [s, counts[i].count ?? 0])),
+      lead: lead?.data ?? null,
+    },
+    { headers },
+  );
+}

@@ -136,6 +136,10 @@ const config: NextConfig = {
         destination: "/:lang/admin/integraciones/loop-runs",
         permanent: true,
       },
+      { source: "/admin/loop-runs", destination: "/es/admin/integraciones/loop-runs", permanent: true },
+      // Las dos colas de contacto viven ahora en un solo tablero.
+      { source: "/:lang/admin/ops/outreach", destination: "/:lang/admin/ops", permanent: true },
+      { source: "/:lang/admin/business-leads", destination: "/:lang/admin/ops?tab=empresas", permanent: true },
     ];
   },
 };

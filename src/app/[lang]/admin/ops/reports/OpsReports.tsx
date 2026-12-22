@@ -15,7 +15,7 @@ export function OpsReports({ lang }: { lang: string }) {
     <main className="min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)]">
       <section className="mx-auto max-w-4xl px-4 sm:px-6 pt-12 sm:pt-16 pb-16">
         <a
-          href={`/${lang}/admin/ops`}
+          href={`/${lang}/admin/automatizaciones`}
           className="text-[12px] text-[var(--color-fg-muted)] hover:text-[var(--color-fg)]"
         >
           ← {isEs ? "Dashboard de flujos" : "Flows dashboard"}

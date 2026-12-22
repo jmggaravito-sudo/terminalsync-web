@@ -18,7 +18,7 @@ export default async function AdminTrends({ params }: Props) {
   const isEs = lang === "es";
   return (
     <main className="min-h-screen bg-[var(--color-bg)] text-[var(--color-fg)]">
-      <section className="mx-auto max-w-5xl px-4 sm:px-6 pt-16 sm:pt-20 pb-16">
+      <section className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
         <h1 className="text-[22px] sm:text-[28px] font-semibold tracking-tight">
           {isEs ? "Radar de oportunidades" : "Opportunity Radar"}
         </h1>
