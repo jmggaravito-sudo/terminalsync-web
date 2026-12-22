@@ -1,8 +1,10 @@
 export const BUSINESS_LEAD_STATUSES = [
   "nuevo",
   "contactado",
+  "respondio",
   "agendado",
   "cliente",
+  "espera_windows",
   "descartado",
 ] as const;
 export type BusinessLeadStatus = (typeof BUSINESS_LEAD_STATUSES)[number];

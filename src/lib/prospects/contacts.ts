@@ -1,0 +1,50 @@
+export const CHANNELS = {
+  facebook_dm: { es: "Facebook, mensaje", en: "Facebook message" },
+  facebook_comentario: { es: "Facebook, comentario", en: "Facebook comment" },
+  reddit_dm: { es: "Reddit, mensaje", en: "Reddit message" },
+  reddit_comentario: { es: "Reddit, comentario", en: "Reddit comment" },
+  youtube_comentario: { es: "YouTube, comentario", en: "YouTube comment" },
+  instagram: { es: "Instagram", en: "Instagram" },
+  linkedin: { es: "LinkedIn", en: "LinkedIn" },
+  x: { es: "X", en: "X" },
+  tiktok: { es: "TikTok", en: "TikTok" },
+  whatsapp: { es: "WhatsApp", en: "WhatsApp" },
+  email: { es: "Correo", en: "Email" },
+} as const;
+
+export type Channel = keyof typeof CHANNELS;
+export type Direction = "enviado" | "respuesta";
+
+export interface ProspectContact {
+  id: string;
+  prospect_id: string;
+  direction: Direction;
+  channel: Channel;
+  message: string;
+  recorded_by: string | null;
+  happened_at: string;
+}
+
+export function isChannel(value: unknown): value is Channel {
+  return typeof value === "string" && Object.hasOwn(CHANNELS, value);
+}
+
+/** Best first guess of where to write, from the link the search found. */
+export function suggestChannel(url: string | null, platform?: string | null): Channel {
+  const where = `${url ?? ""} ${platform ?? ""}`.toLowerCase();
+  if (where.includes("facebook")) return "facebook_dm";
+  if (where.includes("reddit")) return "reddit_dm";
+  if (where.includes("instagram")) return "instagram";
+  if (where.includes("tiktok")) return "tiktok";
+  if (where.includes("linkedin")) return "linkedin";
+  if (where.includes("youtu")) return "youtube_comentario";
+  return "email";
+}
+
+/** Whole days since our last message, or null when nothing was sent or they
+ *  already wrote back. `contacts` comes newest first. */
+export function daysWithoutReply(contacts: Pick<ProspectContact, "direction" | "happened_at">[], now: number): number | null {
+  const last = contacts[0];
+  if (!last || last.direction === "respuesta") return null;
+  return Math.max(0, Math.floor((now - new Date(last.happened_at).getTime()) / 86400_000));
+}

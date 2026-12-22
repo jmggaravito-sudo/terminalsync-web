@@ -3,11 +3,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
-import type { Lead, OpStatus, ReviewStatus } from "@/lib/outreach/types";
-import { bogotaDay, PAGE_SIZE, PROSPECT_SOURCES, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
+import type { Lead, OpStatus } from "@/lib/outreach/types";
+import { bogotaDay, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
+import type { ProspectContact } from "@/lib/prospects/contacts";
+import { draftChannel, needsMessage, type ProspectDraft } from "@/lib/prospects/drafts";
 import { parseTregNote } from "@/lib/prospects/tregNote";
 import type { ProspectsSummary } from "@/lib/prospects/summary";
 import { authedFetch } from "@/lib/supabase/browser";
+import { Composer, type ComposerActions } from "./Composer";
+import { contactSummary, type RecordContact } from "./ContactLog";
 import { CompanyDetail } from "./CompanyDetail";
 import { CreatorDetail } from "./CreatorDetail";
 import { buttonCls, inputCls, Tag } from "./ui";
@@ -16,12 +20,15 @@ type Prospect = Lead | BusinessLead;
 
 interface ListResponse {
   items: Prospect[];
+  contacts: ProspectContact[];
+  drafts: ProspectDraft[];
   total: number;
   counts: Record<string, number>;
   lead: Prospect | null;
 }
 
 const STATUS_LABELS: Record<string, { es: string; en: string }> = {
+  por_enviar: { es: "Por enviar", en: "To send" },
   pendiente: { es: "Pendientes", en: "Pending" },
   enviado: { es: "Enviados", en: "Sent" },
   respondio: { es: "Respondieron", en: "Replied" },
@@ -29,6 +36,7 @@ const STATUS_LABELS: Record<string, { es: string; en: string }> = {
   contactado: { es: "Contactadas", en: "Contacted" },
   agendado: { es: "Agendadas", en: "Booked" },
   cliente: { es: "Clientes", en: "Customers" },
+  espera_windows: { es: "Esperan Windows", en: "Waiting for Windows" },
   descartado: { es: "Descartados", en: "Discarded" },
 };
 
@@ -54,7 +62,8 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
   const tab = toProspectTab(search.get("tab"));
   const { statuses } = PROSPECT_SOURCES[tab];
   const requested = search.get("status");
-  const status = requested && statuses.includes(requested) ? requested : statuses[0];
+  const views = [statuses[0], QUEUE_VIEW, ...statuses.slice(1)];
+  const status = requested && views.includes(requested) ? requested : statuses[0];
   const day = search.get("day") ?? "";
   const keyword = search.get("keyword") ?? "";
   const niche = search.get("niche") ?? "";
@@ -67,7 +76,10 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
   const [selected, setSelected] = useState<Prospect | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [writing, setWriting] = useState<string[]>([]);
   const latest = useRef(0);
+  const asked = useRef(new Set<string>());
 
   const setParams = useCallback(
     (changes: Record<string, string>) => {
@@ -115,18 +127,96 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
     setSaving(true);
     setError(null);
     try {
-      const res = await readJson<{ replyBridge?: { status: string } }>(await authedFetch(url, { method: "POST", body: JSON.stringify(body) }));
-      await loadList();
+      const res = await readJson<{ replyBridge?: { status: string }; status?: string }>(await authedFetch(url, { method: "POST", body: JSON.stringify(body) }));
+      // A new contact can move the prospect to another tab: follow it there.
+      if (res.status && res.status !== status) setParams({ status: res.status, lead: String(body.id) });
+      else await loadList();
+      loadSummary();
       if (res.replyBridge?.status === "not_configured") {
         setError(isEs ? "Quedó guardado aquí. No se avisó a GHL ni a Telegram porque falta configurar ese enlace." : "Saved here. GHL and Telegram were not notified because that link is not set up.");
       }
     } catch (e) {
-      setError(`${isEs ? "No se pudo guardar" : "Could not save"}: ${e instanceof Error ? e.message : "Error"}`);
+      const reason = e instanceof Error ? e.message : "Error";
       await loadList();
+      setError(
+        reason === "already_recorded"
+          ? isEs ? "Ese mismo mensaje ya está registrado para este prospecto." : "That same message is already recorded for this prospect."
+          : `${isEs ? "No se pudo guardar" : "Could not save"}: ${reason}`,
+      );
     } finally {
       setSaving(false);
     }
   }
+
+  const contactsOf = (id: Prospect["id"]) => list?.contacts.filter((c) => c.prospect_id === String(id)) ?? [];
+  const draftOf = (id: Prospect["id"]) => list?.drafts.find((d) => d.prospect_id === String(id)) ?? null;
+  const record: RecordContact = (contact) => selected && void save("/api/admin/prospects/contacts", { tab, id: selected.id, ...contact });
+
+  const statusOf = (item: Prospect) => (tab === "creadores" ? (item as Lead).op_status : (item as BusinessLead).status);
+
+  const putDrafts = useCallback((drafts: ProspectDraft[]) => {
+    const ids = new Set(drafts.map((d) => d.prospect_id));
+    setList((current) => current && { ...current, drafts: [...current.drafts.filter((d) => !ids.has(d.prospect_id)), ...drafts] });
+  }, []);
+
+  const write = useCallback(
+    async (ids: string[], rewrite = false) => {
+      setWriting((current) => [...current, ...ids]);
+      try {
+        const res = await authedFetch("/api/admin/prospects/drafts", { method: "POST", body: JSON.stringify({ tab, ids, rewrite }) });
+        const { drafts, failed } = await readJson<{ drafts: ProspectDraft[]; failed: number }>(res);
+        putDrafts(drafts);
+        if (failed > 0) setError(isEs ? `La IA no pudo escribir ${failed} de las respuestas. Usa "Sugerir con IA" para intentarlo otra vez.` : `The AI could not write ${failed} of the replies. Use "Suggest with AI" to try again.`);
+        return true;
+      } catch (e) {
+        setError(`${isEs ? "La IA no pudo escribir las respuestas" : "The AI could not write the replies"}: ${e instanceof Error ? e.message : "Error"}`);
+        return false;
+      } finally {
+        setWriting((current) => current.filter((id) => !ids.includes(id)));
+      }
+    },
+    [tab, isEs, putDrafts],
+  );
+
+  // Every prospect on screen that needs a message gets one, five at a time.
+  // Each is asked for once: a failure waits for JM to press the button.
+  useEffect(() => {
+    if (!list || writing.length > 0) return;
+    const next = list.items
+      .filter((item) => {
+        const id = String(item.id);
+        const history = list.contacts.filter((c) => c.prospect_id === id);
+        const state = tab === "creadores" ? (item as Lead).op_status : (item as BusinessLead).status;
+        return !asked.current.has(`${tab}:${id}:${history.length}`) && !list.drafts.some((d) => d.prospect_id === id) && needsMessage(state, history);
+      })
+      .slice(0, 5);
+    if (next.length === 0) return;
+    for (const item of next) asked.current.add(`${tab}:${item.id}:${list.contacts.filter((c) => c.prospect_id === String(item.id)).length}`);
+    void write(next.map((item) => String(item.id)));
+  }, [list, tab, write, writing]);
+
+  async function saveDraft(id: string, draft: Parameters<ComposerActions["save"]>[0]) {
+    setSaving(true);
+    try {
+      const res = await authedFetch("/api/admin/prospects/drafts", { method: "PUT", body: JSON.stringify({ tab, id, ...draft }) });
+      const saved = await readJson<{ draft: ProspectDraft }>(res);
+      putDrafts([saved.draft]);
+      setError(null);
+      setNotice(draft.state === "por_enviar" ? (isEs ? "Aprobado. El mensaje quedó en Por enviar." : "Approved. The message is in To send.") : null);
+      // Approving or taking back a message moves it between views.
+      if (draft.state === "por_enviar" || status === QUEUE_VIEW) await loadList();
+    } catch (e) {
+      setError(`${isEs ? "No se pudo guardar" : "Could not save"}: ${e instanceof Error ? e.message : "Error"}`);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const composerActions = (id: string): ComposerActions => ({
+    save: (draft) => void saveDraft(id, draft),
+    rewrite: () => void write([id], true),
+    sent: (contact) => void save("/api/admin/prospects/contacts", { tab, id, direction: "enviado", ...contact }),
+  });
 
   const info = summary?.[tab];
   const run = info?.days.find((d) => d.day === day);
@@ -141,7 +231,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
     <section className="px-4 py-8 lg:px-8">
       <h1 className="text-[26px] font-semibold tracking-tight">{isEs ? "Prospectos" : "Prospects"}</h1>
       <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
-        {isEs ? "Lo que encuentra Treg en la búsqueda diaria de las 10:00. Revisa, ajusta el mensaje y contacta." : "What Treg finds in the daily 10:00 search. Review, adjust the message and reach out."}
+        {isEs ? "Lo que encuentra Treg en la búsqueda diaria de las 10:00. La IA escribe la respuesta, tú la ajustas y la envías." : "What Treg finds in the daily 10:00 search. The AI writes the reply, you adjust it and send it."}
       </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:max-w-3xl">
@@ -209,12 +299,17 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
         )}
       </div>
 
+      {notice && (
+        <p role="status" className="mt-4 rounded-xl bg-emerald-500/15 px-4 py-3 text-[13px] text-emerald-300">
+          {notice}
+        </p>
+      )}
       {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-[13px] text-red-300">{error}</p>}
 
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_440px]">
         <div className={`overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel)] ${selected ? "hidden xl:block" : ""}`}>
           <div className="flex gap-1 overflow-x-auto border-b border-[var(--color-border)] px-2 pt-2">
-            {statuses.map((s) => (
+            {views.map((s) => (
               <button
                 key={s}
                 type="button"
@@ -230,7 +325,12 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
           {!list && !error && <p role="status" className="px-5 py-12 text-center text-[14px] text-[var(--color-fg-muted)]">{isEs ? "Cargando…" : "Loading…"}</p>}
           {list?.items.length === 0 && (
             <p className="px-5 py-12 text-center text-[14px] text-[var(--color-fg-muted)]">
-              {isEs ? "No hay prospectos con estos filtros. Prueba otro día u otro nicho." : "No prospects match these filters. Try another day or niche."}
+              {status === QUEUE_VIEW ? (isEs ? "No hay mensajes por enviar. Los que apruebes con el botón Enviar aparecen aquí." : "Nothing to send. Messages you approve with Send show up here.") : isEs ? "No hay prospectos con estos filtros. Prueba otro día u otro nicho." : "No prospects match these filters. Try another day or niche."}
+            </p>
+          )}
+          {status === QUEUE_VIEW && list && list.items.length > 0 && (
+            <p className="border-b border-[var(--color-border)] bg-[var(--color-panel-2)] px-5 py-3 text-[13px]">
+              {isEs ? "Tú ya aprobaste estos mensajes. Pídele a Claude en tu Chrome que los envíe, o envíalos tú con \"Copiar y abrir el post\"." : "You approved these messages. Ask Claude in your Chrome to send them, or do it yourself with \"Copy and open the post\"."}
             </p>
           )}
           <ul>
@@ -242,8 +342,21 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   onClick={() => setSelected(item)}
                   className={`block w-full px-5 py-3.5 text-left transition-colors ${selected?.id === item.id ? "bg-[var(--color-accent-glow)]" : "hover:bg-[var(--color-panel-2)]"}`}
                 >
-                  <Row item={item} tab={tab} isEs={isEs} />
+                  <Row item={item} tab={tab} isEs={isEs} contacts={contactsOf(item.id)} />
                 </button>
+                {(needsMessage(statusOf(item), contactsOf(item.id)) || draftOf(item.id)?.state === "por_enviar") && (
+                  <div className="px-5 pb-5">
+                    <Composer
+                      draft={draftOf(item.id)}
+                      fallbackChannel={draftChannel(tab, item, contactsOf(item.id))}
+                      url={tab === "creadores" ? ((item as Lead).source_url ?? (item as Lead).profile_url) : (item as BusinessLead).google_maps_url}
+                      writing={writing.includes(String(item.id))}
+                      saving={saving}
+                      isEs={isEs}
+                      actions={composerActions(String(item.id))}
+                    />
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -266,8 +379,9 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   lead={selected as Lead}
                   isEs={isEs}
                   saving={saving}
-                  onReview={(review: ReviewStatus) => void save("/api/outreach/review", { id: selected.id, status: review })}
-                  onStatus={(next: OpStatus, message) => void save("/api/outreach/update", { id: selected.id, op_status: next, op_last_message: message })}
+                    onStatus={(next: OpStatus) => void save("/api/outreach/update", { id: selected.id, op_status: next })}
+                  contacts={contactsOf(selected.id)}
+                  onRecord={record}
                 />
               ) : (
                 <CompanyDetail
@@ -276,11 +390,13 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   isEs={isEs}
                   saving={saving}
                   onSave={(next: BusinessLeadStatus, notes) => void save("/api/business-leads/update", { id: selected.id, status: next, notes })}
+                  contacts={contactsOf(selected.id)}
+                  onRecord={record}
                 />
               )}
             </>
           ) : (
-            <p className="py-16 text-center text-[14px] text-[var(--color-fg-muted)]">{isEs ? "Elige un prospecto para ver sus datos y el mensaje." : "Pick a prospect to see its details and message."}</p>
+            <p className="py-16 text-center text-[14px] text-[var(--color-fg-muted)]">{isEs ? "Elige un prospecto para ver sus datos y el historial." : "Pick a prospect to see its details and history."}</p>
           )}
         </div>
       </div>
@@ -303,7 +419,7 @@ function DayChip({ active, onClick, children }: { active: boolean; onClick: () =
   );
 }
 
-function Row({ item, tab, isEs }: { item: Prospect; tab: ProspectTab; isEs: boolean }) {
+function Row({ item, tab, isEs, contacts }: { item: Prospect; tab: ProspectTab; isEs: boolean; contacts: ProspectContact[] }) {
   const found = item.discovered_at
     ? new Date(item.discovered_at).toLocaleDateString(isEs ? "es-CO" : "en-US", { day: "numeric", month: "short", timeZone: "America/Bogota" })
     : "";
@@ -324,6 +440,7 @@ function Row({ item, tab, isEs }: { item: Prospect; tab: ProspectTab; isEs: bool
         {item.source_keyword && <Tag>{item.source_keyword}</Tag>}
         <span className="text-[12px] text-[var(--color-fg-muted)]">{found}</span>
       </span>
+      <span className={`mt-1.5 block text-[12px] ${contacts[0]?.direction === "respuesta" ? "font-semibold text-emerald-400" : "text-[var(--color-fg-muted)]"}`}>{contactSummary(contacts, isEs)}</span>
     </>
   );
 }
