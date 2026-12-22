@@ -6,7 +6,6 @@ import { useAdminData } from "./AdminData";
 import { ADMIN_NAV } from "./adminNav";
 
 const DESCRIPTIONS: Record<string, { es: string; en: string }> = {
-  "leads-linkedin": { es: "Contactos de LinkedIn y su mensaje.", en: "LinkedIn contacts and their message." },
   trends: { es: "Temas del mercado para contenido y ventas.", en: "Market topics for content and sales." },
   "launch-metrics": { es: "Registros, suscripciones y qué IA conecta la gente.", en: "Sign-ups, subscriptions and which AI people connect." },
   soporte: { es: "Conversaciones del asistente y sus correcciones.", en: "Assistant conversations and corrections." },

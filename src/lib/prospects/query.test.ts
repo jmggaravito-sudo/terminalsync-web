@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bogotaDay, bogotaDayRange, groupByDay } from "./query";
+import { bogotaDay, bogotaDayRange, groupByDay, onlyTreg, TREG_SINCE } from "./query";
 
 describe("prospect days", () => {
   it("counts a late-night UTC row on the Bogotá day it happened", () => {
@@ -24,5 +24,25 @@ describe("prospect days", () => {
       { day: "2026-12-21", count: 3, keywords: [{ keyword: "salones", count: 2 }] },
       { day: "2026-12-20", count: 1, keywords: [{ keyword: "crm", count: 1 }] },
     ]);
+  });
+});
+
+describe("onlyTreg", () => {
+  const calls: string[][] = [];
+  const query = {
+    gte: (...args: string[]) => (calls.push(["gte", ...args]), query),
+    or: (...args: string[]) => (calls.push(["or", ...args]), query),
+  };
+
+  it("leaves out everything from before Treg", () => {
+    calls.length = 0;
+    onlyTreg(query, "creadores");
+    expect(calls).toEqual([["gte", "discovered_at", TREG_SINCE]]);
+  });
+
+  it("also leaves out companies that came from Google Maps", () => {
+    calls.length = 0;
+    onlyTreg(query, "empresas");
+    expect(calls[1][1]).toContain('notes.ilike."[treg%"');
   });
 });

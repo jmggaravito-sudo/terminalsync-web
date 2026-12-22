@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { firstMessage } from "@/lib/businessLeads/templates";
+import { genericMessage, messageLang, type MessageLang } from "@/lib/businessLeads/templates";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
+import { parseTregNote } from "@/lib/prospects/tregNote";
 import { buttonCls, Fact, inputCls, SafeLink, Tag } from "./ui";
 
 /** The cron stores the post it found in `google_maps_url`, so name the link
@@ -26,7 +27,10 @@ export function CompanyDetail({
   saving: boolean;
   onSave: (status: BusinessLeadStatus, notes: string) => void;
 }) {
-  const [message, setMessage] = useState(() => firstMessage(lead));
+  const note = parseTregNote(lead.notes);
+  const messageIn = (l: MessageLang) => note[l] ?? genericMessage(lead.name, l);
+  const [lang, setLang] = useState<MessageLang>(() => messageLang(lead));
+  const [message, setMessage] = useState(() => messageIn(messageLang(lead)));
   const [notes, setNotes] = useState(lead.notes ?? "");
   const [copied, setCopied] = useState(false);
   const phone = lead.phone_e164?.replace(/\D/g, "");
@@ -63,18 +67,37 @@ export function CompanyDetail({
         <Fact label="Email">{lead.email || "—"}</Fact>
       </dl>
 
-      <label htmlFor="company-notes" className="mt-6 block text-[14px] font-semibold">{isEs ? "Señal y notas" : "Signal and notes"}</label>
-      <textarea id="company-notes" className={`${inputCls} mt-2 h-32 w-full resize-y py-2.5 leading-relaxed`} value={notes} onChange={(e) => setNotes(e.target.value)} />
-      {notes !== (lead.notes ?? "") && (
-        <button type="button" className={`${buttonCls()} mt-2`} disabled={saving} onClick={() => onSave(lead.status, notes)}>
-          {isEs ? "Guardar notas" : "Save notes"}
-        </button>
+      {note.signal && (
+        <>
+          <h3 className="mt-6 text-[14px] font-semibold">{isEs ? "Qué dijo" : "What they said"}</h3>
+          <p className="mt-1.5 whitespace-pre-wrap text-[14px] leading-relaxed">{note.signal}</p>
+        </>
       )}
 
-      <label htmlFor="company-message" className="mt-6 block text-[14px] font-semibold">{isEs ? "Mensaje" : "Message"}</label>
+      <div className="mt-6 flex items-center justify-between gap-2">
+        <label htmlFor="company-message" className="text-[14px] font-semibold">{isEs ? "Mensaje" : "Message"}</label>
+        <div className="flex gap-1" role="group" aria-label={isEs ? "Idioma del mensaje" : "Message language"}>
+          {(["en", "es"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              aria-pressed={lang === l}
+              onClick={() => {
+                setLang(l);
+                setMessage(messageIn(l));
+              }}
+              className={`h-8 rounded-lg px-3 text-[13px] ${lang === l ? "bg-[var(--color-accent-glow)] font-semibold text-[var(--color-accent-soft)]" : "text-[var(--color-fg-muted)] hover:bg-[var(--color-panel-2)]"}`}
+            >
+              {l === "en" ? (isEs ? "Inglés" : "English") : isEs ? "Español" : "Spanish"}
+            </button>
+          ))}
+        </div>
+      </div>
       <textarea id="company-message" className={`${inputCls} mt-2 h-44 w-full resize-y py-2.5 leading-relaxed`} value={message} onChange={(e) => setMessage(e.target.value)} />
       <p className="mt-1.5 text-[12px] text-[var(--color-fg-muted)]">
-        {isEs ? "Nada se envía solo: copia el mensaje y mándalo tú." : "Nothing is sent for you: copy the message and send it yourself."}
+        {note[lang]
+          ? isEs ? "Borrador de la búsqueda diaria. Revísalo antes de enviarlo: nada se envía solo." : "Draft from the daily search. Check it before sending: nothing is sent for you."
+          : isEs ? "La búsqueda no dejó borrador para este, así que el mensaje es general. Ajústalo a lo que dijo." : "The search left no draft for this one, so the message is generic. Fit it to what they said."}
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" className={buttonCls("primary")} onClick={() => void copy()}>
@@ -101,6 +124,13 @@ export function CompanyDetail({
           <button type="button" className={buttonCls("quiet")} disabled={saving} onClick={() => onSave("descartado", notes)}>{isEs ? "Descartar" : "Discard"}</button>
         )}
       </div>
+      <details className="mt-4 text-[13px]">
+        <summary className="cursor-pointer text-[var(--color-fg-muted)]">{isEs ? "Editar la nota completa" : "Edit the full note"}</summary>
+        <textarea aria-label={isEs ? "Nota completa" : "Full note"} className={`${inputCls} mt-2 h-40 w-full resize-y py-2.5 leading-relaxed`} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <button type="button" className={`${buttonCls()} mt-2`} disabled={saving || notes === (lead.notes ?? "")} onClick={() => onSave(lead.status, notes)}>
+          {isEs ? "Guardar nota" : "Save note"}
+        </button>
+      </details>
     </>
   );
 }

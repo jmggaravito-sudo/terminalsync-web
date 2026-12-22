@@ -6,6 +6,25 @@ export type ProspectTab = (typeof PROSPECT_TABS)[number];
 
 export const PAGE_SIZE = 50;
 
+/** Treg is the only client source. Its daily search started on this day; rows
+ *  before it came from n8n and Google Maps. They stay in the database, but the
+ *  board does not show them. */
+export const TREG_SINCE = "2026-12-01T05:00:00.000Z";
+
+/** Google Maps searches still added a few companies after that day, so for
+ *  companies the row must also carry Treg's note or its software/AI niche. */
+const TREG_COMPANY = 'notes.ilike."[treg%",niche.ilike."ia/%",niche.ilike."software/ia%"';
+
+interface Filterable<Q> {
+  gte(column: string, value: string): Q;
+  or(filters: string): Q;
+}
+
+export function onlyTreg<Q extends Filterable<Q>>(query: Q, tab: ProspectTab): Q {
+  const recent = query.gte("discovered_at", TREG_SINCE);
+  return tab === "empresas" ? recent.or(TREG_COMPANY) : recent;
+}
+
 export const PROSPECT_SOURCES = {
   creadores: { table: "agency_influencers", statusColumn: "op_status", statuses: OP_STATUSES as readonly string[] },
   empresas: { table: "business_leads", statusColumn: "status", statuses: BUSINESS_LEAD_STATUSES as readonly string[] },

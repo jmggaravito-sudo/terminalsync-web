@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
 import type { Lead, OpStatus, ReviewStatus } from "@/lib/outreach/types";
 import { bogotaDay, PAGE_SIZE, PROSPECT_SOURCES, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
+import { parseTregNote } from "@/lib/prospects/tregNote";
 import type { ProspectsSummary } from "@/lib/prospects/summary";
 import { authedFetch } from "@/lib/supabase/browser";
 import { CompanyDetail } from "./CompanyDetail";
@@ -140,7 +141,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
     <section className="px-4 py-8 lg:px-8">
       <h1 className="text-[26px] font-semibold tracking-tight">{isEs ? "Prospectos" : "Prospects"}</h1>
       <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
-        {isEs ? "Lo que encuentra la búsqueda diaria de las 10:00. Revisa, ajusta el mensaje y contacta." : "What the daily 10:00 search finds. Review, adjust the message and reach out."}
+        {isEs ? "Lo que encuentra Treg en la búsqueda diaria de las 10:00. Revisa, ajusta el mensaje y contacta." : "What Treg finds in the daily 10:00 search. Review, adjust the message and reach out."}
       </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:max-w-3xl">
@@ -205,15 +206,6 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
             <option value="">{isEs ? "Más recientes primero" : "Newest first"}</option>
             <option value="audiencia">{isEs ? "Más seguidores primero" : "Most followers first"}</option>
           </select>
-        )}
-        {tab === "empresas" && (
-          <MapsSearch
-            isEs={isEs}
-            onDone={() => {
-              loadSummary();
-              void loadList();
-            }}
-          />
         )}
       </div>
 
@@ -325,7 +317,7 @@ function Row({ item, tab, isEs }: { item: Prospect; tab: ProspectTab; isEs: bool
           {creator ? [creator.platform, creator.subscribers != null && Intl.NumberFormat(isEs ? "es-CO" : "en-US", { notation: "compact" }).format(creator.subscribers)].filter(Boolean).join(" · ") : [company?.city, company?.country].filter(Boolean).join(", ")}
         </span>
       </span>
-      {company?.notes && <span className="mt-1 line-clamp-2 block text-[13px] text-[var(--color-fg-muted)]">{company.notes.replace(/^\[[^\]]*\]\s*/, "")}</span>}
+      {company?.notes && <span className="mt-1 line-clamp-2 text-[13px] text-[var(--color-fg-muted)]">{parseTregNote(company.notes).signal}</span>}
       <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
         {creator && creator.status !== "pending" && <Tag tone={creator.status === "qualified" ? "ok" : "no"}>{creator.status === "qualified" ? (isEs ? "Aprobado" : "Approved") : isEs ? "Rechazado" : "Rejected"}</Tag>}
         {item.niche && <Tag>{item.niche}</Tag>}
@@ -333,44 +325,5 @@ function Row({ item, tab, isEs }: { item: Prospect; tab: ProspectTab; isEs: bool
         <span className="text-[12px] text-[var(--color-fg-muted)]">{found}</span>
       </span>
     </>
-  );
-}
-
-function MapsSearch({ isEs, onDone }: { isEs: boolean; onDone: () => void }) {
-  const [query, setQuery] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<string | null>(null);
-
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    if (!query.trim() || busy) return;
-    setBusy(true);
-    setResult(null);
-    try {
-      const { ingest } = await readJson<{ ingest: { inserted?: number; skipped?: number } }>(
-        await authedFetch("/api/business-leads/search", { method: "POST", body: JSON.stringify({ query: query.trim() }) }),
-      );
-      setResult(isEs ? `${ingest.inserted ?? 0} nuevas, ${ingest.skipped ?? 0} repetidas` : `${ingest.inserted ?? 0} new, ${ingest.skipped ?? 0} repeated`);
-      setQuery("");
-      onDone();
-    } catch (err) {
-      setResult(`${isEs ? "No se pudo buscar" : "Search failed"}: ${err instanceof Error ? err.message : "Error"}`);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
-      <input
-        aria-label={isEs ? "Buscar negocios en Google Maps" : "Search businesses on Google Maps"}
-        className={`${inputCls} w-72 max-w-full`}
-        placeholder={isEs ? "Buscar en Maps: dentistas en Bogotá" : "Search Maps: dentists in Bogotá"}
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      <button type="submit" className={buttonCls()} disabled={busy || !query.trim()}>{busy ? (isEs ? "Buscando…" : "Searching…") : isEs ? "Buscar" : "Search"}</button>
-      {result && <span role="status" className="text-[13px] text-[var(--color-fg-muted)]">{result}</span>}
-    </form>
   );
 }
