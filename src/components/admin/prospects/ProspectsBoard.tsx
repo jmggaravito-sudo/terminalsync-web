@@ -11,6 +11,7 @@ import { draftChannel, needsMessage, type ProspectDraft } from "@/lib/prospects/
 import { parseTregNote } from "@/lib/prospects/tregNote";
 import type { ProspectsSummary } from "@/lib/prospects/summary";
 import { authedFetch } from "@/lib/supabase/browser";
+import { CrmLine } from "./CrmLine";
 import { Composer, type ComposerActions } from "./Composer";
 import { contactSummary, type RecordContact } from "./ContactLog";
 import { CompanyDetail } from "./CompanyDetail";
@@ -247,6 +248,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
       <p className="mt-1 text-[14px] text-[var(--color-fg-muted)]">
         {isEs ? "Lo que encuentra Treg en la búsqueda diaria de las 10:00. La IA escribe la respuesta, tú la ajustas y la envías." : "What Treg finds in the daily 10:00 search. The AI writes the reply, you adjust it and send it."}
       </p>
+      <CrmLine isEs={isEs} contacts={list?.contacts ?? null} />
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:max-w-3xl">
         {tabs.map((item) => {
