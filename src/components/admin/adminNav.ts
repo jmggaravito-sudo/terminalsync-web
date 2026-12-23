@@ -1,5 +1,7 @@
 export interface AdminNavLink {
   slug: string;
+  /** Set when the section is another site: it opens in a new tab. */
+  url?: string;
   es: string;
   en: string;
 }
@@ -19,6 +21,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     links: [
       { slug: "ops", es: "Prospectos", en: "Prospects" },
       { slug: "ops/redes", es: "Mis redes", en: "My networks" },
+      { slug: "crm", url: "https://crm.terminalsync.ai/crm", es: "CRM", en: "CRM" },
       { slug: "ops/filtros", es: "Filtros de búsqueda", en: "Search filters" },
     ],
   },

@@ -7,6 +7,7 @@ import { ADMIN_NAV } from "./adminNav";
 
 const DESCRIPTIONS: Record<string, { es: string; en: string }> = {
   "ops/redes": { es: "Los perfiles desde los que escribes a los prospectos.", en: "The profiles you write to prospects from." },
+  crm: { es: "Frappe: el seguimiento de quienes ya respondieron.", en: "Frappe: follow-up of those who already replied." },
   "ops/filtros": { es: "Qué busca Treg cada día, qué guarda y qué descarta.", en: "What Treg searches every day, what it keeps and what it drops." },
   "launch-metrics": { es: "Registros, suscripciones y qué IA conecta la gente.", en: "Sign-ups, subscriptions and which AI people connect." },
   soporte: { es: "Conversaciones del asistente y sus correcciones.", en: "Assistant conversations and corrections." },
@@ -58,7 +59,7 @@ export function AdminHome({ lang }: { lang: string }) {
           <ul className="mt-3 divide-y divide-[var(--color-border)] rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel)]">
             {group.links.filter((link) => link.slug in DESCRIPTIONS).map((link) => (
               <li key={link.slug}>
-                <Link href={`${base}/${link.slug}`} className="flex flex-col gap-0.5 px-5 py-3.5 hover:bg-[var(--color-panel-2)] sm:flex-row sm:items-baseline sm:gap-6">
+                <Link href={link.url ?? `${base}/${link.slug}`} {...(link.url ? { target: "_blank", rel: "noopener noreferrer" } : {})} className="flex flex-col gap-0.5 px-5 py-3.5 hover:bg-[var(--color-panel-2)] sm:flex-row sm:items-baseline sm:gap-6">
                   <span className="shrink-0 text-[14px] font-semibold sm:w-52">{isEs ? link.es : link.en}</span>
                   <span className="text-[13px] text-[var(--color-fg-muted)]">{isEs ? DESCRIPTIONS[link.slug].es : DESCRIPTIONS[link.slug].en}</span>
                 </Link>

@@ -60,6 +60,13 @@ export function AdminShell({ lang, theme, children }: { lang: Locale; theme: Dic
           <ul className="mt-1.5 space-y-0.5">
             {group.links.map((link) => (
               <li key={link.slug}>
+                {link.url ? (
+                  <a href={link.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg px-3 py-2 text-[14px] text-[var(--color-fg)] transition-colors hover:bg-[var(--color-panel-2)]">
+                    {isEs ? link.es : link.en}
+                    <ExternalLink size={12} aria-hidden />
+                    <span className="sr-only">{isEs ? "(abre otra pestaña)" : "(opens a new tab)"}</span>
+                  </a>
+                ) : (
                 <Link
                   href={`/${lang}/admin/${link.slug}`}
                   aria-current={active === link.slug ? "page" : undefined}
@@ -71,6 +78,7 @@ export function AdminShell({ lang, theme, children }: { lang: Locale; theme: Dic
                 >
                   {isEs ? link.es : link.en}
                 </Link>
+                )}
               </li>
             ))}
           </ul>
