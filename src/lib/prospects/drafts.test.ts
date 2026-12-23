@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BusinessLead } from "@/lib/businessLeads/types";
-import { buildDraftPrompt, needsMessage, readDraft } from "./drafts";
+import { buildDraftPrompt, draftRequest, needsMessage, readDraft } from "./drafts";
 
 const lead = { name: "Ana", country: "US", source_keyword: "crm", notes: '[treg 2026-12-16] "Which app?" ES: Hola EN: Hi' } as BusinessLead;
 
@@ -37,6 +37,12 @@ describe("suggested messages", () => {
     const company = buildDraftPrompt("empresas", lead, "facebook_dm", [], "empresa");
     expect(company).toContain("comes from TerminalSync");
     expect(company).not.toContain("Always say he is the founder");
+  });
+
+  it("ask GLM to think little, in the way each version accepts", () => {
+    expect(draftRequest("glm-5.3-flash", 3000, "x")).toMatchObject({ thinking: { type: "enabled" }, reasoning_effort: "low", max_tokens: 3000 });
+    expect(draftRequest("glm-4.6", 3000, "x")).toMatchObject({ thinking: { type: "disabled" } });
+    expect(draftRequest("glm-4.6", 3000, "x")).not.toHaveProperty("reasoning_effort");
   });
 
   it("need a message or a reason not to write", () => {
