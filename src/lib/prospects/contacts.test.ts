@@ -3,7 +3,10 @@ import { daysWithoutReply, isChannel, suggestChannel } from "./contacts";
 
 describe("prospect contacts", () => {
   it("suggests the channel where the post was found", () => {
-    expect(suggestChannel("https://www.facebook.com/groups/1/posts/2")).toBe("facebook_dm");
+    expect(suggestChannel("https://www.facebook.com/groups/1/posts/2")).toBe("facebook_comentario");
+    expect(suggestChannel("https://www.facebook.com/ana")).toBe("facebook_dm");
+    expect(suggestChannel("https://www.facebook.com/permalink.php?story_fbid=1&id=2")).toBe("facebook_comentario");
+    expect(suggestChannel("https://www.reddit.com/r/smallbusiness/comments/1/crm/")).toBe("reddit_comentario");
     expect(suggestChannel(null, "Reddit")).toBe("reddit_dm");
     expect(suggestChannel("https://youtube.com/channel/x", "YouTube")).toBe("youtube_comentario");
   });

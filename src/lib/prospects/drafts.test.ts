@@ -29,6 +29,16 @@ describe("suggested messages", () => {
     expect(prompt).toContain("They wrote last.");
   });
 
+  it("are short and public in a comment, and always say who writes", () => {
+    const comment = buildDraftPrompt("empresas", lead, "facebook_comentario", []);
+    expect(comment).toContain("20 to 40 words");
+    expect(comment).toContain("Always say he is the founder");
+    expect(buildDraftPrompt("empresas", lead, "facebook_dm", [])).toContain("35 to 65 words");
+    const company = buildDraftPrompt("empresas", lead, "facebook_dm", [], "empresa");
+    expect(company).toContain("comes from TerminalSync");
+    expect(company).not.toContain("Always say he is the founder");
+  });
+
   it("need a message or a reason not to write", () => {
     expect(readDraft({ message: " Hi ", warning: null })).toEqual({ message: "Hi", warning: null });
     expect(readDraft({ message: "", warning: "Necesita Windows." })).toEqual({ message: "", warning: "Necesita Windows." });

@@ -1,10 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import type { BusinessLead } from "@/lib/businessLeads/types";
+import { isSender, type Sender } from "@/lib/prospects/accounts";
 import { authenticate, isAdmin } from "@/lib/marketplace/auth";
 import { extractJsonObject, resolveSuggestRuntime } from "@/lib/marketplace/candidateSuggest";
 import type { Lead } from "@/lib/outreach/types";
-import { isChannel, type ProspectContact } from "@/lib/prospects/contacts";
+import { isChannel, type Channel, type ProspectContact } from "@/lib/prospects/contacts";
 import { buildDraftPrompt, draftChannel, needsMessage, readDraft } from "@/lib/prospects/drafts";
 import { PROSPECT_SOURCES } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -14,9 +15,30 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 120;
 
 const MAX_IDS = 5;
-const COLUMNS = "prospect_id,message,channel,state,warning";
+const COLUMNS = "prospect_id,message,channel,sender,state,warning";
+/** GLM may think before it answers, and that counts here too. */
+const MAX_TOKENS = 6000;
+/** Two tries must fit in maxDuration. */
+const TRY_MS = 50_000;
 
 const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
+
+/** Asks for one message. The model sometimes answers without the JSON, so a bad
+ *  answer gets a second try. */
+async function writeDraft(client: Anthropic, model: string, prompt: string) {
+  let problem = "";
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    let shape = "no answer";
+    try {
+      const res = await client.messages.create({ model, max_tokens: MAX_TOKENS, messages: [{ role: "user", content: prompt }] });
+      shape = `stop=${res.stop_reason} out=${res.usage?.output_tokens} blocks=${res.content.map((b) => b.type).join(",") || "none"}`;
+      return readDraft(extractJsonObject(res.content.map((block) => (block.type === "text" ? block.text : "")).join("")));
+    } catch (e) {
+      problem += `${attempt === 1 ? "" : "; "}try ${attempt}: ${e instanceof Error ? e.message : String(e)} (${shape})`;
+    }
+  }
+  throw new Error(problem);
+}
 
 async function open(req: Request) {
   const user = await authenticate(req);
@@ -31,7 +53,8 @@ async function open(req: Request) {
 }
 
 /** POST — the AI writes the message for up to five prospects that need one.
- *  Existing drafts are kept unless `rewrite` is true. */
+ *  Existing drafts are kept unless `rewrite` is true, which can also ask for
+ *  another channel or sender. */
 export async function POST(req: Request) {
   // Session check: open() calls authenticate(req) and isAdmin().
   const ctx = await open(req);
@@ -48,18 +71,22 @@ export async function POST(req: Request) {
     CANDIDATE_SUGGEST_WEB_SEARCH: process.env.CANDIDATE_SUGGEST_WEB_SEARCH,
   });
   if (!ai.ok) return reply({ error: ai.error }, 503);
-  const client = new Anthropic({ apiKey: ai.apiKey, ...(ai.baseURL ? { baseURL: ai.baseURL } : {}) });
+  const client = new Anthropic({ apiKey: ai.apiKey, ...(ai.baseURL ? { baseURL: ai.baseURL } : {}), timeout: TRY_MS, maxRetries: 0 });
 
   const { table, statusColumn } = PROSPECT_SOURCES[tab];
   const [prospects, contacts, existing] = await Promise.all([
     sb.from(table).select("*").in("id", ids),
-    sb.from("prospect_contacts").select("prospect_id,direction,channel,message,happened_at").eq("prospect_type", tab).in("prospect_id", ids).order("happened_at", { ascending: false }),
+    sb.from("prospect_contacts").select("prospect_id,direction,channel,sender,message,happened_at").eq("prospect_type", tab).in("prospect_id", ids).order("happened_at", { ascending: false }),
     sb.from("prospect_drafts").select(COLUMNS).eq("prospect_type", tab).in("prospect_id", ids),
   ]);
   const error = prospects.error ?? contacts.error ?? existing.error;
   if (error) return reply({ error: error.message }, 500);
 
   const rewrite = body.rewrite === true;
+  const asked = {
+    channel: rewrite && isChannel(body.channel) ? (body.channel as Channel) : null,
+    sender: rewrite && isSender(body.sender) ? (body.sender as Sender) : null,
+  };
   const kept = (existing.data ?? []).filter((d) => !rewrite || d.state === "por_enviar");
   const pending = (prospects.data ?? []).filter((p) => !kept.some((d) => d.prospect_id === String(p.id)));
 
@@ -69,14 +96,10 @@ export async function POST(req: Request) {
       const history = (contacts.data ?? []).filter((c) => c.prospect_id === id) as ProspectContact[];
       if (!needsMessage(String(row[statusColumn]), history)) return null;
       const prospect = row as Lead | BusinessLead;
-      const channel = draftChannel(tab, prospect, history);
-      const res = await client.messages.create({
-        model: ai.model,
-        max_tokens: 1500,
-        messages: [{ role: "user", content: buildDraftPrompt(tab, prospect, channel, history) }],
-      });
-      const text = res.content.map((block) => (block.type === "text" ? block.text : "")).join("");
-      const draft = { prospect_type: tab, prospect_id: id, channel, state: "sugerido", ...readDraft(extractJsonObject(text)), updated_at: new Date().toISOString() };
+      const channel = asked.channel ?? draftChannel(tab, prospect, history);
+      const sender = asked.sender ?? history.find((c) => c.sender)?.sender ?? "personal";
+      const written = await writeDraft(client, ai.model, buildDraftPrompt(tab, prospect, channel, history, sender));
+      const draft = { prospect_type: tab, prospect_id: id, channel, sender, state: "sugerido", ...written, updated_at: new Date().toISOString() };
       const saved = await sb.from("prospect_drafts").upsert(draft, { onConflict: "prospect_type,prospect_id", ignoreDuplicates: !rewrite });
       if (saved.error) throw new Error(saved.error.message);
       return id;
@@ -102,6 +125,7 @@ export async function PUT(req: Request) {
   const state = body.state;
   if (!id) return reply({ error: "missing id" }, 400);
   if (!isChannel(body.channel)) return reply({ error: "invalid channel" }, 400);
+  if (!isSender(body.sender)) return reply({ error: "invalid sender" }, 400);
   if (state !== "sugerido" && state !== "por_enviar") return reply({ error: "invalid state" }, 400);
   if (message.length > 8000 || (state === "por_enviar" && !message)) return reply({ error: "message must have 1 to 8000 characters" }, 400);
 
@@ -115,7 +139,7 @@ export async function PUT(req: Request) {
   const saved = await sb
     .from("prospect_drafts")
     .upsert(
-      { prospect_type: tab, prospect_id: id, message, channel: body.channel, state, warning: null, approved_by: approved ? (user.email ?? null) : null, approved_at: approved ? now : null, updated_at: now },
+      { prospect_type: tab, prospect_id: id, message, channel: body.channel, sender: body.sender, state, warning: null, approved_by: approved ? (user.email ?? null) : null, approved_at: approved ? now : null, updated_at: now },
       { onConflict: "prospect_type,prospect_id" },
     )
     .select(COLUMNS)

@@ -65,11 +65,11 @@ export async function GET(req: Request) {
 
   const rows = (items.data ?? []) as unknown as { id: string | number }[];
   const ids = [...rows.map((row) => String(row.id)), ...(leadId ? [leadId] : [])];
-  const drafts = await sb.from("prospect_drafts").select("prospect_id,message,channel,state,warning").eq("prospect_type", tab).in("prospect_id", ids);
+  const drafts = await sb.from("prospect_drafts").select("prospect_id,message,channel,sender,state,warning").eq("prospect_type", tab).in("prospect_id", ids);
   if (drafts.error) return fail(drafts.error.message, 500);
   const contacts = await sb
     .from("prospect_contacts")
-    .select("id,prospect_id,direction,channel,message,recorded_by,happened_at")
+    .select("id,prospect_id,direction,channel,sender,message,recorded_by,happened_at")
     .eq("prospect_type", tab)
     .in("prospect_id", ids)
     .order("happened_at", { ascending: false });
