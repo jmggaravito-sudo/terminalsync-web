@@ -313,8 +313,8 @@ export default async function PrivacyPage({ params }: Props) {
         <p>
           La app móvil de Terminal Sync es un control remoto de la app de tu
           computadora. No requiere crear una cuenta en el teléfono y no
-          muestra anuncios ni usa herramientas de analítica o rastreo
-          publicitario.
+          muestra anuncios ni usa rastreo publicitario. En Android, el lector
+          de códigos QR envía a Google los datos técnicos descritos abajo.
         </p>
         <ul>
           <li>
@@ -328,6 +328,14 @@ export default async function PrivacyPage({ params }: Props) {
             <strong>Cámara</strong>:{" "}
             Se usa solo para leer el código QR. No guardamos ni enviamos
             fotos ni video.
+          </li>
+          <li>
+            <strong>Lector de códigos QR en Android</strong>:{" "}
+            Usamos ML Kit de Google. El código se lee en el teléfono. ML Kit
+            envía a Google datos técnicos para diagnóstico y analítica de uso:
+            modelo del teléfono y versión del sistema, versión de la app,
+            rendimiento, errores, eventos de uso del lector y un identificador
+            de instalación que no está pensado para identificarte.
           </li>
           <li>
             <strong>Conversaciones, instrucciones y aprobaciones</strong>:{" "}
@@ -638,7 +646,8 @@ export default async function PrivacyPage({ params }: Props) {
       <p>
         The Terminal Sync mobile app is a remote control for the app on your
         computer. It does not require creating an account on the phone,
-        shows no ads, and uses no analytics or advertising tracking tools.
+        shows no ads, and does not use advertising tracking. On Android, the
+        QR code reader sends Google the technical data described below.
       </p>
       <ul>
         <li>
@@ -652,6 +661,14 @@ export default async function PrivacyPage({ params }: Props) {
           <strong>Camera</strong>:{" "}
           Used only to read the QR code. We do not save or send photos or
           video.
+        </li>
+        <li>
+          <strong>QR code reader on Android</strong>:{" "}
+          We use Google ML Kit. The code is read on the phone. ML Kit sends
+          Google technical data for diagnostics and usage analytics: phone
+          model and system version, app version, performance, errors, reader
+          usage events, and an installation identifier that is not intended
+          to identify you.
         </li>
         <li>
           <strong>Conversations, instructions, and approvals</strong>:{" "}
