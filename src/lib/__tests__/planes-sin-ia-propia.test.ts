@@ -47,7 +47,7 @@ const SUPERFICIES_VIVAS = [
   "src/content/es.ts",
   "src/content/en.ts",
   "src/content/faq.ts",
-  "src/lib/supportKnowledge.ts",
+  "public/support-chat.js",
   "src/lib/geoPages.ts",
   "src/lib/vsPages.ts",
   "src/components/landing-b",

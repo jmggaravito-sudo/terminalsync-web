@@ -1,91 +1,66 @@
 /**
- * Server-side proxy from the AgentWidget to the Sync-AI n8n webhook.
+ * Server-side proxy from the website chat to the Sync-AI n8n webhook: the same
+ * bot the desktop app uses, with the same product knowledge.
  *
- * Why a proxy and not a direct fetch from the browser:
- *   - The n8n endpoint URL stays server-side (no leak in the JS bundle)
- *   - We can rate-limit / abuse-protect here later without changing n8n
- *   - We can enrich payloads (page, plan, locale) without trusting the client
- *
- * The actual brain (Claude + memory + escalation routing) lives in n8n.
+ * The n8n URL stays on the server, and so do the knowledge and the limits.
  */
 import { NextRequest, NextResponse } from "next/server";
-import { getSupportKnowledge, supportLocale } from "@/lib/supportKnowledge";
+import { MAX_MESSAGE_CHARS, tooManyMessages } from "@/lib/support/chatLimits";
+import { PRODUCT_KNOWLEDGE } from "@/lib/support/productKnowledge.generated";
+
+export const maxDuration = 60;
 
 const N8N_CHAT_URL =
   process.env.N8N_AGENT_WEBHOOK_URL ||
   "https://n8n.nexflowai.net/webhook/sync-ai-inbound";
 
-interface IncomingBody {
-  sessionId?: string;
-  message?: string;
-  userLocale?: string;
-  page?: string;
-  userPlan?: "free" | "pro" | null;
-}
+const fail = (error: string, status: number) => NextResponse.json({ ok: false, error }, { status });
 
 export async function POST(req: NextRequest) {
-  let body: IncomingBody;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
-  }
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body !== "object") return fail("invalid_json", 400);
 
-  const message = (body.message || "").trim();
-  if (!message) {
-    return NextResponse.json({ ok: false, error: "empty_message" }, { status: 400 });
-  }
-  const sessionId = body.sessionId || `web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const locale = supportLocale(body.userLocale || req.headers.get("accept-language"));
-  const knowledge = getSupportKnowledge(locale);
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message) return fail("empty_message", 400);
+  if (message.length > MAX_MESSAGE_CHARS) return fail("message_too_long", 400);
 
-  const upstreamPayload = {
-    channel: "web",
-    session_id: sessionId,
-    user_id: null,
-    message,
-    user_locale: body.userLocale || req.headers.get("accept-language") || "en-US",
-    context: {
-      page: body.page || "/",
-      user_plan: body.userPlan ?? null,
-      product: "TerminalSync",
-      knowledge_version: knowledge.updated,
-      support_knowledge: knowledge,
-    },
-    // Some n8n workflows read top-level fields more easily than nested
-    // context. Keep both so the support brain gets the current product
-    // truth even if its mapper is simple.
-    assistant_instructions: knowledge.role,
-    knowledge_base: knowledge,
-  };
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  if (tooManyMessages(ip)) return fail("too_many_messages", 429);
+
+  const sessionId =
+    typeof body.sessionId === "string" && /^web-[\w-]{6,80}$/.test(body.sessionId)
+      ? body.sessionId
+      : `web-${crypto.randomUUID()}`;
+  const page = typeof body.page === "string" ? body.page.slice(0, 200) : "/";
+  const locale = typeof body.userLocale === "string" ? body.userLocale.slice(0, 20) : req.headers.get("accept-language")?.slice(0, 20) || "en-US";
 
   try {
     const upstream = await fetch(N8N_CHAT_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(upstreamPayload),
-      // The widget UX accepts up to ~30s; n8n + Anthropic typically <5s.
-      signal: AbortSignal.timeout(30_000),
+      body: JSON.stringify({
+        channel: "web",
+        session_id: sessionId,
+        user_id: null,
+        message,
+        user_locale: locale,
+        context: { page, user_plan: null, product_knowledge: PRODUCT_KNOWLEDGE },
+      }),
+      signal: AbortSignal.timeout(50_000),
     });
-    if (!upstream.ok) {
-      return NextResponse.json(
-        { ok: false, error: `upstream_${upstream.status}` },
-        { status: 502 },
-      );
+    if (!upstream.ok) return fail(`upstream_${upstream.status}`, 502);
+
+    // When a node breaks, n8n still answers 200 with an empty body.
+    const text = await upstream.text();
+    const data = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+    const response = typeof data?.response === "string" ? data.response.trim() : "";
+    if (!response) {
+      console.error("[agent proxy] the bot returned an empty answer");
+      return fail("upstream_empty", 502);
     }
-    const data = await upstream.json();
-    return NextResponse.json({
-      ok: true,
-      sessionId,
-      response: data.response ?? "",
-      escalated: !!data.escalated,
-      topic: data.topic ?? null,
-    });
+    return NextResponse.json({ ok: true, sessionId, response, escalated: !!data?.escalated, topic: data?.topic ?? null });
   } catch (e) {
     console.error("[agent proxy] upstream failed:", e);
-    return NextResponse.json(
-      { ok: false, error: "upstream_unreachable" },
-      { status: 502 },
-    );
+    return fail("upstream_unreachable", 502);
   }
 }
