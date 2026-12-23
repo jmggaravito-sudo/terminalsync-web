@@ -34,9 +34,11 @@ export function LandingBFooter({ lang }: { lang: string }) {
           <Link className={linkClass} href={`/${lang}/connectors`}>
             {isEs ? "Integraciones" : "Integrations"}
           </Link>
-          <a className={linkClass} href="mailto:hola@terminalsync.ai">
+          {/* Página visible en vez de mailto directo: requisito de la revisión
+              de Financial Connections de Stripe. */}
+          <Link className={linkClass} href={`/${lang}/contact`}>
             {isEs ? "Contacto" : "Contact"}
-          </a>
+          </Link>
         </nav>
       </div>
     </footer>
