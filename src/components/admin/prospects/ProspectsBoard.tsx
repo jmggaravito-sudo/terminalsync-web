@@ -15,7 +15,6 @@ import { Composer, type ComposerActions } from "./Composer";
 import { contactSummary, type RecordContact } from "./ContactLog";
 import { CompanyDetail } from "./CompanyDetail";
 import { CreatorDetail } from "./CreatorDetail";
-import { MyNetworks } from "./MyNetworks";
 import { buttonCls, inputCls, SafeLink, Tag } from "./ui";
 
 type Prospect = Lead | BusinessLead;
@@ -281,8 +280,6 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
         })}
       </div>
 
-      <MyNetworks accounts={accounts} loadError={accountsError} isEs={isEs} onSaved={setAccounts} />
-
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={isEs ? "Día de la búsqueda" : "Search day"}>
         <DayChip active={!day} onClick={() => setParams({ day: "", keyword: "" })}>{isEs ? "Todos los días" : "All days"}</DayChip>
         {info?.days.map((d) => (
@@ -321,6 +318,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
           {notice}
         </p>
       )}
+      {accountsError && <p role="alert" className="mt-4 text-[13px] text-red-300">{isEs ? "No se pudieron cargar tus redes" : "Could not load your networks"}: {accountsError}</p>}
       {error && <p role="alert" className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-[13px] text-red-300">{error}</p>}
 
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_440px]">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { channelNetwork, NETWORKS, SENDERS, type Sender, type SenderAccount } from "@/lib/prospects/accounts";
 import type { Channel } from "@/lib/prospects/contacts";
@@ -34,7 +35,11 @@ export function Composer({ draft, fallbackChannel, url, accounts, writing, savin
   const account = accounts?.find((a) => a.sender === sender && a.network === network);
   const from = network && accounts && (
     <span className="min-w-0 truncate text-[13px] text-[var(--color-fg-muted)]">
-      {account ? <SafeLink href={account.url}>{account.url.replace(/^https:\/\/(www\.)?/, "")}</SafeLink> : isEs ? `Falta tu link de ${NETWORKS[network].label} en Mis redes` : `Add your ${NETWORKS[network].label} link in My networks`}
+      {account ? <SafeLink href={account.url}>{account.url.replace(/^https:\/\/(www\.)?/, "")}</SafeLink> : (
+        <Link href={`/${isEs ? "es" : "en"}/admin/ops/redes`} className="underline underline-offset-2 hover:text-[var(--color-fg)]">
+          {isEs ? `Falta tu link de ${NETWORKS[network].label} en Mis redes` : `Add your ${NETWORKS[network].label} link in My networks`}
+        </Link>
+      )}
     </span>
   );
 

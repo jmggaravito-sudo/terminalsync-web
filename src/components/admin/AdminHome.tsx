@@ -6,6 +6,7 @@ import { useAdminData } from "./AdminData";
 import { ADMIN_NAV } from "./adminNav";
 
 const DESCRIPTIONS: Record<string, { es: string; en: string }> = {
+  "ops/redes": { es: "Los perfiles desde los que escribes a los prospectos.", en: "The profiles you write to prospects from." },
   "ops/filtros": { es: "Qué busca Treg cada día, qué guarda y qué descarta.", en: "What Treg searches every day, what it keeps and what it drops." },
   "launch-metrics": { es: "Registros, suscripciones y qué IA conecta la gente.", en: "Sign-ups, subscriptions and which AI people connect." },
   soporte: { es: "Conversaciones del asistente y sus correcciones.", en: "Assistant conversations and corrections." },
