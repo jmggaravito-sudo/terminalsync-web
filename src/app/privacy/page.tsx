@@ -16,14 +16,15 @@ export default function PrivacyPolicyPage() {
       lang="en"
       title="Privacy Policy"
       subtitle="This policy explains what TerminalSync collects, including Google user data, why we collect it, how we protect it, and how you can request deletion."
-      lastUpdated="Last updated: October 7, 2026"
+      lastUpdated="Last updated: December 23, 2026"
     >
       <h2>1. Who we are</h2>
       <p>
-        Terminal Sync (also written TerminalSync or TS) is a desktop AI workspace
-        application. Users organize documents and selected emails into separate
-        workspaces, ask questions using that context, and sync their work across
-        their own devices. Legal and privacy
+        Terminal Sync (also written TerminalSync or TS) is an AI workspace
+        application for desktop computers, with a companion mobile app. Users
+        organize documents and selected emails into separate workspaces, ask
+        questions using that context, and sync their work across their own
+        devices. Legal and privacy
         contact: <a href="mailto:privacy@terminalsync.ai">privacy@terminalsync.ai</a>.
       </p>
 
@@ -238,7 +239,60 @@ export default function PrivacyPolicyPage() {
         takes effect.
       </p>
 
-      <h2>10. Contact</h2>
+      <h2 id="mobile-app">10. Mobile app (iPhone and Android)</h2>
+      <p>
+        The Terminal Sync mobile app is a remote control for the app on your
+        computer. It does not require creating an account on the phone,
+        shows no ads, and uses no analytics or advertising tracking tools.
+      </p>
+      <ul>
+        <li>
+          <strong>Pairing</strong>:{" "}
+          You scan a QR code shown by your computer and confirm with a
+          passkey. Your fingerprint or face is checked by the phone; we do
+          not receive it. Your computer stores an identifier and the device
+          name so it can recognize the phone.
+        </li>
+        <li>
+          <strong>Camera</strong>:{" "}
+          Used only to read the QR code. We do not save or send photos or
+          video.
+        </li>
+        <li>
+          <strong>Conversations, instructions, and approvals</strong>:{" "}
+          The app displays them and sends them to your own computer over an
+          HTTPS connection. That connection may go through Cloudflare, which
+          lets you use the app away from your network. Your computer
+          processes instructions as if you had typed them there, including
+          sending them to the AI providers described in this policy.
+        </li>
+        <li>
+          <strong>Notifications (optional)</strong>:{" "}
+          If you turn them on, your computer stores a notification
+          identifier and the phone type. Alerts are delivered through Expo
+          and Apple or Google. They contain generic text, the workspace
+          identifier, and the alert type; they do not include the content of
+          your conversations.
+        </li>
+        <li>
+          <strong>Data on the phone</strong>:{" "}
+          Connection credentials are kept in the system's secure storage
+          (Keychain on iPhone, Keystore on Android).
+        </li>
+        <li>
+          <strong>Deletion</strong>:{" "}
+          “Unpair this phone”, in Settings, deletes the connection
+          credentials from the phone and asks your computer to remove the
+          notification identifier. Unpair before uninstalling the app.
+          Conversations stay on your computer until you delete them there.
+        </li>
+      </ul>
+      <p>
+        The built-in demo uses sample data and does not connect to any
+        computer.
+      </p>
+
+      <h2>11. Contact</h2>
       <p>
         Questions or privacy requests: <a href="mailto:privacy@terminalsync.ai">privacy@terminalsync.ai</a>.
       </p>

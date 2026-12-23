@@ -46,7 +46,7 @@ export default async function PrivacyPage({ params }: Props) {
         lang="es"
         title="Política de Privacidad"
         subtitle="Esta política describe qué datos tratamos —de tu cuenta, de tu negocio y de tus bancos—, por qué, cómo los protegemos y cómo ejercer tus derechos sobre ellos."
-        lastUpdated="Última actualización: 24 de noviembre de 2026"
+        lastUpdated="Última actualización: 23 de diciembre de 2026"
       >
         <h2>Gmail: acceso opcional de solo lectura</h2>
         <p>Terminal Sync (TerminalSync o TS) solicita <code>gmail.readonly</code>
@@ -309,7 +309,62 @@ export default async function PrivacyPage({ params }: Props) {
           de "última actualización" arriba.
         </p>
 
-        <h2>12. Contacto</h2>
+        <h2 id="mobile-app">12. App móvil (iPhone y Android)</h2>
+        <p>
+          La app móvil de Terminal Sync es un control remoto de la app de tu
+          computadora. No requiere crear una cuenta en el teléfono y no
+          muestra anuncios ni usa herramientas de analítica o rastreo
+          publicitario.
+        </p>
+        <ul>
+          <li>
+            <strong>Vinculación</strong>:{" "}
+            Escaneas un código QR que muestra tu computadora y confirmas con
+            una llave de acceso (passkey). Tu huella o rostro los verifica
+            el teléfono; nosotros no los recibimos. Tu computadora guarda un
+            identificador y el nombre del dispositivo para reconocerlo.
+          </li>
+          <li>
+            <strong>Cámara</strong>:{" "}
+            Se usa solo para leer el código QR. No guardamos ni enviamos
+            fotos ni video.
+          </li>
+          <li>
+            <strong>Conversaciones, instrucciones y aprobaciones</strong>:{" "}
+            La app las muestra y las envía a tu propia computadora mediante
+            una conexión HTTPS. Esa conexión puede pasar por Cloudflare, que
+            permite usar la app fuera de tu red. Tu computadora procesa las
+            instrucciones igual que si las escribieras en ella, incluido el
+            envío a los proveedores de IA descritos en esta política.
+          </li>
+          <li>
+            <strong>Notificaciones (opcionales)</strong>:{" "}
+            Si las activas, tu computadora guarda un identificador de
+            notificaciones y el tipo de teléfono. Los avisos se envían por
+            medio de Expo y de Apple o Google. Contienen un texto genérico,
+            el identificador del espacio y el tipo de aviso; no incluyen el
+            contenido de tus conversaciones.
+          </li>
+          <li>
+            <strong>Datos en el teléfono</strong>:{" "}
+            Las credenciales de conexión se guardan en el almacenamiento
+            seguro del sistema (Keychain en iPhone, Keystore en Android).
+          </li>
+          <li>
+            <strong>Eliminación</strong>:{" "}
+            «Desvincular este teléfono», en Ajustes, borra del teléfono las
+            credenciales de conexión y pide a tu computadora que elimine el
+            identificador de notificaciones. Desvincula antes de desinstalar
+            la app. Las conversaciones siguen en tu computadora hasta que
+            las borres allí.
+          </li>
+        </ul>
+        <p>
+          La demostración incluida usa datos de ejemplo y no se conecta a
+          ninguna computadora.
+        </p>
+
+        <h2>13. Contacto</h2>
         <p>
           ¿Preguntas, dudas o solicitudes? Escribinos a{" "}
           <a href="mailto:privacy@terminalsync.ai">privacy@terminalsync.ai</a>.
@@ -323,7 +378,7 @@ export default async function PrivacyPage({ params }: Props) {
       lang="en"
       title="Privacy Policy"
       subtitle="This policy describes what data we handle — from your account, your business, and your banks — why, how we protect it, and how you can exercise your rights over it."
-      lastUpdated="Last updated: November 24, 2026"
+      lastUpdated="Last updated: December 23, 2026"
     >
       <h2>Gmail: optional read-only access</h2>
       <p>Terminal Sync (TerminalSync or TS) requests <code>gmail.readonly</code>
@@ -579,7 +634,60 @@ export default async function PrivacyPage({ params }: Props) {
         updated" date above.
       </p>
 
-      <h2>12. Contact</h2>
+      <h2 id="mobile-app">12. Mobile app (iPhone and Android)</h2>
+      <p>
+        The Terminal Sync mobile app is a remote control for the app on your
+        computer. It does not require creating an account on the phone,
+        shows no ads, and uses no analytics or advertising tracking tools.
+      </p>
+      <ul>
+        <li>
+          <strong>Pairing</strong>:{" "}
+          You scan a QR code shown by your computer and confirm with a
+          passkey. Your fingerprint or face is checked by the phone; we do
+          not receive it. Your computer stores an identifier and the device
+          name so it can recognize the phone.
+        </li>
+        <li>
+          <strong>Camera</strong>:{" "}
+          Used only to read the QR code. We do not save or send photos or
+          video.
+        </li>
+        <li>
+          <strong>Conversations, instructions, and approvals</strong>:{" "}
+          The app displays them and sends them to your own computer over an
+          HTTPS connection. That connection may go through Cloudflare, which
+          lets you use the app away from your network. Your computer
+          processes instructions as if you had typed them there, including
+          sending them to the AI providers described in this policy.
+        </li>
+        <li>
+          <strong>Notifications (optional)</strong>:{" "}
+          If you turn them on, your computer stores a notification
+          identifier and the phone type. Alerts are delivered through Expo
+          and Apple or Google. They contain generic text, the workspace
+          identifier, and the alert type; they do not include the content of
+          your conversations.
+        </li>
+        <li>
+          <strong>Data on the phone</strong>:{" "}
+          Connection credentials are kept in the system's secure storage
+          (Keychain on iPhone, Keystore on Android).
+        </li>
+        <li>
+          <strong>Deletion</strong>:{" "}
+          “Unpair this phone”, in Settings, deletes the connection
+          credentials from the phone and asks your computer to remove the
+          notification identifier. Unpair before uninstalling the app.
+          Conversations stay on your computer until you delete them there.
+        </li>
+      </ul>
+      <p>
+        The built-in demo uses sample data and does not connect to any
+        computer.
+      </p>
+
+      <h2>13. Contact</h2>
       <p>
         Questions, concerns, or requests? Email{" "}
         <a href="mailto:privacy@terminalsync.ai">privacy@terminalsync.ai</a>.
