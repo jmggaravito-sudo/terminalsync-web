@@ -111,9 +111,9 @@ describe("la política de privacidad pública", () => {
   });
 
   it("describe la app móvil en los dos idiomas y en /privacy", async () => {
-    const enClaims = ["Mobile app (iPhone and Android)", "QR code", "Expo", "Keychain", "Unpair this phone"];
+    const enClaims = ["Mobile app (iPhone and Android)", "QR code", "ML Kit", "Expo", "Keychain", "Unpair this phone"];
     const pages: [string, string[]][] = [
-      [await html("es"), ["App móvil (iPhone y Android)", "código QR", "Expo", "Keychain", "Desvincular este teléfono"]],
+      [await html("es"), ["App móvil (iPhone y Android)", "código QR", "ML Kit", "Expo", "Keychain", "Desvincular este teléfono"]],
       [await html("en"), enClaims],
       [renderToStaticMarkup(PublicPrivacyPage()), enClaims],
     ];

@@ -243,7 +243,8 @@ export default function PrivacyPolicyPage() {
       <p>
         The Terminal Sync mobile app is a remote control for the app on your
         computer. It does not require creating an account on the phone,
-        shows no ads, and uses no analytics or advertising tracking tools.
+        shows no ads, and does not use advertising tracking. On Android, the
+        QR code reader sends Google the technical data described below.
       </p>
       <ul>
         <li>
@@ -257,6 +258,14 @@ export default function PrivacyPolicyPage() {
           <strong>Camera</strong>:{" "}
           Used only to read the QR code. We do not save or send photos or
           video.
+        </li>
+        <li>
+          <strong>QR code reader on Android</strong>:{" "}
+          We use Google ML Kit. The code is read on the phone. ML Kit sends
+          Google technical data for diagnostics and usage analytics: phone
+          model and system version, app version, performance, errors, reader
+          usage events, and an installation identifier that is not intended
+          to identify you.
         </li>
         <li>
           <strong>Conversations, instructions, and approvals</strong>:{" "}
