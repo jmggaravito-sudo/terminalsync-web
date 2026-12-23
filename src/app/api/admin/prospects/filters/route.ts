@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { authenticate, isAdmin } from "@/lib/marketplace/auth";
-import { isFilterKey, readFilterEdit } from "@/lib/prospects/filters";
+import { isFilterKey, readFilterEdit, SEARCH_FILTERS } from "@/lib/prospects/filters";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   const sb = getSupabaseAdmin();
   if (!sb) return reply({ error: "Supabase not configured" }, 503);
 
-  const { data, error } = await sb.from("prospect_search_filters").select(COLUMNS).order("position");
+  const { data, error } = await sb.from("prospect_search_filters").select(COLUMNS).in("key", Object.keys(SEARCH_FILTERS)).order("position");
   if (error) return reply({ error: error.message }, 500);
   return reply({ filters: data });
 }

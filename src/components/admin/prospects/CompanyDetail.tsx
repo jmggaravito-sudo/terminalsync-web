@@ -13,6 +13,7 @@ function sourceLabel(url: string | null, isEs: boolean): string {
   if (!url) return isEs ? "Origen" : "Source";
   if (/facebook\.com/i.test(url)) return isEs ? "Publicación en Facebook" : "Facebook post";
   if (/reddit\.com/i.test(url)) return isEs ? "Publicación en Reddit" : "Reddit post";
+  if (/threads\.(com|net)/i.test(url)) return isEs ? "Publicación en Threads" : "Threads post";
   if (/google\.[a-z.]+\/maps|maps\.app|maps\.google/i.test(url)) return "Google Maps";
   return isEs ? "Origen" : "Source";
 }

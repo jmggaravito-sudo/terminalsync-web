@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { channelNetwork, profileUrl, readAccounts } from "./accounts";
+import { channelNetwork, NETWORKS, profileUrl, readAccounts } from "./accounts";
 
 describe("sender accounts", () => {
   it("accept only a profile on the right site", () => {
@@ -23,8 +24,17 @@ describe("sender accounts", () => {
     expect(readAccounts([null])).toHaveProperty("error");
   });
 
+  it("know only the networks the database allows, and fit in one save", () => {
+    const sql = readFileSync("supabase/migrations/20261223170000_prospect_threads.sql", "utf8");
+    const allowed = sql.match(/network in \(([^)]+)\)/)![1].replace(/['\s]/g, "").split(",");
+    expect(allowed).toEqual(Object.keys(NETWORKS));
+    const all = ["personal", "empresa"].flatMap((sender) => allowed.map((network) => ({ sender, network, url: "" })));
+    expect(readAccounts(all)).toHaveProperty("remove.length", all.length);
+  });
+
   it("match each channel with its network", () => {
     expect(channelNetwork("facebook_comentario")).toBe("facebook");
+    expect(channelNetwork("threads_comentario")).toBe("threads");
     expect(channelNetwork("x")).toBe("x");
     expect(channelNetwork("email")).toBeNull();
   });
