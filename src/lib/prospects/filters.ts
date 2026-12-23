@@ -2,8 +2,9 @@
 export const SEARCH_FILTERS = {
   creadores: { es: "Creadores", en: "Creators", source: "YouTube" },
   empresas: { es: "Empresas", en: "Companies", source: "Facebook" },
+  threads: { es: "Empresas en Threads", en: "Companies on Threads", source: "Threads" },
   insatisfechos: { es: "Insatisfechos con su IA", en: "Unhappy with their AI", source: "Facebook" },
-  sondeo: { es: "Sondeo", en: "Pulse check", source: "X, Threads, LinkedIn, G2" },
+  sondeo: { es: "Sondeo", en: "Pulse check", source: "X, LinkedIn, G2" },
   generales: { es: "Reglas para todas", en: "Rules for all searches", source: null },
 } as const;
 

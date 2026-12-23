@@ -22,7 +22,7 @@ describe("search filters", () => {
 
   it("knows only the filters the database allows", () => {
     expect(isFilterKey("toString")).toBe(false);
-    const sql = readFileSync("supabase/migrations/20261222170000_prospect_search_filters.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/20261223170000_prospect_threads.sql", "utf8");
     const allowed = sql.match(/key in \(([^)]+)\)/)![1].replace(/['\s]/g, "").split(",");
     expect(allowed).toEqual(Object.keys(SEARCH_FILTERS));
   });

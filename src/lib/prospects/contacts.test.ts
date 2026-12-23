@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysWithoutReply, isChannel, suggestChannel } from "./contacts";
+import { daysWithoutReply, isChannel, isPostUrl, suggestChannel } from "./contacts";
 
 describe("prospect contacts", () => {
   it("suggests the channel where the post was found", () => {
@@ -7,6 +7,9 @@ describe("prospect contacts", () => {
     expect(suggestChannel("https://www.facebook.com/ana")).toBe("facebook_dm");
     expect(suggestChannel("https://www.facebook.com/permalink.php?story_fbid=1&id=2")).toBe("facebook_comentario");
     expect(suggestChannel("https://www.reddit.com/r/smallbusiness/comments/1/crm/")).toBe("reddit_comentario");
+    expect(suggestChannel("https://www.threads.com/@ana/post/DAbc123")).toBe("threads_comentario");
+    expect(isPostUrl("https://www.threads.com/@ana/post/DAbc123")).toBe(true);
+    expect(isPostUrl("https://www.threads.net/@ana")).toBe(false);
     expect(suggestChannel(null, "Reddit")).toBe("reddit_dm");
     expect(suggestChannel("https://youtube.com/channel/x", "YouTube")).toBe("youtube_comentario");
   });

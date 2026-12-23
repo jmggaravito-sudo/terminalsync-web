@@ -7,6 +7,7 @@ export type Sender = keyof typeof SENDERS;
 export const NETWORKS = {
   facebook: { label: "Facebook", hosts: ["facebook.com", "fb.com"] },
   instagram: { label: "Instagram", hosts: ["instagram.com"] },
+  threads: { label: "Threads", hosts: ["threads.com", "threads.net"] },
   linkedin: { label: "LinkedIn", hosts: ["linkedin.com"] },
   x: { label: "X", hosts: ["x.com", "twitter.com"] },
   tiktok: { label: "TikTok", hosts: ["tiktok.com"] },
@@ -51,9 +52,11 @@ export function profileUrl(network: Network, value: string): string | null {
   }
 }
 
+const MAX_ACCOUNTS = Object.keys(SENDERS).length * Object.keys(NETWORKS).length;
+
 /** Reads what the form sends: links to save and links to remove. */
 export function readAccounts(value: unknown): { save: SenderAccount[]; remove: Omit<SenderAccount, "url">[] } | { error: string } {
-  if (!Array.isArray(value) || value.length === 0 || value.length > 14) return { error: "invalid accounts" };
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_ACCOUNTS) return { error: "invalid accounts" };
   const save: SenderAccount[] = [];
   const remove: Omit<SenderAccount, "url">[] = [];
   const seen = new Set<string>();

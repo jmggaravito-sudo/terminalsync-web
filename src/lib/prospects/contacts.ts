@@ -7,6 +7,7 @@ export const CHANNELS = {
   reddit_comentario: { es: "Reddit, comentario", en: "Reddit comment" },
   youtube_comentario: { es: "YouTube, comentario", en: "YouTube comment" },
   instagram: { es: "Instagram", en: "Instagram" },
+  threads_comentario: { es: "Threads, comentario", en: "Threads comment" },
   linkedin: { es: "LinkedIn", en: "LinkedIn" },
   x: { es: "X", en: "X" },
   tiktok: { es: "TikTok", en: "TikTok" },
@@ -38,6 +39,7 @@ export function isPostUrl(url: string | null): boolean {
   if (!url) return false;
   if (/(facebook|fb)\.com\//i.test(url)) return /\/(posts|permalink|videos|reel|share|photos?)\/|\/groups\/[^/]+\/\d|(story|permalink|photo)\.php|story_fbid=|multi_permalinks=/i.test(url);
   if (/reddit\.com\//i.test(url)) return /\/comments\//i.test(url);
+  if (/threads\.(com|net)\//i.test(url)) return /\/(post|t)\/[^/?#]/i.test(url);
   return false;
 }
 
@@ -47,6 +49,7 @@ export function suggestChannel(url: string | null, platform?: string | null): Ch
   const where = `${url ?? ""} ${platform ?? ""}`.toLowerCase();
   if (where.includes("facebook")) return isPostUrl(url) ? "facebook_comentario" : "facebook_dm";
   if (where.includes("reddit")) return isPostUrl(url) ? "reddit_comentario" : "reddit_dm";
+  if (/threads\.(com|net)|(^|\s)threads$/.test(where)) return "threads_comentario";
   if (where.includes("instagram")) return "instagram";
   if (where.includes("tiktok")) return "tiktok";
   if (where.includes("linkedin")) return "linkedin";
