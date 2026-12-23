@@ -17,6 +17,8 @@ const N8N_CHAT_URL =
 
 interface IncomingBody {
   sessionId?: string;
+  /** snake_case: lo manda agent/web/widget.js y el resto de clientes n8n. */
+  session_id?: string;
   message?: string;
   userLocale?: string;
   page?: string;
@@ -35,7 +37,9 @@ export async function POST(req: NextRequest) {
   if (!message) {
     return NextResponse.json({ ok: false, error: "empty_message" }, { status: 400 });
   }
-  const sessionId = body.sessionId || `web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  // Acepta sessionId (proxy legado) y session_id (agent/web/widget.js) para
+  // que la conversación mantenga memoria entre turnos del mismo cliente.
+  const sessionId = body.sessionId || body.session_id || `web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const locale = supportLocale(body.userLocale || req.headers.get("accept-language"));
   const knowledge = getSupportKnowledge(locale);
 

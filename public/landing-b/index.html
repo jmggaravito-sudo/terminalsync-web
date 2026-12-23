@@ -510,7 +510,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
       </button>
       <button class="nav-menu-toggle" id="navMenuToggle" type="button" aria-expanded="false" aria-controls="siteNavLinks" aria-label="Abrir menú" title="Abrir menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Menú</span></button>
       <div class="lang"><a href="/es" data-lang="es" class="on">ES</a><a href="/en" data-lang="en">EN</a></div>
-      <a class="btn btn-ghost btn-sm" href="mailto:hola@terminalsync.ai?subject=Quiero%20hablar%20con%20alguien">Hablar con nosotros</a>
+      <a class="btn btn-ghost btn-sm" href="#" onclick="if(window.SyncAI&&window.SyncAI.open){window.SyncAI.open();}else{window.location.href='mailto:hola@terminalsync.ai?subject=Quiero%20hablar%20con%20alguien';}return false;">Hablar con nosotros</a>
       <a class="btn btn-primary btn-sm" href="/api/download" data-cta="header-b-download">Descargar</a>
     </div>
   </div>
@@ -1126,7 +1126,7 @@ html.var-dark .live-src .tile.dark-logo{background:#e8eaee;border-color:transpar
     <p>Descarga TS, abre tu primer espacio y pídele algo en tus palabras.</p>
     <div class="cta">
       <a class="btn btn-primary" href="/api/download" data-cta="final-cta-download">⤓ Descargar para Mac</a>
-      <a class="btn btn-ghost" href="mailto:hola@terminalsync.ai?subject=Quiero%20hablar%20con%20alguien">Hablar con nosotros</a>
+      <a class="btn btn-ghost" href="#" onclick="if(window.SyncAI&&window.SyncAI.open){window.SyncAI.open();}else{window.location.href='mailto:hola@terminalsync.ai?subject=Quiero%20hablar%20con%20alguien';}return false;">Hablar con nosotros</a>
     </div>
     <p class="plat">Apple Silicon e Intel · macOS 13+ · Windows está en desarrollo activo</p>
   </div>
@@ -1463,6 +1463,22 @@ lucide.createIcons();
     v.load();const p=v.play();if(p&&p.catch)p.catch(()=>{});
   });
 })();
+</script>
+<!-- Chat del bot Sync (Sync-AI vía /api/agent). Solo responde y escala; sin OK humano no publica ni cobra. -->
+<script src="/widget.js" defer></script>
+<script>
+  window.addEventListener("load", function () {
+    if (window.SyncAI && window.SyncAI.init) {
+      var isEn = /^\/en(\/|$)/.test(location.pathname) || (document.documentElement.lang || "").slice(0, 2) === "en";
+      SyncAI.init({
+        endpoint: "/api/agent",
+        buttonText: isEn ? "Talk to Sync" : "Hablar con Sync",
+        greeting: isEn
+          ? "Hi, I'm Sync, Terminal Sync's AI assistant. Ask me anything about plans, support, or how the app works."
+          : "Hola, soy Sync, la IA de Terminal Sync. Preguntame lo que quieras sobre planes, soporte o c\u00f3mo funciona la app.",
+      });
+    }
+  });
 </script>
 </body>
 </html>
