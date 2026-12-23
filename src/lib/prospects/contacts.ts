@@ -1,3 +1,5 @@
+import type { Sender } from "./accounts";
+
 export const CHANNELS = {
   facebook_dm: { es: "Facebook, mensaje", en: "Facebook message" },
   facebook_comentario: { es: "Facebook, comentario", en: "Facebook comment" },
@@ -20,6 +22,8 @@ export interface ProspectContact {
   prospect_id: string;
   direction: Direction;
   channel: Channel;
+  /** Which of JM's accounts wrote it. Null for replies and older messages. */
+  sender: Sender | null;
   message: string;
   recorded_by: string | null;
   happened_at: string;
@@ -29,11 +33,20 @@ export function isChannel(value: unknown): value is Channel {
   return typeof value === "string" && Object.hasOwn(CHANNELS, value);
 }
 
-/** Best first guess of where to write, from the link the search found. */
+/** Whether a link opens one public post, not a profile or a page. */
+export function isPostUrl(url: string | null): boolean {
+  if (!url) return false;
+  if (/(facebook|fb)\.com\//i.test(url)) return /\/(posts|permalink|videos|reel|share|photos?)\/|\/groups\/[^/]+\/\d|(story|permalink|photo)\.php|story_fbid=|multi_permalinks=/i.test(url);
+  if (/reddit\.com\//i.test(url)) return /\/comments\//i.test(url);
+  return false;
+}
+
+/** Best first guess of where to write, from the link the search found. Someone
+ *  who asked in public gets the answer there. */
 export function suggestChannel(url: string | null, platform?: string | null): Channel {
   const where = `${url ?? ""} ${platform ?? ""}`.toLowerCase();
-  if (where.includes("facebook")) return "facebook_dm";
-  if (where.includes("reddit")) return "reddit_dm";
+  if (where.includes("facebook")) return isPostUrl(url) ? "facebook_comentario" : "facebook_dm";
+  if (where.includes("reddit")) return isPostUrl(url) ? "reddit_comentario" : "reddit_dm";
   if (where.includes("instagram")) return "instagram";
   if (where.includes("tiktok")) return "tiktok";
   if (where.includes("linkedin")) return "linkedin";

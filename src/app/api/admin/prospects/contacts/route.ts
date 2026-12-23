@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { authenticate, isAdmin } from "@/lib/marketplace/auth";
+import { isSender } from "@/lib/prospects/accounts";
 import { isChannel } from "@/lib/prospects/contacts";
 import { syncProspectToCrm } from "@/lib/prospects/crm";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
   if (tab !== "creadores" && tab !== "empresas") return reply({ error: "invalid tab" }, 400);
   if (direction !== "enviado" && direction !== "respuesta") return reply({ error: "invalid direction" }, 400);
   if (!isChannel(channel)) return reply({ error: "invalid channel" }, 400);
+  if (body?.sender != null && !isSender(body.sender)) return reply({ error: "invalid sender" }, 400);
   if (!id) return reply({ error: "missing id" }, 400);
   if (!message || message.length > 8000) return reply({ error: "message must have 1 to 8000 characters" }, 400);
 
@@ -48,10 +50,12 @@ export async function POST(req: Request) {
   if (repeated.error) return reply({ error: repeated.error.message }, 500);
   if (repeated.data.length > 0) return reply({ error: "already_recorded" }, 409);
 
+  // A reply comes from them, so it has no sender of ours.
+  const sender = direction === "enviado" ? (body?.sender ?? null) : null;
   const now = new Date().toISOString();
   const saved = await sb
     .from("prospect_contacts")
-    .insert({ prospect_type: tab, prospect_id: id, direction, channel, message, recorded_by: user.email ?? null, happened_at: now });
+    .insert({ prospect_type: tab, prospect_id: id, direction, channel, sender, message, recorded_by: user.email ?? null, happened_at: now });
   if (saved.error) return reply({ error: saved.error.message }, 500);
 
   // Follow-ups keep a later status (replied, booked, customer) as it is.

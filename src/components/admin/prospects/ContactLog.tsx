@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SENDERS } from "@/lib/prospects/accounts";
 import { CHANNELS, daysWithoutReply, type Channel, type Direction, type ProspectContact } from "@/lib/prospects/contacts";
 import { buttonCls, inputCls } from "./ui";
 
@@ -40,6 +41,7 @@ export function ContactLog({ contacts, isEs, saving, onRecord }: { contacts: Pro
           <li key={c.id} className={`rounded-xl p-3 text-[13px] ${c.direction === "respuesta" ? "bg-emerald-500/10" : "bg-[var(--color-panel-2)]"}`}>
             <p className="font-medium">
               {c.direction === "respuesta" ? (isEs ? "Respondió" : "Replied") : isEs ? "Enviado" : "Sent"} · {isEs ? CHANNELS[c.channel].es : CHANNELS[c.channel].en}
+              {c.sender && ` · ${isEs ? "como" : "as"} ${SENDERS[c.sender]}`}
               <span className="font-normal text-[var(--color-fg-muted)]"> · {when(c.happened_at, isEs)}</span>
             </p>
             <p className="mt-1 whitespace-pre-wrap leading-relaxed">{c.message}</p>

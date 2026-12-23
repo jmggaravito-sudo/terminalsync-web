@@ -1,5 +1,6 @@
 import type { BusinessLead } from "@/lib/businessLeads/types";
 import type { Lead } from "@/lib/outreach/types";
+import type { Sender } from "./accounts";
 import { CHANNELS, suggestChannel, type Channel, type ProspectContact } from "./contacts";
 import type { ProspectTab } from "./query";
 import { parseTregNote } from "./tregNote";
@@ -8,6 +9,7 @@ export interface ProspectDraft {
   prospect_id: string;
   message: string;
   channel: Channel;
+  sender: Sender;
   state: "sugerido" | "por_enviar";
   /** Why the AI would not write to this person, when it says so. */
   warning: string | null;
@@ -35,7 +37,22 @@ const FACTS = `- TerminalSync (TS) is a Mac app, macOS 13 or later. It is instal
 - Documents with electronic signature.
 - It does NOT offer: online bookings, a payment portal, a point of sale, bulk SMS, field crew scheduling.`;
 
-export function buildDraftPrompt(tab: ProspectTab, prospect: Lead | BusinessLead, channel: Channel, contacts: Pick<ProspectContact, "direction" | "message">[]): string {
+/** Many of these go out the same week, so they must not read like a template.
+ *  Each prospect always gets the same approach. */
+const APPROACHES = [
+  "Open with a short useful tip about their problem, then mention TS.",
+  "Open by naming the exact difficulty they described, in your own words.",
+  "Open with who is writing and why this post caught his attention.",
+  "Open with what TS does for that one need, and leave the introduction for later.",
+];
+
+function approachFor(id: string): string {
+  let sum = 0;
+  for (const char of id) sum = (sum * 31 + char.charCodeAt(0)) % 9973;
+  return APPROACHES[sum % APPROACHES.length];
+}
+
+export function buildDraftPrompt(tab: ProspectTab, prospect: Lead | BusinessLead, channel: Channel, contacts: Pick<ProspectContact, "direction" | "message">[], sender: Sender = "personal"): string {
   const company = tab === "empresas" ? (prospect as BusinessLead) : null;
   const creator = company ? null : (prospect as Lead);
   const about = company
@@ -43,7 +60,14 @@ export function buildDraftPrompt(tab: ProspectTab, prospect: Lead | BusinessLead
     : { name: creator?.name ?? creator?.handle, platform: creator?.platform, language: creator?.language, search: creator?.source_keyword, about: creator?.description ?? creator?.classification_reason };
   const history = [...contacts].reverse().map((c) => ({ from: c.direction === "respuesta" ? "them" : "us", text: c.message }));
 
-  return `You write for Juan Manuel, founder of TerminalSync. Write ONE message he will send from his own account, by ${CHANNELS[channel].en}.
+  const comment = channel.endsWith("_comentario");
+  const first = history.length === 0;
+
+  return `${
+    sender === "personal"
+      ? "You write for Juan Manuel, founder of TerminalSync. Write ONE message he will send from his own account"
+      : "You write for TerminalSync. Write ONE message the company will send from its own account, as \"we\""
+  }, by ${CHANNELS[channel].en}.
 
 What TS does:
 ${FACTS}
@@ -59,10 +83,10 @@ ${history.length ? `<conversation>${JSON.stringify(history)}</conversation>\nThe
 
 Rules:
 - Same language the person writes in. If unsure: English for US, Canada, UK or Australia, Spanish for the rest. In Spanish use "tú".
-- 35 to 65 words, plain and friendly, like one business owner to another. No emojis, hashtags, links or lists.
-- Start from something specific they said or do. Say he is the founder. Offer only what fits their need, and say so if TS covers just part of it.
+- ${comment ? "20 to 40 words. It is a public comment under their post and other people will read it: answer the question like one more person in the thread, not like an ad" : "35 to 65 words"}. Plain and friendly, like one business owner to another. No emojis, hashtags, links or lists.
+- Start from something specific they said or do. ${first ? approachFor(String(prospect.id)) : ""} ${sender === "personal" ? "Always say he is the founder: never sound like a neutral customer" : "Make clear the message comes from TerminalSync"}. Offer only what fits their need, and say so if TS covers just part of it.
 - First message: ask whether they use a Mac, or one short question about their business.
-- State only facts from the list above. Never invent results, customers, prices or dates.
+- State only facts from the list above. Never invent results, customers, prices or dates, nor why TS was created or what he has lived through.
 
 Do not write to someone who needs Windows, who says they do not want offers, or whose need TS does not cover at all. In that case leave "message" empty and give the reason in "warning", in one short sentence in Spanish. Otherwise "warning" is null.
 

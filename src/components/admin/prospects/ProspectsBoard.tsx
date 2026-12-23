@@ -5,7 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
 import type { Lead, OpStatus } from "@/lib/outreach/types";
 import { bogotaDay, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
-import type { ProspectContact } from "@/lib/prospects/contacts";
+import type { Sender, SenderAccount } from "@/lib/prospects/accounts";
+import { isPostUrl, type Channel, type ProspectContact } from "@/lib/prospects/contacts";
 import { draftChannel, needsMessage, type ProspectDraft } from "@/lib/prospects/drafts";
 import { parseTregNote } from "@/lib/prospects/tregNote";
 import type { ProspectsSummary } from "@/lib/prospects/summary";
@@ -14,6 +15,7 @@ import { Composer, type ComposerActions } from "./Composer";
 import { contactSummary, type RecordContact } from "./ContactLog";
 import { CompanyDetail } from "./CompanyDetail";
 import { CreatorDetail } from "./CreatorDetail";
+import { MyNetworks } from "./MyNetworks";
 import { buttonCls, inputCls, SafeLink, Tag } from "./ui";
 
 type Prospect = Lead | BusinessLead;
@@ -86,6 +88,8 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [writing, setWriting] = useState<string[]>([]);
+  const [accounts, setAccounts] = useState<SenderAccount[] | null>(null);
+  const [accountsError, setAccountsError] = useState<string | null>(null);
   const latest = useRef(0);
   const asked = useRef(new Set<string>());
 
@@ -127,6 +131,12 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
 
   useEffect(loadSummary, [loadSummary]);
   useEffect(() => {
+    authedFetch("/api/admin/prospects/accounts", { cache: "no-store" })
+      .then((res) => readJson<{ accounts: SenderAccount[] }>(res))
+      .then((data) => setAccounts(data.accounts))
+      .catch((e: Error) => setAccountsError(e.message));
+  }, []);
+  useEffect(() => {
     setList(null);
     void loadList();
   }, [loadList]);
@@ -165,10 +175,10 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
   }, []);
 
   const write = useCallback(
-    async (ids: string[], rewrite = false) => {
+    async (ids: string[], rewrite?: { channel: Channel; sender: Sender }) => {
       setWriting((current) => [...current, ...ids]);
       try {
-        const res = await authedFetch("/api/admin/prospects/drafts", { method: "POST", body: JSON.stringify({ tab, ids, rewrite }) });
+        const res = await authedFetch("/api/admin/prospects/drafts", { method: "POST", body: JSON.stringify({ tab, ids, ...(rewrite ? { rewrite: true, ...rewrite } : {}) }) });
         const { drafts, failed } = await readJson<{ drafts: ProspectDraft[]; failed: number }>(res);
         putDrafts(drafts);
         if (failed > 0) setError(isEs ? `La IA no pudo escribir ${failed} de las respuestas. Usa "Sugerir con IA" para intentarlo otra vez.` : `The AI could not write ${failed} of the replies. Use "Suggest with AI" to try again.`);
@@ -219,7 +229,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
 
   const composerActions = (id: string): ComposerActions => ({
     save: (draft) => void saveDraft(id, draft),
-    rewrite: () => void write([id], true),
+    rewrite: (as) => void write([id], as),
     sent: (contact) => void save("/api/admin/prospects/contacts", { tab, id, direction: "enviado", ...contact }),
   });
 
@@ -270,6 +280,8 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
           );
         })}
       </div>
+
+      <MyNetworks accounts={accounts} loadError={accountsError} isEs={isEs} onSaved={setAccounts} />
 
       <div className="mt-6 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={isEs ? "Día de la búsqueda" : "Search day"}>
         <DayChip active={!day} onClick={() => setParams({ day: "", keyword: "" })}>{isEs ? "Todos los días" : "All days"}</DayChip>
@@ -349,12 +361,14 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                 >
                   <Row item={item} tab={tab} isEs={isEs} contacts={contactsOf(item.id)} />
                 </button>
+                <Origin item={item} tab={tab} isEs={isEs} />
                 {(needsMessage(statusOf(item), contactsOf(item.id)) || draftOf(item.id)?.state === "por_enviar") && (
                   <div className="px-5 pb-5">
                     <Composer
                       draft={draftOf(item.id)}
                       fallbackChannel={draftChannel(tab, item, contactsOf(item.id))}
                       url={tab === "creadores" ? ((item as Lead).source_url ?? (item as Lead).profile_url) : (item as BusinessLead).google_maps_url}
+                      accounts={accounts}
                       writing={writing.includes(String(item.id))}
                       saving={saving}
                       isEs={isEs}
@@ -446,6 +460,15 @@ function DayChip({ active, onClick, children }: { active: boolean; onClick: () =
       {children}
     </button>
   );
+}
+
+/** Outside the row's button: a link cannot live inside a button. */
+function Origin({ item, tab, isEs }: { item: Prospect; tab: ProspectTab; isEs: boolean }) {
+  const lead = item as Lead;
+  const url = tab === "creadores" ? (lead.profile_url ?? lead.source_url) : (item as BusinessLead).google_maps_url;
+  if (!url || !/^https?:\/\//i.test(url)) return null;
+  const label = tab === "creadores" ? (isEs ? "Ver perfil" : "View profile") : isPostUrl(url) ? (isEs ? "Ver post original" : "View original post") : isEs ? "Ver origen" : "View source";
+  return <p className="px-5 pb-3 pt-1 text-[13px]"><SafeLink href={url}>{label} ↗</SafeLink></p>;
 }
 
 function Row({ item, tab, isEs, contacts }: { item: Prospect; tab: ProspectTab; isEs: boolean; contacts: ProspectContact[] }) {
