@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { LEGAL_ES_PUBLIC } from "@/lib/launchFlags";
 
+import PublicPrivacyPage from "@/app/privacy/page";
+
 import PrivacyPage, { generateMetadata as privacyMeta } from "./page";
 
 type Page = (p: { params: Promise<{ lang: string }> }) => Promise<React.ReactElement>;
@@ -106,5 +108,17 @@ describe("la política de privacidad pública", () => {
     expect(nuevo).not.toMatch(
       /\b(podés|tenés|querés|decís|escribinos|escribí|hacés|sabés|venís|elegís|aceptás|usás|creás|pasás|contanos|fijate|vos)\b/i,
     );
+  });
+
+  it("describe la app móvil en los dos idiomas y en /privacy", async () => {
+    const enClaims = ["Mobile app (iPhone and Android)", "QR code", "Expo", "Keychain", "Unpair this phone"];
+    const pages: [string, string[]][] = [
+      [await html("es"), ["App móvil (iPhone y Android)", "código QR", "Expo", "Keychain", "Desvincular este teléfono"]],
+      [await html("en"), enClaims],
+      [renderToStaticMarkup(PublicPrivacyPage()), enClaims],
+    ];
+    for (const [out, claims] of pages) {
+      for (const claim of claims) expect(out, claim).toContain(claim);
+    }
   });
 });
