@@ -79,7 +79,7 @@ export function LandingB({ dict, lang, faq }: Props) {
         <Pricing dict={dict} />
       </section>
 
-      <AffiliatePromoSection />
+      <AffiliatePromoSection dict={dict} lang={lang} />
 
       <FAQ
         copy={{
