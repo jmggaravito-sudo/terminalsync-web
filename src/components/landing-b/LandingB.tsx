@@ -12,6 +12,7 @@ import { MetaBusiness } from "@/components/landing/MetaBusiness";
 import { RealFolders } from "@/components/landing/RealFolders";
 import { MemoryPersistent } from "@/components/landing/MemoryPersistent";
 import { Pricing } from "@/components/landing/Pricing";
+import { AffiliatePromoSection } from "@/components/landing/affiliate/AffiliatePromoSection";
 import { WindowsEarlyAccess } from "@/components/landing/WindowsEarlyAccess";
 import { StructuredData } from "@/components/StructuredData";
 import { AgentWidget } from "@/components/AgentWidget";
@@ -77,6 +78,8 @@ export function LandingB({ dict, lang, faq }: Props) {
       <section id="pricing" className="scroll-mt-28">
         <Pricing dict={dict} />
       </section>
+
+      <AffiliatePromoSection />
 
       <FAQ
         copy={{
