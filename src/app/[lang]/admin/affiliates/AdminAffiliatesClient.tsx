@@ -1,0 +1,41 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { CheckCircle, Download, RefreshCw } from "lucide-react";
+import type { Locale } from "@/content";
+import { authedFetch } from "@/lib/supabase/browser";
+
+type Commission = { id: string; amount: number | string; status: string; created_at: string; affiliate_accounts?: { affiliate_code?: string; display_name?: string; email?: string } | null };
+type Account = { id: string; affiliate_code: string; display_name: string | null; email: string | null; total_earned: number | string; total_paid: number | string };
+const copy = { es: { title: "Afiliados", subtitle: "Revisá y administrá las comisiones generadas.", accounts: "Afiliados activos", earned: "Total generado", pending: "Pendiente", approved: "Aprobado", manage: "Administrar comisiones", status: "Estado", all: "Todos", export: "Exportar CSV", affiliate: "Afiliado", amount: "Monto", date: "Fecha", actions: "Acciones", approve: "Aprobar", paid: "Marcar pagada", loading: "Cargando…", unauthorized: "No tenés permisos para ver este panel.", error: "No se pudo cargar el panel.", empty: "No hay comisiones con este estado." }, en: { title: "Affiliates", subtitle: "Review and manage generated commissions.", accounts: "Active affiliates", earned: "Total generated", pending: "Pending", approved: "Approved", manage: "Manage commissions", status: "Status", all: "All", export: "Export CSV", affiliate: "Affiliate", amount: "Amount", date: "Date", actions: "Actions", approve: "Approve", paid: "Mark paid", loading: "Loading…", unauthorized: "You do not have permission to view this panel.", error: "Could not load the dashboard.", empty: "No commissions with this status." } } as const;
+
+export function AdminAffiliatesClient({ lang }: { lang: Locale }) {
+  const t = copy[lang];
+  const [filter, setFilter] = useState("pending");
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [commissions, setCommissions] = useState<Commission[]>([]);
+  const [state, setState] = useState<"loading" | "ready" | "unauthorized" | "error">("loading");
+
+  async function load(nextFilter = filter) {
+    setState("loading");
+    try {
+      const response = await authedFetch(`/api/admin/affiliates?status=${encodeURIComponent(nextFilter)}`, { cache: "no-store" });
+      if (response.status === 401 || response.status === 403) return setState("unauthorized");
+      if (!response.ok) return setState("error");
+      const data = (await response.json()) as { accounts: Account[]; commissions: Commission[] };
+      setAccounts(data.accounts); setCommissions(data.commissions); setState("ready");
+    } catch { setState("error"); }
+  }
+  useEffect(() => { void load(); }, [filter]);
+
+  const totals = useMemo(() => ({ earned: accounts.reduce((sum, a) => sum + Number(a.total_earned), 0), pending: commissions.filter((c) => c.status === "pending").reduce((sum, c) => sum + Number(c.amount), 0), approved: commissions.filter((c) => c.status === "approved").reduce((sum, c) => sum + Number(c.amount), 0) }), [accounts, commissions]);
+  const money = (value: number | string) => `$${Number(value).toFixed(2)}`;
+  async function update(id: string, status: "approved" | "paid") { const response = await authedFetch("/api/admin/affiliates", { method: "PATCH", body: JSON.stringify({ id, status }) }); if (response.ok) void load(); }
+  function exportCSV() { const csv = [[t.affiliate, "Email", t.amount, t.status, t.date].join(","), ...commissions.map((c) => [c.affiliate_accounts?.display_name || "-", c.affiliate_accounts?.email || "-", money(c.amount), c.status, new Date(c.created_at).toLocaleDateString(lang)].join(","))].join("\n"); const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); const link = document.createElement("a"); link.href = url; link.download = `commissions-${filter}-${new Date().toISOString().slice(0, 10)}.csv`; link.click(); URL.revokeObjectURL(url); }
+
+  if (state === "loading") return <p role="status" className="px-6 py-16 text-[14px] text-[var(--color-fg-muted)]">{t.loading}</p>;
+  if (state === "unauthorized") return <p role="alert" className="px-6 py-16 text-[14px] text-[var(--color-fg-muted)]">{t.unauthorized}</p>;
+  if (state === "error") return <div className="px-6 py-16"><p role="alert" className="text-[14px] text-red-300">{t.error}</p><button type="button" onClick={() => void load()} className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[var(--color-border-strong)] px-3 py-2 text-[13px]"><RefreshCw size={14} />↻</button></div>;
+  return <div className="px-5 py-8 md:px-8 md:py-10"><header className="mb-8"><h1 className="text-3xl font-semibold tracking-tight text-[var(--color-fg-strong)]">{t.title}</h1><p className="mt-2 text-[14px] text-[var(--color-fg-muted)]">{t.subtitle}</p></header><div className="mb-8 grid gap-4 sm:grid-cols-3"><Stat label={t.accounts} value={accounts.length.toString()} /><Stat label={t.earned} value={money(totals.earned)} /><Stat label={filter === "approved" ? t.approved : t.pending} value={money(filter === "approved" ? totals.approved : totals.pending)} /></div><section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel)] p-5 shadow-sm"><div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-[18px] font-semibold text-[var(--color-fg-strong)]">{t.manage}</h2><div className="flex flex-wrap gap-2"><select aria-label={t.status} value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-lg border border-[var(--color-border-strong)] bg-[var(--color-bg)] px-3 py-2 text-[13px]"><option value="pending">{t.pending}</option><option value="approved">{t.approved}</option><option value="paid">Paid</option><option value="all">{t.all}</option></select><button type="button" onClick={exportCSV} className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border-strong)] px-3 py-2 text-[13px] font-medium hover:border-[var(--color-accent)]"><Download size={14} />{t.export}</button></div></div><div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-[13px]"><thead className="border-b border-[var(--color-border)] text-[var(--color-fg-muted)]"><tr><th className="px-3 py-3">{t.affiliate}</th><th className="px-3 py-3">{t.amount}</th><th className="px-3 py-3">{t.date}</th><th className="px-3 py-3">{t.status}</th><th className="px-3 py-3">{t.actions}</th></tr></thead><tbody>{commissions.map((commission) => <tr key={commission.id} className="border-b border-[var(--color-border)] last:border-0"><td className="px-3 py-3"><p className="font-semibold text-[var(--color-fg-strong)]">{commission.affiliate_accounts?.display_name || commission.affiliate_accounts?.affiliate_code || "-"}</p><p className="text-[11px] text-[var(--color-fg-muted)]">{commission.affiliate_accounts?.email || "-"}</p></td><td className="px-3 py-3 font-semibold">{money(commission.amount)}</td><td className="px-3 py-3">{new Date(commission.created_at).toLocaleDateString(lang)}</td><td className="px-3 py-3"><span className="rounded-full bg-[var(--color-accent-glow)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-accent-soft)]">{commission.status}</span></td><td className="px-3 py-3">{commission.status === "pending" && <button type="button" onClick={() => void update(commission.id, "approved")} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-[12px] font-semibold text-emerald-300"><CheckCircle size={14} />{t.approve}</button>}{commission.status === "approved" && <button type="button" onClick={() => void update(commission.id, "paid")} className="rounded-lg bg-emerald-500/15 px-2.5 py-1.5 text-[12px] font-semibold text-emerald-300">{t.paid}</button>}</td></tr>)}</tbody></table></div>{commissions.length === 0 && <p className="py-10 text-center text-[13px] text-[var(--color-fg-muted)]">{t.empty}</p>}</section></div>;
+}
+function Stat({ label, value }: { label: string; value: string }) { return <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-panel)] p-4"><p className="text-[12px] text-[var(--color-fg-muted)]">{label}</p><p className="mt-2 text-2xl font-semibold text-[var(--color-fg-strong)]">{value}</p></div>; }
