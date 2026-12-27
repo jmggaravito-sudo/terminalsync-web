@@ -11,7 +11,7 @@ interface Props {
 const DEFAULT_COPY = {
   es: {
     title: "Gana dinero recomendando Terminal Sync",
-    subtitle: "30% de comisión recurrente",
+    subtitle: "30% de comisión recurrente por cada suscripción que refieras.",
     benefit1Title: "Comisión Recurrente",
     benefit1Body: "30% cada mes, mientras tus referidos sigan suscritos",
     benefit2Title: "Sin Límite de Referrals",
@@ -33,7 +33,7 @@ const DEFAULT_COPY = {
   },
   en: {
     title: "Earn money recommending Terminal Sync",
-    subtitle: "30% recurring commission",
+    subtitle: "30% recurring commission for every subscription you refer.",
     benefit1Title: "Recurring Commission",
     benefit1Body: "30% each month, as long as your referrals stay subscribed",
     benefit2Title: "Unlimited Referrals",
@@ -55,8 +55,11 @@ const DEFAULT_COPY = {
   },
 };
 
+type AffiliateCopy = (typeof DEFAULT_COPY)["es"];
+
 export function AffiliatePromoSection({ dict, lang = "es" }: Props) {
-  const copy = dict?.landingB?.affiliate || DEFAULT_COPY[lang];
+  const landingCopy = dict?.landingB as { affiliate?: AffiliateCopy } | undefined;
+  const copy = landingCopy?.affiliate || DEFAULT_COPY[lang];
 
   return (
     <section className="py-20 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
@@ -68,7 +71,7 @@ export function AffiliatePromoSection({ dict, lang = "es" }: Props) {
               {copy.title}
             </h2>
             <p className="text-xl text-blue-100 mb-8">
-              <strong>{copy.subtitle}</strong> por cada suscripción que refierces.
+              <strong>{copy.subtitle}</strong>
             </p>
 
             <div className="space-y-4 mb-8">
@@ -98,7 +101,7 @@ export function AffiliatePromoSection({ dict, lang = "es" }: Props) {
             </div>
 
             <Link
-              href="/affiliate"
+              href={`/${lang}/affiliate`}
               className="inline-flex items-center gap-2 bg-white text-blue-600 font-bold px-8 py-4 rounded-lg hover:bg-blue-50 transition text-lg"
             >
               {copy.cta}
