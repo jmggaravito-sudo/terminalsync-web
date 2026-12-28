@@ -34,6 +34,9 @@ export function isChannel(value: unknown): value is Channel {
   return typeof value === "string" && Object.hasOwn(CHANNELS, value);
 }
 
+/** Comments under a post, which anyone can read. */
+export const isPublicChannel = (channel: Channel) => channel.endsWith("_comentario");
+
 /** Whether a link opens one public post, not a profile or a page. */
 export function isPostUrl(url: string | null): boolean {
   if (!url) return false;

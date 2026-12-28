@@ -3,7 +3,8 @@ import { denyUnlessAdmin } from "@/lib/adminGuard";
 import type { AffiliateProgress } from "@/lib/affiliates/invite";
 import { withTotals } from "@/lib/affiliates/totals";
 import { crmConfig, crmLeadUrl } from "@/lib/prospects/crm";
-import { bogotaDayRange, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab } from "@/lib/prospects/query";
+import { FOLLOWUP_STATUSES, followUpIds } from "@/lib/prospects/followUps";
+import { bogotaDayRange, FOLLOWUP_VIEW, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -24,8 +25,8 @@ export async function GET(req: Request) {
   const tab = toProspectTab(params.get("tab"));
   const source = PROSPECT_SOURCES[tab];
   const status = params.get("status") ?? source.statuses[0];
-  const queueOnly = status === QUEUE_VIEW;
-  if (!queueOnly && !source.statuses.includes(status)) return fail("invalid status", 400);
+  const views = [...source.statuses, QUEUE_VIEW, FOLLOWUP_VIEW];
+  if (!views.includes(status)) return fail("invalid status", 400);
   const page = Number(params.get("page") ?? 0);
   if (!Number.isInteger(page) || page < 0) return fail("invalid page", 400);
   const day = params.get("day");
@@ -38,10 +39,19 @@ export async function GET(req: Request) {
   if (queued.error) return fail(queued.error.message, 500);
   const queue = queued.data.map((d) => d.prospect_id as string);
 
+  let followUps: string[];
+  try {
+    // An approved follow-up is already in the queue.
+    followUps = (await followUpIds(sb, tab, Date.now())).filter((id) => !queue.includes(id));
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "could not read the contacts", 500);
+  }
+
   // What waits to be sent has its own view, so it leaves the "new" one.
   const query = (view: string, head: boolean) => {
     let q = onlyTreg(sb.from(source.table).select(head ? "id" : "*", { count: "exact", head }), tab);
     if (view === QUEUE_VIEW) q = q.in("id", queue);
+    else if (view === FOLLOWUP_VIEW) q = q.in("id", followUps).in(source.statusColumn, FOLLOWUP_STATUSES);
     else {
       q = q.eq(source.statusColumn, view);
       if (view === source.statuses[0] && queue.length > 0) q = q.not("id", "in", `(${queue.join(",")})`);
@@ -57,7 +67,6 @@ export async function GET(req: Request) {
     .order(byReach ? "subscribers" : "discovered_at", { ascending: false, nullsFirst: false })
     .order("id", { ascending: true })
     .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-  const views = [...source.statuses, QUEUE_VIEW];
   const [items, ...counts] = await Promise.all([list, ...views.map((v) => query(v, true))]);
   const failed = [items, ...counts].find((res) => res.error);
   if (failed?.error) return fail(failed.error.message, 500);

@@ -6,7 +6,8 @@ import { authenticate, isAdmin } from "@/lib/marketplace/auth";
 import { extractJsonObject, resolveSuggestRuntime } from "@/lib/marketplace/candidateSuggest";
 import type { Lead } from "@/lib/outreach/types";
 import { isChannel, type Channel, type ProspectContact } from "@/lib/prospects/contacts";
-import { buildDraftPrompt, draftChannel, needsMessage, readDraft, withInvite } from "@/lib/prospects/drafts";
+import { buildDraftPrompt, draftChannel, readDraft, withInvite } from "@/lib/prospects/drafts";
+import { followUpDue, messageDue } from "@/lib/prospects/followUps";
 import { PROSPECT_SOURCES } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -90,15 +91,17 @@ export async function POST(req: Request) {
   const kept = (existing.data ?? []).filter((d) => !rewrite || d.state === "por_enviar");
   const pending = (prospects.data ?? []).filter((p) => !kept.some((d) => d.prospect_id === String(p.id)));
 
+  const now = Date.now();
   const written = await Promise.allSettled(
     pending.map(async (row) => {
       const id = String(row.id);
       const history = (contacts.data ?? []).filter((c) => c.prospect_id === id) as ProspectContact[];
-      if (!needsMessage(String(row[statusColumn]), history)) return null;
+      const status = String(row[statusColumn]);
+      if (!messageDue(status, history, now)) return null;
       const prospect = row as Lead | BusinessLead;
       const channel = asked.channel ?? draftChannel(tab, prospect, history);
       const sender = asked.sender ?? history.find((c) => c.sender)?.sender ?? "personal";
-      const written = await writeDraft(client, ai.model, buildDraftPrompt(tab, prospect, channel, history, sender));
+      const written = await writeDraft(client, ai.model, buildDraftPrompt(tab, prospect, channel, history, sender, followUpDue(status, history, now)));
       const draft = { prospect_type: tab, prospect_id: id, channel, sender, state: "sugerido", ...written, message: withInvite(written.message, tab, prospect), updated_at: new Date().toISOString() };
       const saved = await sb.from("prospect_drafts").upsert(draft, { onConflict: "prospect_type,prospect_id", ignoreDuplicates: !rewrite });
       if (saved.error) throw new Error(saved.error.message);
