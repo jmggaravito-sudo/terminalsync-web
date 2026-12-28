@@ -152,6 +152,30 @@ export async function syncProspectToCrm(sb: SupabaseClient, tab: ProspectTab, id
   }
 }
 
+export interface CrmHealth {
+  state: "connected" | "off" | "down";
+  url: string | null;
+  /** People in the CRM, and people who replied but are not there yet. */
+  synced: number;
+  waiting: number;
+}
+
+/** Asks the CRM for one lead, so "connected" means the key works right now. */
+export async function crmHealth(sb: SupabaseClient): Promise<CrmHealth> {
+  const crm = crmConfig();
+  const [links, pending] = await Promise.all([sb.from("prospect_crm_links").select("crm_lead,synced_until").limit(5000), pendingCrmProspects(sb, 5000)]);
+  if (links.error) throw new Error(links.error.message);
+  const counts = { url: crm ? `${crm.site}/crm` : null, synced: links.data.filter((l) => l.crm_lead && l.synced_until).length, waiting: pending.length };
+  if (!crm) return { state: "off", ...counts };
+  try {
+    await call(crm, "GET", "CRM%20Lead?limit_page_length=1");
+    return { state: "connected", ...counts };
+  } catch (e) {
+    console.error("[prospects crm] health", e instanceof Error ? e.message : e);
+    return { state: "down", ...counts };
+  }
+}
+
 /** Everyone who replied and is not up to date in the CRM, oldest first. */
 export async function pendingCrmProspects(sb: SupabaseClient, limit: number): Promise<{ tab: ProspectTab; id: string }[]> {
   const [replies, links] = await Promise.all([

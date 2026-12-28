@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BusinessLead } from "@/lib/businessLeads/types";
 import type { ProspectContact } from "./contacts";
-import { crmConfig, crmLeadFields, crmNoteHtml, pendingCrmProspects, syncProspectToCrm } from "./crm";
+import { crmConfig, crmHealth, crmLeadFields, crmNoteHtml, pendingCrmProspects, syncProspectToCrm } from "./crm";
 
 const company = { id: "7", name: "Ana <b>", email: null, phone_e164: null, website_url: null, google_maps_url: "https://facebook.com/p/1", source_keyword: "crm", notes: '[treg 2026-12-20] "Which app?" ES: Hola' } as BusinessLead;
 const contact = (direction: string, happened_at: string, message = "hi") => ({ prospect_type: "empresas", prospect_id: "7", direction, channel: "facebook_dm", message, happened_at });
@@ -95,6 +95,20 @@ describe("prospects to the CRM", () => {
     expect(calls()).not.toContain("POST /api/resource/CRM Lead");
     expect(tables.prospect_crm_links[0].crm_lead).toBe("LEAD-9");
     expect(await pendingCrmProspects(db, 10)).toEqual([]);
+  });
+
+  it("says connected only when the CRM answers", async () => {
+    const db = fakeDb({
+      prospect_contacts: [contact("respuesta", "2026-12-21T10:00:00Z")],
+      prospect_crm_links: [{ prospect_type: "creadores", prospect_id: "1", crm_lead: "LEAD-1", synced_until: "2026-12-21T10:00:00Z" }],
+    });
+    const counts = { url: "https://crm.example.com/crm", synced: 1, waiting: 1 };
+    expect(await crmHealth(db)).toEqual({ state: "connected", ...counts });
+    expect(calls()).toEqual(["GET /api/resource/CRM Lead"]);
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 401 }));
+    expect(await crmHealth(db)).toEqual({ state: "down", ...counts });
+    vi.stubEnv("FRAPPE_TS_API_KEY", "");
+    expect(await crmHealth(db)).toEqual({ state: "off", ...counts, url: null });
   });
 
   it("drops values Frappe would reject and escapes the messages", () => {
