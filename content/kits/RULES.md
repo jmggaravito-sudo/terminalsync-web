@@ -342,6 +342,26 @@ Until these are present, keep the kit out of the published marketplace catalog.
 
 ## Loop run log
 
+### 2026-12-28 — Product Analytics Kit + Build Your Own Tools Kit; overlap check against the open kit-PR pile
+
+**Shipped (2 kits, EN/ES parity, PR #760 `loop/kits-2026-12-28`):**
+
+- `product-analytics` (category: operations) — `posthog` + `doc-coauthoring` + `internal-comms`. Scoped to the weekly product-numbers loop of a founder/owner of a web product (SaaS, marketplace, app) who measures in PostHog but isn't the person building dashboards: ask the real numbers in plain language (signups/trends via `query-run`, funnel leaks, retention cohorts, top errors by blast radius), decide what changes (flag rollout, experiment creation, bug prioritization — writes confirmation-gated), record the memo (Doc Co-authoring), brief the team (Internal Comms). `posthog` was used by **zero prior kits** (installable since 2026-07-18) and no open PR claims it. Audience honesty: person tag `both` — the kit explicitly does NOT instrument the app (dev job, declared in Límites), does not touch revenue (finance kits) or paid-channel reporting (marketing kits). Distinct from `database-insights` (raw SQL on tables, no user primitives) and `small-business-finance` (money, not usage).
+- `build-your-own-tools` (category: dev) — `mcp-builder` + `skill-creator` + `github`. The gap-closing loop for the developer/technical operator whose daily tool has no marketplace connector: scaffold the MCP server against the real API (MCP Builder), package the team's know-how as a skill (Skill Creator), keep both versioned and reviewable in a repo (GitHub). **First kit to use the two whitelisted skills no kit had ever used.** `github-cli` was deliberately dropped as redundant with the connector's 26 tools (anti-filler). Limits are explicit: produces code for your own setup (does not publish to the catalog), requires an API to build against, testing before real use is the user's responsibility.
+
+**Overlap check against parallel, not-yet-merged kit PRs (none merged):** the open pile claims most business spaces, so this run avoided them — support/help-center with `intercom` is claimed by **5 open PRs** (#617, #649, #666, #686, #716); `email-campaigns` (`brevo` + `canva`) by #674; `tiendanube` + `mercado-pago` store ops by #674 and #686; `canva` also by plugin PR #758. No conflict with this run's two kits.
+
+**Skipped/deferred (8 candidates):**
+
+1. **Invoicing/collections kits** on `paypal`, `alegra`, `siigo`, `fintoc`, `wompi`, `monei`, `facturapi`, `quipu`, `holded`, `qonto` — the 2026-10-12 siigo precedent still governs: no whitelisted skill serves customer-facing invoicing/collections comms, and the only fit (`doc-coauthoring` for a report) reduces the kit to "connector + report drafting" with `small-business-finance`'s artifact shape. Several are additionally taken by plugin packs (#648, #665, #673, #685).
+2. **Klaviyo retention/email kit** — unchanged since 2026-09-28: every skill that makes it coherent is outside the 7-skill whitelist; the whitelist-drift flag for JM stays open.
+3. **`pipedrive`** (CRM #2 after hubspot), **`asana`** (task manager #3), **`monday`** (#4) — same purpose, different vendor = relabel.
+4. **`calendly`** — still coherence-dropped (its server already reads the calendar and makes booking links).
+5. **`gmail`**-anchored kits — installable, but no whitelisted skill fits customer-facing comms (same rejection as 2026-08-03).
+6. **Connectors living only in open Connector-Loop PRs** (`semrush`, `fireflies`, `jotform`, `pandadoc`, `sumup`, `close`, `nuvemshop`) — unmerged means unpublished, failing "only published, installable pieces". Revisit when they land.
+
+**App mirror:** not opened — per `docs/integration-loop-two-pr-policy.md` both kits need no desktop code (standard connector/skill items the app already renders from `/api/marketplace/catalog`). Landing body states `App mirror PR: no aplica — la app consume el catálogo`. Validation: `kitsIntegrity.test.ts` + catalog `route.test.ts` → 29 passed; `tsc --noEmit` clean.
+
 ### 2026-10-12 — Spend Review Kit; ramp unblocked after its connector landed; deferred queue re-checked
 
 **Shipped (1 kit, EN/ES parity):**
