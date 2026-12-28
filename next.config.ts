@@ -113,7 +113,7 @@ const config: NextConfig = {
       // resolviendo a algo útil.
       {
         source: "/:lang/marketplace",
-        destination: "/:lang/stacks",
+        destination: "/:lang",
         permanent: true,
       },
       // El root /marketplace (sin lang prefix) puede aparecer en alguna
@@ -121,7 +121,16 @@ const config: NextConfig = {
       // primary del producto.
       {
         source: "/marketplace",
-        destination: "/es/stacks",
+        destination: "/es",
+        permanent: true,
+      },
+      // JM 2026-12-28: el sitio público es una sola landing. Las páginas de
+      // catálogo, SEO y la portada para developers se quitaron; sus URLs llevan
+      // a la landing. Casos de uso y Conectores siguen, enlazadas desde ella.
+      {
+        source:
+          "/:lang(es|en)/:page(skills|plugins|stacks|cli-tools|blog|guides|vs|faq|about|ai-terminal|for-developers)/:path*",
+        destination: "/:lang",
         permanent: true,
       },
       // Loop runs se movió de Ops a Integraciones (2026-09-07) — redirect

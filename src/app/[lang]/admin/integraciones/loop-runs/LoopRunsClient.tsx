@@ -272,10 +272,15 @@ function LandingLinks({ kind, slugs }: { kind: LoopKind; slugs: string[] }) {
 
   return (
     <div className="flex flex-wrap gap-2">
-      {safeSlugs.map((slug) => (
+      {safeSlugs.map((slug) => kind !== "connectors" ? (
+        // Solo los conectores tienen página pública.
+        <span key={slug} className="rounded-full border border-[var(--color-border)] px-2.5 py-1 text-[12px] font-medium">
+          {labelFromSlug(slug)}
+        </span>
+      ) : (
         <a
           key={slug}
-          href={landingHref(kind, slug)}
+          href={`/es/connectors/${slug}`}
           className="rounded-full border border-[var(--color-border)] px-2.5 py-1 text-[12px] font-medium text-[var(--color-accent)] underline-offset-4 hover:underline"
         >
           {labelFromSlug(slug)}
@@ -283,16 +288,6 @@ function LandingLinks({ kind, slugs }: { kind: LoopKind; slugs: string[] }) {
       ))}
     </div>
   );
-}
-
-function landingHref(kind: Exclude<LoopKind, "supervision">, slug: string) {
-  const base: Record<Exclude<LoopKind, "supervision">, string> = {
-    connectors: "connectors",
-    plugins: "plugins",
-    kits: "stacks",
-    skills: "skills",
-  };
-  return `/es/${base[kind]}/${slug}`;
 }
 
 function EvidenceLink({ url, kind }: { url: string | null; kind: LoopKind }) {

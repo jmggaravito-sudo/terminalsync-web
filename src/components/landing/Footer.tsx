@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Github, Instagram, Facebook } from "lucide-react";
 import type { Dict } from "@/content";
 import { Logo } from "@/components/Logo";
-import { CHROME_EXTENSION_PUBLIC, LEGAL_ES_PUBLIC, MULTI_AI_PUBLIC } from "@/lib/launchFlags";
+import { CHROME_EXTENSION_PUBLIC, LEGAL_ES_PUBLIC } from "@/lib/launchFlags";
 import { CookieSettingsLink } from "@/components/consent/CookieSettingsLink";
 
 // Social handles confirmed live by JM. Add new ones here as accounts
@@ -48,11 +48,6 @@ export function Footer({ dict }: { dict: Dict }) {
         { key: "features", label: dict.footer.links.features, href: `/${lang}#how-it-works` },
         { key: "demos", label: dict.footer.links.demos, href: `/${lang}#demos` },
         { key: "pricing", label: dict.footer.links.pricing, href: `/${lang}#pricing` },
-        {
-          key: "faq",
-          label: lang === "es" ? "FAQ completa" : "Full FAQ",
-          href: `/${lang}/faq`,
-        },
         { key: "download", label: dict.footer.links.download, href: "/api/download" },
         // La extensión de Chrome está apagada en el sitio
         // (`CHROME_EXTENSION_PUBLIC`): el enlace llevaba a una sección de la
@@ -66,40 +61,17 @@ export function Footer({ dict }: { dict: Dict }) {
               },
             ]
           : []),
-        // "Terminal IA" lleva a `/[lang]/ai-terminal`, que con
-        // `MULTI_AI_PUBLIC` apagado devuelve 404. Un enlace del pie a un 404
-        // es peor que no tener el enlace.
-        ...(MULTI_AI_PUBLIC
-          ? [
-              {
-                key: "ai-terminal",
-                label: lang === "es" ? "Terminal IA" : "AI terminal",
-                href: `/${lang}/ai-terminal`,
-              },
-            ]
-          : []),
-        { key: "marketplace", label: dict.footer.links.marketplace, href: `/${lang}/marketplace` },
-        { key: "plugins", label: "Plugins", href: `/${lang}/plugins` },
         { key: "connectors", label: dict.footer.links.connectors, href: `/${lang}/connectors` },
-        { key: "skills", label: dict.footer.links.skills, href: `/${lang}/skills` },
-        {
-          key: "guides",
-          label: lang === "es" ? "Guías IA" : "AI guides",
-          href: `/${lang}/guides/best-ai-terminal-for-mac`,
-        },
       ],
     },
     {
       heading: dict.footer.company,
       links: [
-        { key: "about", label: dict.footer.links.about, href: `/${lang}/about` },
-        { key: "blog", label: dict.footer.links.blog, href: `/${lang}/blog` },
         // Página de contacto visible (no mailto directo): la revisión de
         // Financial Connections de Stripe exige que "Contact" abra una página
         // con los datos de contacto del negocio a la vista.
         { key: "contact", label: dict.footer.links.contact, href: `/${lang}/contact` },
         { key: "affiliates", label: dict.footer.links.affiliates, href: `/${lang}#affiliates` },
-        { key: "publishers", label: dict.footer.links.publishers, href: `/${lang}/publishers` },
       ],
     },
     {

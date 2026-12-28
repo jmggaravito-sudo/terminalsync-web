@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { CategoryBar, DragStrip } from "@/components/landing/CatalogChrome";
+import { DragStrip } from "@/components/landing/CatalogChrome";
 import { LandingBFooter } from "@/components/landing-b/LandingBFooter";
 import { Sparkles } from "lucide-react";
 import { listAllConnectors } from "@/lib/connectors";
@@ -55,7 +55,6 @@ export default async function ConnectorsIndex({ params }: Props) {
 
   return (
     <div className="landing-b-theme min-h-screen">
-      <CategoryBar lang={lang} active="connectors" />
       <section className="mx-auto max-w-6xl px-5 pb-8 pt-10 md:px-8 md:pt-14">
         <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)] lg:gap-12">
           <div>
