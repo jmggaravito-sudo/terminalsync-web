@@ -72,6 +72,7 @@
     "Continuidad": "Continuity",
     "Multitarea": "Multitasking",
     "Tu empresa en espacios de trabajo": "Your business in workspaces",
+    "Reenvía correos, DMs y WhatsApps a tu espacio. Él los recuerda.": "Forward emails, DMs and WhatsApps to your workspace. It remembers them.",
     "Tu empresa, organizada como tu empresa.": "Your business, organized like your business.",
     "Crea un espacio por departamento, cliente o proyecto, o uno para tus cosas personales. Cada espacio guarda sus archivos, sus reglas y su memoria, y la IA trabaja con lo que ese espacio sabe.": "Create a workspace for each department, client, or project, or one for your personal stuff. Each workspace keeps its own files, rules, and memory, and the AI works with what that workspace knows.",
     "Cada espacio sabe lo suyo. Tú diriges.": "Each workspace knows its own work. You lead.",
