@@ -14,7 +14,10 @@ export default async function AffiliatePage({ params }: { params: Promise<{ lang
   if (!isLocale(lang)) notFound();
   return (
     <Suspense>
-      <AffiliateDashboardClient lang={lang} />
+      {/* The theme defines the button colors this panel uses. */}
+      <div className="landing-b-theme">
+        <AffiliateDashboardClient lang={lang} />
+      </div>
     </Suspense>
   );
 }
