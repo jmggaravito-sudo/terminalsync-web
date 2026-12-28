@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { authenticate } from "@/lib/marketplace/auth";
+import { withTotals } from "@/lib/affiliates/totals";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -31,7 +32,7 @@ async function loadAccount(userId: string) {
     .order("created_at", { ascending: false });
   if (commissionsError) return { response: errorResponse("Could not load affiliate commissions", 500) };
 
-  return { response: NextResponse.json({ account, commissions: commissions ?? [] }, { headers }) };
+  return { response: NextResponse.json({ account: withTotals(account, commissions ?? []), commissions: commissions ?? [] }, { headers }) };
 }
 
 export async function GET(req: Request) {

@@ -35,7 +35,7 @@
       analyticsTitle: 'Analítica y errores',
       analyticsBody: 'Vercel Web Analytics y Speed Insights, detección de errores con Sentry y un registro de la página de la que vienes.',
       affiliatesTitle: 'Afiliados',
-      affiliatesBody: 'Rewardful: guarda 60 días qué afiliado te recomendó TerminalSync.',
+      affiliatesBody: 'Guarda 30 días qué afiliado te recomendó TerminalSync.',
       alwaysOn: 'Siempre activas',
       save: 'Guardar selección'
     },
@@ -53,7 +53,7 @@
       analyticsTitle: 'Analytics and errors',
       analyticsBody: 'Vercel Web Analytics and Speed Insights, error detection with Sentry and a record of the page you came from.',
       affiliatesTitle: 'Affiliates',
-      affiliatesBody: 'Rewardful: stores for 60 days which affiliate referred you to TerminalSync.',
+      affiliatesBody: 'Remembers for 30 days which affiliate referred you to TerminalSync.',
       alwaysOn: 'Always on',
       save: 'Save selection'
     }
@@ -128,9 +128,25 @@
     } catch (e) {}
   }
 
+  // Espejo de src/components/AffiliateCapture.tsx.
+  function sendAffiliate(ref) {
+    try {
+      fetch('/api/affiliate/click', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ref: ref })
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function captureAffiliate() {
+    var m = /[?&]ref=([A-Za-z0-9_-]+)/.exec(location.search || '');
+    if (m) sendAffiliate(m[1]);
+  }
+
   function applyConsent(c) {
     if (c && c.analytics) startAnalytics();
-    // "Afiliados" (Rewardful) no se carga en esta página: no hay rastreador de afiliados aquí.
+    if (c && c.affiliates) captureAffiliate();
   }
 
   /* PostHog (proyecto EU) para las páginas ESTÁTICAS — mismo gate que Vercel
@@ -213,6 +229,7 @@
     write(c);
     close();
     applyConsent(c);
+    if (!c.affiliates) sendAffiliate(null);
     try { window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: c })); } catch (e) {}
   }
 

@@ -160,8 +160,8 @@ export default function PrivacyPolicyPage() {
       <p>
         TerminalSync account, billing, website, and transactional-email data may
         be processed by service providers such as Supabase, Stripe, Vercel,
-        Resend, and Rewardful. These providers are used to operate accounts,
-        payments, hosting, email, and affiliate attribution. They are not given
+        and Resend. These providers are used to operate accounts,
+        payments, hosting, and email. They are not given
         access to your Google Drive appDataFolder contents by TerminalSync.
       </p>
 

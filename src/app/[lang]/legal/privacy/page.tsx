@@ -152,7 +152,7 @@ export default async function PrivacyPage({ params }: Props) {
           </li>
           <li>
             <strong>Datos de afiliados</strong>: si llegaste vía un link de
-            afiliado, una cookie de Rewardful registra el referrer.
+            afiliado, una cookie propia registra el referrer.
           </li>
         </ul>
 
@@ -208,7 +208,6 @@ export default async function PrivacyPage({ params }: Props) {
           <li><strong>Stripe</strong>: procesamiento de pagos (US).</li>
           <li><strong>Vercel</strong>: hosting del sitio web y de la API (Edge Network global).</li>
           <li><strong>Resend</strong>: envío de emails transaccionales (US).</li>
-          <li><strong>Rewardful</strong>: tracking de afiliados (cookie first-party).</li>
           <li><strong>n8n (automatización, servidor gestionado por nosotros)</strong>: procesa
             los mensajes que escribís al chat de soporte, tu email cuando pedís que te
             contactemos, y el contenido de las notificaciones que elegís recibir.</li>
@@ -297,7 +296,7 @@ export default async function PrivacyPage({ params }: Props) {
         <p>
           Usamos cookies estrictamente necesarias para autenticación y
           preferencias (idioma, tema). Si llegaste vía un link de afiliado,
-          una cookie de Rewardful registra el referrer durante 60 días. No
+          una cookie propia registra el referrer durante 30 días. No
           usamos cookies de publicidad ni de tracking cross-site.
         </p>
 
@@ -490,7 +489,7 @@ export default async function PrivacyPage({ params }: Props) {
         </li>
         <li>
           <strong>Affiliate data</strong>: if you arrived via an affiliate
-          link, a Rewardful cookie records the referrer.
+          link, a first-party cookie records the referrer.
         </li>
       </ul>
 
@@ -546,7 +545,6 @@ export default async function PrivacyPage({ params }: Props) {
         <li><strong>Stripe</strong>: payment processing (US).</li>
         <li><strong>Vercel</strong>: website + API hosting (global Edge Network).</li>
         <li><strong>Resend</strong>: transactional email delivery (US).</li>
-        <li><strong>Rewardful</strong>: affiliate tracking (first-party cookie).</li>
         <li><strong>n8n (automation, on a server we manage)</strong>: processes the
           messages you type into the support chat, your email when you ask to be
           contacted, and the content of notifications you opt into.</li>
@@ -629,8 +627,8 @@ export default async function PrivacyPage({ params }: Props) {
       <h2>10. Cookies</h2>
       <p>
         We use cookies strictly necessary for authentication and preferences
-        (language, theme). If you arrived via an affiliate link, a Rewardful
-        cookie records the referrer for 60 days. We don't use ad cookies or
+        (language, theme). If you arrived via an affiliate link, a first-party
+        cookie records the referrer for 30 days. We don't use ad cookies or
         cross-site tracking.
       </p>
 
