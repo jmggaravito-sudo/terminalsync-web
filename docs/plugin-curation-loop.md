@@ -61,6 +61,29 @@ Plugin runs follow `docs/integration-loop-two-pr-policy.md`: **landing PR first,
 
 ## Run log
 
+### 2026-12-28 — automated run, no focus input given
+
+**Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-published, `available` skill, picked so the connector's verbatim tools feed the skill's actual inputs (no invented capability):
+
+- **canva** (`marketing`) — Canva connector (official hosted Canva MCP, OAuth/CIMD, no API key) + Brand Guidelines. **Closes the deferral documented on 2026-10-12**: both brand skills carried `catalogReady: false` back then; `brand-guidelines` is now published and deliverable. The pairing maps onto the documented surface: the connector's tool categories include design generation, editing, discovery, asset/brand management and export (PDF/PNG/JPG/PPTX/MP4) — exactly the canvas the skill's brand sheet needs to land on. Disclosed in the body: brand kits + autofill templates are Canva Enterprise features per the connector's own docs, so on other plans the agent *follows* the sheet when generating rather than writing it into a Canva Brand Kit; resize is Pro+; the skill can't see logo files or verify font licenses and says so. `brand-voice` was deliberately **not** stacked in: it is claimed by open PR #714 (wordpress + brand-voice), and two brand skills on one product is Kit material.
+- **mercado-pago** (`marketing`) — Mercado Pago connector (official hosted MCP, OAuth; AR/BR/MX/CL/CO/PE/UY) + RFM Segmentation. The 2026-10-19 run rejected mercado-pago + cobros-vencidos for having no invoice object; RFM needs the surface this server **does** document verbatim — `search_payments` / `get_payment` — and payment records carry exactly the last-purchase / purchase-count / total-spent inputs the skill asks for, so the owner's Mercado Pago account is the purchase history instead of a hand-exported CSV. Disclosed in the body: payments aren't a complete sales record (cash and other rails don't show, and the verdict's 0–100 scores that data quality); customer identity depends on what the payment record carries and unidentifiable payments go to the skill's unresolved bucket; the pack is read-only (no charge/refund tools; webhooks/test-users/quality-checks are not the job); the toolkit is marked **Beta**.
+
+**Deferred / SKIP, documented:**
+
+- **Slug collisions with open plugin PRs (verified via `gh pr list` this run) — do not re-ship until those resolve:** quipu (#685 + #648), facturapi (#685 + #634), holded (#648 + #634), bird (#665), klaviyo (#673), wompi (#673), wordpress + brand-voice (#714). Two runs working the same slug without seeing each other is the `xero` precedent from 2026-08-02 — those pairings are done in those PRs, not here.
+- **calendly, zoom** — `meeting-notes` still `catalogReady: false` (re-verified via frontmatter). Skill Loop task first.
+- **intercom** — `email-drafter` still `soon` + `hidden`.
+- **brevo** — `lifecycle-email` is now `status: available` but still `catalogReady: false` — it fails the delivery gate (staged skills 404 on `/raw`), so the klaviyo/brevo pairing stays blocked. Skill Loop task.
+- **typeform** — no survey/form skill in `content/skills/{en,es}`; forcing a generic skill would repeat the asana precedent.
+- **ahrefs** — standing rejection: would duplicate `seo-audit`'s bundling of `seo-auditor`.
+- **mercado-pago + cobros-vencidos** — standing rejection (2026-10-19): no invoice object in the documented tools.
+
+**Logos:** no new debt. `public/plugins/canva.svg` and `public/plugins/mercado-pago.svg` are copies of each connector's committed mark (the `canva` connector already carries its TS-fallback entry in "Logos pendientes"; reusing it adds nothing).
+
+Validation: `npm test -- --run src/lib/plugins.integrity.test.ts src/lib/plugins.test.ts src/lib/logoAssets.test.ts` (17/17 pass) + `tsc --noEmit` (clean).
+
+App PR: no aplica — la app consume el catálogo. Both reuse shapes the desktop already renders: `canva` and `mercado-pago` are remote/OAuth connectors bridged with `mcp-remote` (like `paypal`/`siigo`/`ramp`), with plain `connectorSlug` + `skillSlugs` composition the generic plugin renderer handles.
+
 ### 2026-10-19 — automated run, no focus input given
 
 **Shipped 2 Plugins**, each pairing an already-published, `available` connector with an already-evaluated, `available` skill, picked so the connector's verbatim tools feed the skill's actual steps (no invented capability):
