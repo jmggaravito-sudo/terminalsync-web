@@ -182,8 +182,8 @@ describe("no hay analítica antes del consentimiento (React)", () => {
     expect(src).not.toMatch(/replayIntegration/);
   });
 
-  it("Rewardful solo se inyecta con consentimiento de afiliados", () => {
-    const src = read("src/components/RewardfulLoader.tsx");
+  it("el afiliado solo se guarda con consentimiento de afiliados", () => {
+    const src = read("src/components/AffiliateCapture.tsx");
     expect(src).toMatch(/affiliatesAllowed\(/);
     expect(src).not.toMatch(/cookie-consent-v1/);
   });
@@ -205,7 +205,8 @@ describe("home estática: sin analítica antes del consentimiento", () => {
   });
 
   /** Doble mínimo del DOM: suficiente para ejecutar consent.js tal cual. */
-  function run(opts: { stored?: string; pathname?: string; cookie?: string }) {
+  function run(opts: { stored?: string; pathname?: string; cookie?: string; search?: string }) {
+    const clicks: unknown[] = [];
     const appended: Array<{ parent: string; node: any }> = [];
     const store: Record<string, string> = opts.stored ? { [CONSENT_KEY]: opts.stored } : {};
     const makeNode = (tag: string): any => {
@@ -267,7 +268,8 @@ describe("home estática: sin analítica antes del consentimiento", () => {
     const ctx: any = {
       window: win,
       document: doc,
-      location: { pathname: opts.pathname ?? "/es" },
+      location: { pathname: opts.pathname ?? "/es", search: opts.search ?? "" },
+      fetch: (_url: string, init: { body: string }) => (clicks.push(JSON.parse(init.body).ref), Promise.resolve()),
       CustomEvent: class {
         type: string;
         detail: unknown;
@@ -288,8 +290,22 @@ describe("home estática: sin analítica antes del consentimiento", () => {
     const buttons = () => (dialog()?.children ?? []).flatMap(function flat(n: any): any[] {
       return n.tagName === "button" ? [n] : (n.children ?? []).flatMap(flat);
     });
-    return { appended, store, insights, dialog, buttons, doc, win, events, ctx };
+    return { clicks, appended, store, insights, dialog, buttons, doc, win, events, ctx };
   }
+
+  it("el link de afiliado espera el permiso en Europa y se guarda de una fuera de ella", () => {
+    const eu = run({ search: "?ref=tsABC123" });
+    expect(eu.clicks).toEqual([]);
+    eu.buttons()[0].click();
+    expect(eu.clicks).toEqual(["tsABC123"]);
+
+    const rejected = run({ search: "?ref=tsABC123" });
+    rejected.buttons()[1].click();
+    expect(rejected.clicks).toEqual([null]);
+
+    expect(run({ search: "?utm=x&ref=tsABC123", cookie: "ts_region=row" }).clicks).toEqual(["tsABC123"]);
+    expect(run({ cookie: "ts_region=row" }).clicks).toEqual([]);
+  });
 
   it("primera visita: pinta el banner y NO inyecta analítica ni crea cookie", () => {
     const r = run({});

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { denyUnlessAdmin } from "@/lib/adminGuard";
+import { withTotals } from "@/lib/affiliates/totals";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
 export const runtime = "nodejs";
@@ -31,9 +32,12 @@ export async function GET(req: Request) {
 
   const accounts = await db
     .from("affiliate_accounts")
-    .select("id, affiliate_code, display_name, email, status, total_earned, total_paid, created_at")
-    .order("total_earned", { ascending: false });
+    .select("id, affiliate_code, display_name, email, status, created_at")
+    .order("created_at", { ascending: false });
   if (accounts.error) return errorResponse("Could not load affiliate accounts", 500);
+
+  const all = await db.from("affiliate_commissions").select("affiliate_id, amount, status");
+  if (all.error) return errorResponse("Could not load affiliate commissions", 500);
 
   let query = db
     .from("affiliate_commissions")
@@ -43,7 +47,8 @@ export async function GET(req: Request) {
   const commissions = await query;
   if (commissions.error) return errorResponse("Could not load affiliate commissions", 500);
 
-  return NextResponse.json({ accounts: accounts.data ?? [], commissions: commissions.data ?? [] }, { headers });
+  const withEarnings = (accounts.data ?? []).map((account) => withTotals(account, all.data.filter((c) => c.affiliate_id === account.id)));
+  return NextResponse.json({ accounts: withEarnings, commissions: commissions.data ?? [] }, { headers });
 }
 
 export async function PATCH(req: Request) {

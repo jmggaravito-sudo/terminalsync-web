@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 // Security headers applied to every response. CSP is on-by-default with the
 // minimum surface the landing actually needs:
 //   - script-src: self + Vercel's runtime (live preview / analytics / speed
-//     insights inject inline scripts) + Rewardful (rw.js + r.wdfl.co).
+//     insights inject inline scripts).
 //   - style-src: self + 'unsafe-inline' for Tailwind's small inline styles
 //     and Google Fonts CSS (fonts.googleapis.com).
 //   - font-src: Google's CDN.
@@ -12,7 +12,7 @@ import type { NextConfig } from "next";
 //   - connect-src: self + Supabase (auth/magic-link/OAuth token exchange +
 //     REST + realtime — without this the browser blocks the fetch to
 //     *.supabase.co with "Failed to fetch") + Vercel domains for Speed
-//     Insights / Analytics + Rewardful's API endpoint.
+//     Insights / Analytics.
 //   - frame-ancestors 'self' — clickjacking protection against third
 //     parties (equivalent to X-Frame-Options: SAMEORIGIN). Same-origin
 //     iframes are allowed so the landing demo grid (/demos/*.html) can
@@ -43,12 +43,12 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://accounts.google.com https://*.google.com https://r.wdfl.co https://*.vercel.app https://vercel.live https://telemetry.terminalsync.ai",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://apis.google.com https://accounts.google.com https://*.google.com https://*.vercel.app https://vercel.live https://telemetry.terminalsync.ai",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
       "frame-src 'self' https://accounts.google.com https://docs.google.com https://*.google.com https://eu.posthog.com",
-      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google.com https://*.vercel.app https://vitals.vercel-insights.com https://r.wdfl.co https://api.getrewardful.com https://releases.terminalsync.ai https://telemetry.terminalsync.ai",
+      "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.googleapis.com https://*.google.com https://*.vercel.app https://vitals.vercel-insights.com https://releases.terminalsync.ai https://telemetry.terminalsync.ai",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",

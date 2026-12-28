@@ -173,20 +173,16 @@ export const COOKIE_ROWS: CookieRow[] = [
   },
   // ── Afiliados (solo con consentimiento) ────────────────────────────────
   {
-    name: "rewardful.referral · r.wdfl.co/rw.js",
-    provider: "Rewardful",
+    name: "tsync_ref",
+    provider: "TerminalSync",
     kind: "cookie",
     category: "affiliates",
-    party: "third",
+    party: "own",
     purpose: {
       es: "Registra qué afiliado te recomendó TerminalSync para atribuirle la comisión si contratas.",
       en: "Records which affiliate referred you to TerminalSync so the commission can be attributed if you subscribe.",
     },
-    duration: { es: "60 días", en: "60 days" },
-    confirm: {
-      es: "nombre exacto de la cookie según la documentación de Rewardful (no verificado en este repositorio)",
-      en: "exact cookie name per Rewardful documentation (not verified in this repository)",
-    },
+    duration: { es: "30 días", en: "30 days" },
   },
 ];
 

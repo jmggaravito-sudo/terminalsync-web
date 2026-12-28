@@ -107,7 +107,7 @@ describe("modo borrador", () => {
 
 describe("subencargados y cookies: cobertura real del código", () => {
   const names = SUBPROCESSORS.map((s) => s.name.toLowerCase()).join(" | ");
-  it.each(["z.ai", "stripe", "vercel", "supabase", "sentry", "google", "resend", "cloudflare", "rewardful", "n8n", "searchapi"])(
+  it.each(["z.ai", "stripe", "vercel", "supabase", "sentry", "google", "resend", "cloudflare", "n8n", "searchapi"])(
     "lista a %s",
     (n) => {
       expect(names).toContain(n);
@@ -149,9 +149,9 @@ describe("subencargados y cookies: cobertura real del código", () => {
     expect(third).toEqual([]);
   });
 
-  it("la tabla cubre Vercel Analytics, Speed Insights, Sentry y Rewardful", () => {
+  it("la tabla cubre Vercel Analytics, Speed Insights y Sentry", () => {
     const providers = COOKIE_ROWS.map((r) => r.provider).join(" | ");
-    for (const p of ["Vercel Web Analytics", "Vercel Speed Insights", "Sentry", "Rewardful"]) {
+    for (const p of ["Vercel Web Analytics", "Vercel Speed Insights", "Sentry"]) {
       expect(providers).toContain(p);
     }
   });
