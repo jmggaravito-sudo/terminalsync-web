@@ -44,6 +44,8 @@ type ProfileLookup =
   | { kind: "not_found" }
   | { kind: "error" };
 
+type AppInstall = { version: string; platform: string; lastSeenAt: string };
+
 type SubscriptionIdentity = {
   stripe_customer_id?: string | null;
   provider_customer_id?: string | null;
@@ -319,6 +321,7 @@ export async function GET(req: Request) {
   }
 
   const comps = (subs ?? []).map((s) => ({
+    userId: s.user_id as string,
     email: emailById.get(s.user_id as string) ?? "(unknown)",
     plan: s.plan,
     status: s.status,
@@ -348,13 +351,45 @@ export async function GET(req: Request) {
   if (teamIds.length) {
     const { data: teamProfiles, error: teamProfilesError } = await sb.from("profiles").select("id,email").in("id", teamIds);
     if (teamProfilesError) return NextResponse.json({ error: "Team profile lookup failed" }, { status: 500 });
-    for (const m of memberships ?? []) comps.push({ email: teamProfiles?.find((p) => p.id === m.user_id)?.email ?? "(unknown)", plan: "team", status: m.status, currentPeriodEnd: m.expires_at, updatedAt: m.updated_at });
+    for (const m of memberships ?? []) comps.push({ userId: m.user_id as string, email: teamProfiles?.find((p) => p.id === m.user_id)?.email ?? "(unknown)", plan: "team", status: m.status, currentPeriodEnd: m.expires_at, updatedAt: m.updated_at });
   }
   const { data: pendingTeam, error: pendingTeamError } = await sb.from("team_comp_grants").select("email,months").is("claimed_at", null).order("updated_at", { ascending: false });
   if (pendingTeamError) return NextResponse.json({ error: "Team pre-grant lookup failed" }, { status: 500 });
   pending.push(...(pendingTeam ?? []).map((g) => ({ email: g.email as string, plan: "team", months: g.months as number })));
 
-  return NextResponse.json({ comps, pending });
+  // App version per installation, newest activity first. Informational only: if
+  // this lookup fails the comps list must still load (installs: null).
+  const installsByUser = new Map<string, AppInstall[]>();
+  let installsAvailable = true;
+  const compUserIds = [...new Set(comps.map((c) => c.userId))];
+  if (compUserIds.length > 0) {
+    const { data: installs, error: installsError } = await sb
+      .from("app_installs")
+      .select("user_id,app_version,platform,last_seen_at")
+      .in("user_id", compUserIds)
+      .order("last_seen_at", { ascending: false });
+    if (installsError) {
+      installsAvailable = false;
+      console.error("[admin/comp] app_installs lookup failed", installsError.message);
+    }
+    for (const i of installs ?? []) {
+      const list = installsByUser.get(i.user_id as string) ?? [];
+      list.push({
+        version: i.app_version as string,
+        platform: i.platform as string,
+        lastSeenAt: i.last_seen_at as string,
+      });
+      installsByUser.set(i.user_id as string, list);
+    }
+  }
+
+  return NextResponse.json({
+    comps: comps.map(({ userId, ...c }) => ({
+      ...c,
+      installs: installsAvailable ? (installsByUser.get(userId) ?? []) : null,
+    })),
+    pending,
+  });
 }
 
 export async function DELETE(req: Request) {

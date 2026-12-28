@@ -3,12 +3,26 @@
 import { useEffect, useState } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
+interface AppInstall {
+  version: string;
+  platform: string;
+  lastSeenAt: string;
+}
+
+const PLATFORM_LABEL: Record<string, string> = {
+  macos: "macOS",
+  windows: "Windows",
+  linux: "Linux",
+};
+
 interface Comp {
   email: string;
   plan: string;
   status: string;
   currentPeriodEnd: string | null;
   updatedAt: string | null;
+  /** One entry per computer, most recent first; null = lookup failed. */
+  installs: AppInstall[] | null;
 }
 
 interface Pending {
@@ -268,7 +282,7 @@ export function CompClient({ lang }: { lang: string }) {
         ) : comps.length === 0 ? (
           <p className="text-[13px] text-[var(--color-fg-muted)]">{t("Todavía no hay comps.", "No comps yet.")}</p>
         ) : (
-          <div className="rounded-2xl border border-[var(--color-border)] overflow-hidden">
+          <div className="rounded-2xl border border-[var(--color-border)] overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead className="bg-[var(--color-panel)]/60 text-[var(--color-fg-muted)]">
                 <tr>
@@ -276,12 +290,13 @@ export function CompClient({ lang }: { lang: string }) {
                   <th className="text-left px-4 py-2 font-medium">{t("Plan", "Plan")}</th>
                   <th className="text-left px-4 py-2 font-medium">{t("Estado", "Status")}</th>
                   <th className="text-left px-4 py-2 font-medium">{t("Vence", "Ends")}</th>
+                  <th className="text-left px-4 py-2 font-medium">{t("Versión", "Version")}</th>
                   <th className="px-4 py-2" />
                 </tr>
               </thead>
               <tbody>
                 {comps.map((c) => (
-                  <tr key={c.email} className="border-t border-[var(--color-border)]">
+                  <tr key={`${c.email}:${c.plan}`} className="border-t border-[var(--color-border)]">
                     <td className="px-4 py-2">{c.email}</td>
                     <td className="px-4 py-2 uppercase">
                       {/* 5 figuras (JM): una comp Team del admin ES la cortesía. */}
@@ -289,6 +304,22 @@ export function CompClient({ lang }: { lang: string }) {
                     </td>
                     <td className="px-4 py-2">{c.status}</td>
                     <td className="px-4 py-2">{fmtDate(c.currentPeriodEnd)}</td>
+                    <td className="px-4 py-2">
+                      {c.installs?.length ? (
+                        c.installs.map((i, n) => (
+                          <div key={n} className="whitespace-nowrap">
+                            {i.version}
+                            <span className="block text-[11px] text-[var(--color-fg-muted)]">
+                              {[PLATFORM_LABEL[i.platform], fmtDate(i.lastSeenAt)].filter(Boolean).join(" · ")}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <span className="text-[var(--color-fg-muted)]">
+                          {c.installs ? t("Sin datos", "No data") : t("No disponible", "Unavailable")}
+                        </span>
+                      )}
+                    </td>
                     <td className="px-4 py-2 text-right">
                       {c.status === "active" ? (
                         <button

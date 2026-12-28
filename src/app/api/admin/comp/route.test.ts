@@ -338,6 +338,10 @@ describe("GET — comps activos sincronizados con la figura de la app (JM 2026-1
         { user_id: "u-1", status: "active", expires_at: null, updated_at: "2026-12-03" },
       ], error: null },
       team_comp_grants: { data: [], error: null },
+      app_installs: { data: [
+        { user_id: "u-1", app_version: "0.3.18", platform: "macos", last_seen_at: "2026-12-28" },
+        { user_id: "u-1", app_version: "0.3.15", platform: "windows", last_seen_at: "2026-12-01" },
+      ], error: null },
     });
     mocks.getSupabaseAdmin.mockReturnValue(sb);
 
@@ -355,5 +359,31 @@ describe("GET — comps activos sincronizados con la figura de la app (JM 2026-1
     expect(body.comps).toEqual(expect.arrayContaining([
       expect.objectContaining({ email: "b@example.com", plan: "team", status: "active", currentPeriodEnd: null }),
     ]));
+    // Versión de la app: una entrada por equipo, la más reciente primero; sin
+    // reportes queda vacío y el id interno no sale en la respuesta.
+    const team = body.comps.find((c: { plan: string }) => c.plan === "team");
+    expect(team.installs.map((i: { version: string }) => i.version)).toEqual(["0.3.18", "0.3.15"]);
+    expect(body.comps.find((c: { email: string }) => c.email === "a@example.com").installs).toEqual([]);
+    expect(team).not.toHaveProperty("userId");
+  });
+
+  it("sigue listando comps si falla la consulta de versiones", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.getSupabaseAdmin.mockReturnValue(supabaseFor({
+      subscriptions: { data: [
+        { user_id: "u-2", plan: "max", status: "active", current_period_end: null, updated_at: "2026-12-02" },
+      ], error: null },
+      profiles: { data: [{ id: "u-2", email: "a@example.com" }], error: null },
+      comp_grants: { data: [], error: null },
+      team_memberships: { data: [], error: null },
+      team_comp_grants: { data: [], error: null },
+      app_installs: { data: null, error: { message: "relation does not exist" } },
+    }));
+    const { GET } = await import("./route");
+    const response = await GET(new Request("https://terminalsync.ai/api/admin/comp"));
+    expect(response.status).toBe(200);
+    expect((await response.json()).comps).toEqual([
+      expect.objectContaining({ email: "a@example.com", installs: null }),
+    ]);
   });
 });
