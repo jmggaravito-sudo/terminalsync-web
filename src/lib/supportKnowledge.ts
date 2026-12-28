@@ -8,24 +8,13 @@ const shared = {
   updated: "2026-05-20",
   product: "TerminalSync",
   officialUrls: [
-    "https://terminalsync.ai/es/ai-terminal",
-    "https://terminalsync.ai/en/ai-terminal",
+    "https://terminalsync.ai/es",
+    "https://terminalsync.ai/en",
     "https://terminalsync.ai/llms.txt",
     "https://terminalsync.ai/llms-full.txt",
-    "https://terminalsync.ai/en/marketplace",
-    "https://terminalsync.ai/en/cli-tools",
     "https://terminalsync.ai/en/connectors",
-    "https://terminalsync.ai/en/skills",
-  ],
-  // Las tres guías "sync-<ia>-between-macs" salieron el 2026-10-07 junto con
-  // el resto de lo que mencionaba varias IAs (`MULTI_AI_PUBLIC`). Dejarlas acá
-  // haría que el bot mande al cliente a una página que devuelve 404.
-  highIntentGuides: [
-    "terminal-sync-vs-warp",
-    "terminal-sync-vs-cursor",
-    "persistent-memory-for-ai-agents",
-    "best-ai-terminal-for-mac",
-    "ai-terminal-for-project-managers",
+    "https://terminalsync.ai/en/casos-de-uso",
+    "https://terminalsync.ai/en/contact",
   ],
 };
 

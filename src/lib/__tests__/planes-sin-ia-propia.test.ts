@@ -19,10 +19,7 @@ import { join, relative } from "node:path";
  * sobre esa promesa, "Pro · traes tu IA — $19/mes" y "Max · traes tu IA —
  * $39/mes": un cliente podía pagar por un camino que no existe.
  *
- * Las páginas cuyo TEMA es trabajar con varias IAs no se borraron — se
- * esconden con `MULTI_AI_PUBLIC`, el mismo patrón que ya usaba la Extensión
- * Chrome. Sus archivos siguen llenos de esos nombres a propósito, para el día
- * que se vuelvan a prender.
+ * Las páginas cuyo TEMA era trabajar con varias IAs se quitaron el 2026-12-28.
  */
 
 const RAIZ = process.cwd();
@@ -48,8 +45,6 @@ const SUPERFICIES_VIVAS = [
   "src/content/en.ts",
   "src/content/faq.ts",
   "src/lib/supportKnowledge.ts",
-  "src/lib/geoPages.ts",
-  "src/lib/vsPages.ts",
   "src/components/landing-b",
   "src/components/landing/RealFolders.tsx",
   "src/components/landing/MemoryPersistent.tsx",
@@ -57,19 +52,6 @@ const SUPERFICIES_VIVAS = [
   "src/components/landing/Pricing.tsx",
   "src/components/landing/Footer.tsx",
 ];
-
-/**
- * Dónde NO se aplica la regla de no nombrar al asistente, y por qué cada uno:
- *
- * - `vsPages.ts` son las comparativas con competidores. Una de ellas ES la
- *   página "TerminalSync vs Google Gemini": ahí el nombre es el tema, no una
- *   oferta. Las frases que sí ofrecían traer la cuenta ya se reescribieron.
- * - `geoPages.ts` mezcla las tres guías escondidas con las que siguen vivas.
- *   Las vivas se reescribieron; las escondidas conservan su copy a propósito.
- *
- * Las reglas de precio y de pantalla inexistente sí corren sobre los dos.
- */
-const SIN_REGLA_DE_ASISTENTE = new Set(["src/lib/vsPages.ts", "src/lib/geoPages.ts"]);
 
 /**
  * Los diccionarios tienen copy de DOS portadas: la vieja y el Landing B, que
@@ -193,13 +175,11 @@ describe("el sitio no ofrece traer tu propia IA ni menciona varias", () => {
   });
 
   it("no le nombra Claude, Codex ni Gemini al visitante", () => {
-    const h = hallazgos(ASISTENTE, SIN_REGLA_DE_ASISTENTE);
+    const h = hallazgos(ASISTENTE);
     expect(
       h,
       `La primera etapa no menciona que se trabaje con varias IAs: el cliente ` +
-        `no elige, la IA de TerminalSync viene incluida.\nSi la página entera ` +
-        `trata de eso, escóndela con MULTI_AI_PUBLIC en vez de reescribirla a ` +
-        `medias.\n${h.join("\n")}`,
+        `no elige, la IA de TerminalSync viene incluida.\n${h.join("\n")}`,
     ).toEqual([]);
   });
 

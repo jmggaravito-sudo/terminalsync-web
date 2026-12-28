@@ -125,7 +125,7 @@ export function InstallClient(props: Props) {
         <Link
           href={
             props.kind === "skill"
-              ? `/${lang}/skills/${("skillPayload" in props ? props.skillPayload.name : "")}`
+              ? `/${lang}`
               : `/${lang}/connectors/${"connectorSlug" in props ? props.connectorSlug : ""}`
           }
           className="inline-flex items-center gap-1.5 text-[12.5px] text-[var(--color-fg-muted)] hover:text-[var(--color-accent)] transition-colors mb-8"

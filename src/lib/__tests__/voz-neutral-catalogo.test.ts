@@ -48,8 +48,6 @@ const VOSEO =
  *  - `skills/es/brand-guidelines.md`, `skills/es/brand-voice.md` — 19 oct 2026
  *    (reescritas a neutral al promoverlas, Skills Loop brand run). */
 const DEUDA = new Set([
-  "content/blog/es/2026-07-06-que-es-espacio-trabajo-ia.md",
-  "content/blog/es/2026-07-07-deja-de-subir-archivos.md",
   "content/cli-tools/es/github-cli.md",
   "content/cli-tools/es/stripe-cli.md",
   "content/cli-tools/es/supabase-cli.md",
