@@ -984,6 +984,10 @@
     "Inbox": "Inbox",
     "Navegador privado": "Private browser",
     "Estudio creativo": "Creative studio",
+    "Calendario de redes": "Social media calendar",
+    "Un mes de contenido, a la vista.": "A month of content, at a glance.",
+    "Crea la pieza en TS, adáptala a cada red y prográmala. Tú apruebas qué sale y cuándo.": "Create it in TS, adapt it for each network, and schedule it. You approve what goes out and when.",
+    "Calendario de redes de TS en acción": "TS social media calendar in action",
     "Contabilidad": "Accounting",
     "Tus archivos": "Your files",
     "Memoria": "Memory",
@@ -1236,6 +1240,18 @@
         ? 'TS corporate video'
         : 'Video corporativo de TS');
       heroVideo.load();
+    }
+    // Calendario de redes (video del bloque "Calendario de redes").
+    var calRedes = document.getElementById('calRedesVideo');
+    var calRedesSource = document.getElementById('calRedesSource');
+    if (calRedes && calRedesSource) {
+      // setAttribute (no property): el render de producción se serializa
+      // desde JSDOM, que no refleja poster/src de media como atributos.
+      calRedesSource.setAttribute('src', '/landing-b/assets/ts-calendario-redes-' + lang + '.mp4');
+      calRedes.setAttribute('poster', '/landing-b/assets/ts-calendario-redes-poster-' + lang + '.jpg');
+      calRedes.setAttribute('aria-label', lang === 'en'
+        ? 'TS social media calendar in action'
+        : 'Calendario de redes de TS en acción');
     }
     if (cov) {
       cov.hidden = true;

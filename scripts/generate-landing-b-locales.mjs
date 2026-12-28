@@ -116,6 +116,10 @@ export function renderLandingLocale(sourceHtml, i18nSource, locale) {
 
   dom.window.TS_setLang(locale);
   document.documentElement.lang = locale;
+  // El video del bloque "Calendario de redes" es lazy: su src lo asigna el
+  // observador de viewport en el navegador, nunca el HTML generado.
+  const calRedesSource = document.getElementById("calRedesSource");
+  if (calRedesSource) calRedesSource.removeAttribute("src");
   document.title = copy.title;
   const description = document.querySelector('meta[name="description"]');
   if (!description) {
