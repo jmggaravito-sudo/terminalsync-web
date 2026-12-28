@@ -14,6 +14,7 @@ import {
   getCurrentSubscriptionForUser,
   isChangeableSubscription,
 } from "@/lib/planChange";
+import { attributedCheckoutUrl } from "@/lib/affiliates/attribution";
 import { isValidTeamSeatCount } from "@/lib/teamSeatCheckout";
 
 export const runtime = "nodejs";
@@ -32,10 +33,6 @@ interface Body {
   /** Supabase auth user id. Attached to subscription metadata so the
    *  webhook can link Stripe customers to Terminal Sync accounts. */
   supabaseUserId?: string;
-  /** Rewardful referral UUID forwarded from the client. When present we
-   *  set it as the Stripe `client_reference_id` so Rewardful's webhook
-   *  can credit the affiliate after `checkout.session.completed`. */
-  referral?: string;
   /** Where to send the user after success/cancel. Defaults to the marketing
    *  site routes; desktop app passes deep-link URLs like
    *  `terminalsync://billing/success`. */
@@ -194,7 +191,6 @@ export async function POST(req: Request) {
       line_items: [{ price, quantity: 1 }],
       allow_promotion_codes: true,
       customer_email: body.email,
-      client_reference_id: body.referral,
       subscription_data: {
         // Even without trial we want the metadata on the subscription
         // so the webhook picks it up on `customer.subscription.created`.
@@ -213,7 +209,7 @@ export async function POST(req: Request) {
       metadata: sharedMetadata,
     });
 
-    return NextResponse.json({ url: session.url }, { headers: cors });
+    return NextResponse.json({ url: attributedCheckoutUrl(body.supabaseUserId, session.url) }, { headers: cors });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error";
     const status = err instanceof ExistingSubscriptionOnOtherRailError ? 409 : 500;

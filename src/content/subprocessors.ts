@@ -189,25 +189,6 @@ export const SUBPROCESSORS: Subprocessor[] = [
     url: "https://resend.com/legal/privacy-policy",
   },
   {
-    id: "rewardful",
-    name: "Rewardful",
-    purpose: {
-      es: "Atribución del programa de afiliados. Solo se carga si aceptas la categoría «Afiliados».",
-      en: "Affiliate programme attribution. Loaded only if you accept the “Affiliates” category.",
-    },
-    data: {
-      es: "Identificador del afiliado que te recomendó (cookie de 60 días) y datos técnicos de la visita.",
-      en: "Identifier of the referring affiliate (60-day cookie) and technical visit data.",
-    },
-    confirm: {
-      es: "ubicación y mecanismo de transferencia",
-      en: "location and transfer mechanism",
-    },
-    consent: "affiliates",
-    evidence: "code",
-    url: "https://www.rewardful.com/privacy",
-  },
-  {
     id: "n8n",
     name: "n8n (servidor gestionado por TerminalSync)",
     purpose: {

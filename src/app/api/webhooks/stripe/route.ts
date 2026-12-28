@@ -32,6 +32,7 @@ import {
   parseTeamStripeSubscription,
   syncTeamStripeSubscription,
 } from "@/lib/teamStripeLifecycle";
+import { cancelCommissionForRefund, recordCommission } from "@/lib/affiliates/attribution";
 import { isTeamPaidCheckoutEnabled } from "@/lib/teamFeature";
 import {
   dispatchTeamCheckoutWebhook,
@@ -275,6 +276,11 @@ export async function POST(req: Request) {
         { status: 500 },
       );
     }
+    // The only step of invoice.paid that can fail is the affiliate commission,
+    // and it is safe to repeat: one row per invoice.
+    if (event.type === "invoice.paid") {
+      return NextResponse.json({ received: false, error: "Affiliate commission failed; retry required" }, { status: 500 });
+    }
   }
 
   return NextResponse.json({ received: true });
@@ -489,6 +495,7 @@ async function handle(event: Stripe.Event, signatureVerifiedWithLiveSecret: bool
         amount: invoice.amount_paid,
         customer: invoice.customer,
       });
+      await recordCommission(invoice);
       break;
     }
 
@@ -586,6 +593,8 @@ async function handle(event: Stripe.Event, signatureVerifiedWithLiveSecret: bool
         console.log("[marketplace] partial refund logged", { charge: charge.id });
         break;
       }
+
+      await cancelCommissionForRefund(charge);
 
       const installUpd = await sb
         .from("connector_installs")

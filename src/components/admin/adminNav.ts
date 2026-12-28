@@ -29,6 +29,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     es: "Clientes",
     en: "Customers",
     links: [
+      { slug: "affiliates", es: "Afiliados", en: "Affiliates" },
       { slug: "launch-metrics", es: "Métricas", en: "Metrics" },
       { slug: "soporte", es: "Soporte", en: "Support" },
       { slug: "ops/feedback", es: "Sugerencias", en: "Feedback" },

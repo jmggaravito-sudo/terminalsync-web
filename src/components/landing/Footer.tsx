@@ -94,7 +94,10 @@ export function Footer({ dict }: { dict: Dict }) {
       links: [
         { key: "about", label: dict.footer.links.about, href: `/${lang}/about` },
         { key: "blog", label: dict.footer.links.blog, href: `/${lang}/blog` },
-        { key: "contact", label: dict.footer.links.contact, href: "mailto:hola@terminalsync.ai" },
+        // Página de contacto visible (no mailto directo): la revisión de
+        // Financial Connections de Stripe exige que "Contact" abra una página
+        // con los datos de contacto del negocio a la vista.
+        { key: "contact", label: dict.footer.links.contact, href: `/${lang}/contact` },
         { key: "affiliates", label: dict.footer.links.affiliates, href: `/${lang}#affiliates` },
         { key: "publishers", label: dict.footer.links.publishers, href: `/${lang}/publishers` },
       ],

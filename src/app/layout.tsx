@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { defaultLocale } from "@/content";
-import { RewardfulLoader } from "@/components/RewardfulLoader";
+import { AffiliateCapture } from "@/components/AffiliateCapture";
 import { ConsentGate } from "@/components/consent/ConsentGate";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import "./globals.css";
@@ -96,13 +96,10 @@ export default function RootLayout({
           rel="stylesheet"
         />
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
-        {/* Rewardful is now loaded by RewardfulLoader in <body>, gated on
-            cookie consent. Without consent the affiliate cookie is never
-            set — keeps the privacy-first claims of the landing honest. */}
       </head>
       <body>
         {children}
-        <RewardfulLoader />
+        <AffiliateCapture />
         {/* Analítica, medición de clics y Sentry: solo tras consentimiento. */}
         <ConsentGate />
         <CookieBanner />

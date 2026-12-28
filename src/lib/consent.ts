@@ -27,13 +27,13 @@ export const CONSENT_VERSION = "2026-10-16";
 export const CONSENT_EVENT = "ts:consent:changed";
 /** Evento: abre el panel "Configurar cookies" (enlace del pie). */
 export const OPEN_SETTINGS_EVENT = "ts:consent:open";
-/** Evento histórico que RewardfulLoader y otros escuchaban. */
+/** Evento histórico del banner anterior. */
 export const LEGACY_ACCEPTED_EVENT = "ts:cookies:accepted";
 
 export type ConsentCategories = {
   /** Analítica y errores: Vercel Web Analytics, Speed Insights, Sentry, atribución propia. */
   analytics: boolean;
-  /** Afiliados: Rewardful. */
+  /** Afiliados: cookie propia `tsync_ref`. */
   affiliates: boolean;
 };
 
@@ -96,7 +96,7 @@ export function readConsentRecord(storage: StorageLike | null | undefined): Cons
 /**
  * Categorías efectivas.
  *
- * Migración del valor antiguo: el banner anterior solo informaba de Rewardful,
+ * Migración del valor antiguo: el banner anterior solo informaba de afiliados,
  * así que un "accepted" antiguo se respeta SOLO para afiliados. Nunca se
  * traduce a analítica: se pidió bajo un texto que decía "sin tracking" y no
  * sirve como consentimiento para medir. El banner vuelve a preguntar (no hay

@@ -2,8 +2,8 @@
  * UTM helpers for creator outreach.
  *
  * Every link sent in an outbound DM/email goes through `creatorUtm` so we
- * get one row per creator in Vercel Analytics + Rewardful. The `ref` param
- * is what Rewardful's affiliate tracker reads (separate code path); the
+ * get one row per creator in Vercel Analytics. The `ref` param only earns
+ * commissions when it is a real affiliate code (src/lib/affiliates); the
  * `utm_*` params are what shows up in the analytics dashboard.
  *
  * Convention:
@@ -11,7 +11,7 @@
  *   utm_medium   = always "creator" for this campaign
  *   utm_campaign = "launch-2026-q2" (single name across the whole sprint)
  *   utm_content  = optional creative variation tag (e.g. "subject-A", "loom-v2")
- *   ref          = the creator handle (also used by Rewardful)
+ *   ref          = the creator handle (not an affiliate code)
  *
  * The default landing is `/for-developers` because the entire 50-creator list
  * is dev/AI-coding focused. Use `landing: "consumer"` only for the rare

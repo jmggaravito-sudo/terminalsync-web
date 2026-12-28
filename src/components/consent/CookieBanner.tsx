@@ -58,7 +58,7 @@ export function CookieBanner() {
     writeConsent(browserStorage(), categories);
     setMode("hidden");
     window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: categories }));
-    // Compatibilidad: quien escuchaba el evento antiguo (Rewardful) lo sigue recibiendo.
+    // Compatibilidad: quien escuchaba el evento antiguo lo sigue recibiendo.
     if (categories.affiliates) window.dispatchEvent(new CustomEvent(LEGACY_ACCEPTED_EVENT));
   }
 
