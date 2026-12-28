@@ -166,12 +166,12 @@ const en: DevCopy = {
         body: "Max plan — $16.20/mo per active referral, every month they stay.",
       },
       {
-        kicker: "Stripe direct",
-        body: "Payouts via Stripe Connect. KYC handled, NET-15. No invoicing hell.",
+        kicker: "Monthly",
+        body: "Paid within the first 10 days of each month, from $50 accumulated.",
       },
     ],
     cta: "Apply for affiliate",
-    note: "Lifetime cookie attribution — they sign up months later, you still get credit.",
+    note: "Your link is remembered for 30 days. Once they pay, the commission lasts as long as they do.",
   },
   faq: {
     title: "Dev FAQ",
@@ -293,12 +293,12 @@ const es: DevCopy = {
         body: "Plan Max — $16.20/mes por referido activo, cada mes que sigan pagando.",
       },
       {
-        kicker: "Stripe directo",
-        body: "Payouts vía Stripe Connect. KYC resuelto, NET-15. Sin facturación tediosa.",
+        kicker: "Pago mensual",
+        body: "En los primeros 10 días de cada mes, desde $50 acumulados.",
       },
     ],
     cta: "Postularme como afiliado",
-    note: "Atribución lifetime — si se suscriben meses después, igual te lo paga.",
+    note: "Tu link se recuerda 30 días. Cuando pagan, la comisión dura mientras sigan suscritos.",
   },
   faq: {
     title: "FAQ para devs",

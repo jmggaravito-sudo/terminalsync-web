@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
+import type { AffiliateProgress } from "@/lib/affiliates/invite";
 import type { Lead, OpStatus } from "@/lib/outreach/types";
 import { bogotaDay, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
 import type { Sender, SenderAccount } from "@/lib/prospects/accounts";
@@ -31,6 +32,7 @@ interface ListResponse {
   drafts: ProspectDraft[];
   /** null when the CRM is not connected. */
   crm: CrmState[] | null;
+  affiliates: AffiliateProgress[];
   total: number;
   counts: Record<string, number>;
   lead: Prospect | null;
@@ -396,7 +398,8 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   lead={selected as Lead}
                   isEs={isEs}
                   saving={saving}
-                    onStatus={(next: OpStatus) => void save("/api/outreach/update", { id: selected.id, op_status: next })}
+                  affiliate={list?.affiliates.find((a) => a.prospect_id === String(selected.id)) ?? null}
+                  onStatus={(next: OpStatus) => void save("/api/outreach/update", { id: selected.id, op_status: next })}
                   contacts={contactsOf(selected.id)}
                   onRecord={record}
                 />
