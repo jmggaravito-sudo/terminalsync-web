@@ -18,6 +18,9 @@ export function corsHeaders(
   const allowed =
     origin &&
     (origin.startsWith("tauri://") ||
+      // Tauri v2 on Windows serves the app from tauri.localhost, not tauri://.
+      origin === "http://tauri.localhost" ||
+      origin === "https://tauri.localhost" ||
       origin === "https://terminalsync.ai" ||
       origin === "https://www.terminalsync.ai" ||
       origin.startsWith("http://localhost") ||
