@@ -501,6 +501,7 @@ const es: Dict = {
         tagline: "La IA viene incluida — no conectas ninguna cuenta.",
         features: [
           "IA de TerminalSync incluida — nada que configurar",
+          "Datos personales protegidos: la IA ve códigos, no cédulas, correos ni teléfonos",
           "10 espacios de trabajo con persistencia + resurrección",
           "Tu empresa recuerda todo — no explicas dos veces",
           "Bóveda de claves por proyecto",
@@ -540,6 +541,7 @@ const es: Dict = {
           "Para equipos de 1 a 64 personas",
           "Cada persona conserva su propio espacio de trabajo",
           "Compartir respuestas o documentos requiere aprobación antes de enviarlos",
+          "Datos personales protegidos: la IA ve códigos, no cédulas, correos ni teléfonos",
           "Toda cuenta nueva inicia automáticamente una prueba Team completa de 7 días (168 horas), sin tarjeta",
           "Al terminar la prueba eliges si continúas; no habrá cobro automático",
           "El pago de Team es por Stripe",
@@ -655,7 +657,7 @@ const es: Dict = {
       pricing:
         "Tenemos planes para probar, power users y usuarios técnicos/equipos. Starter sirve para empezar; Pro agrega capacidades avanzadas como memoria/integraciones; Max está pensado para Git-native sync, vault de secretos y workflows más completos. Mira la sección de Precios para el detalle actualizado. ¿Quieres que te recomiende un plan según tu uso?",
       security:
-        "Tus secretos, credenciales y conversaciones con la IA se cifran con AES-256 en tu computadora ANTES de subir a Drive — ni nosotros ni Google podemos leerlos, y la llave maestra la tienes solo tú, protegida por tu frase secreta. Tus archivos de proyecto van directo a tu propia nube: nunca pasan por nuestros servidores.",
+        "Tus secretos, credenciales y conversaciones con la IA se cifran con AES-256 en tu computadora ANTES de subir a Drive — ni nosotros ni Google podemos leerlos, y la llave maestra la tienes solo tú, protegida por tu frase secreta. Tus archivos de proyecto van directo a tu propia nube: nunca pasan por nuestros servidores. Y antes de enviar algo a la IA incluida, las cédulas, correos y teléfonos de personas se cambian por códigos que tu computadora vuelve a convertir en el dato real.",
       fallback:
         "Gracias por tu mensaje. Un humano del equipo te contactará pronto. Mientras tanto, ¿quieres ver nuestras preguntas frecuentes o descargar la app?",
     },

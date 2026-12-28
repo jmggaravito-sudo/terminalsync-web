@@ -501,6 +501,7 @@ const en: Dict = {
         tagline: "The AI comes included — no account to connect.",
         features: [
           "TerminalSync AI included — nothing to set up",
+          "Personal data protected: the AI sees codes, not IDs, emails or phone numbers",
           "10 workspaces with persistence + resurrection",
           "Your business remembers everything — explain it once",
           "Per-project key vault",
@@ -540,6 +541,7 @@ const en: Dict = {
           "For teams of 1–64 people",
           "Each person keeps their own workspace",
           "Sharing answers or documents requires approval before sending",
+          "Personal data protected: the AI sees codes, not IDs, emails or phone numbers",
           "Every new account automatically starts a full 7-day (168-hour) Team trial, no card required",
           "When the trial ends you choose whether to continue; no automatic charge",
           "Team billing is Stripe-only",
@@ -655,7 +657,7 @@ const en: Dict = {
       pricing:
         "There are plans for trying the product, power users and technical users/teams. Starter is for getting started; Pro adds advanced capabilities like memory/integrations; Max is for Git-native sync, secrets vault and our most complete workflows. Check Pricing for the current details. Want me to recommend a plan for your use case?",
       security:
-        "Your secrets, credentials and AI conversations are encrypted with AES-256 on your computer BEFORE uploading to Drive — neither we nor Google can read them, and only you hold the master key, protected by your secret phrase. Your project files go straight to your own cloud: they never pass through our servers.",
+        "Your secrets, credentials and AI conversations are encrypted with AES-256 on your computer BEFORE uploading to Drive — neither we nor Google can read them, and only you hold the master key, protected by your secret phrase. Your project files go straight to your own cloud: they never pass through our servers. And before anything goes to the included AI, people's ID numbers, emails and phone numbers are swapped for codes that your computer turns back into the real data.",
       fallback:
         "Thanks for your message. A human on the team will reach out shortly. In the meantime, want to check our FAQ or download the app?",
     },
