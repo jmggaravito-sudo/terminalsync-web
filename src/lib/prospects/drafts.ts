@@ -1,3 +1,4 @@
+import type { MessageCreateParamsNonStreaming } from "@anthropic-ai/sdk/resources/messages";
 import type { BusinessLead } from "@/lib/businessLeads/types";
 import type { Lead } from "@/lib/outreach/types";
 import type { Sender } from "./accounts";
@@ -91,6 +92,18 @@ Rules:
 Do not write to someone who needs Windows, who says they do not want offers, or whose need TS does not cover at all. In that case leave "message" empty and give the reason in "warning", in one short sentence in Spanish. Otherwise "warning" is null.
 
 Answer only with JSON: {"message": "...", "warning": null}`;
+}
+
+/** GLM 5.3 cannot turn thinking off (Z.ai answers 400), so it is asked to think
+ *  little. Without this it spends the whole time limit before it writes. Same
+ *  settings as the support bot evals in terminal-sync. */
+export function draftRequest(model: string, maxTokens: number, prompt: string) {
+  return {
+    model,
+    max_tokens: maxTokens,
+    messages: [{ role: "user" as const, content: prompt }],
+    ...(/^glm-5\.3/i.test(model) ? { thinking: { type: "enabled" }, reasoning_effort: "low" } : /^glm-/i.test(model) ? { thinking: { type: "disabled" } } : {}),
+  } as unknown as MessageCreateParamsNonStreaming;
 }
 
 /** Reads the model's JSON. Throws when there is neither a message nor a reason. */

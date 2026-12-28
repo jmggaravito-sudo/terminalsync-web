@@ -6,7 +6,7 @@ import { authenticate, isAdmin } from "@/lib/marketplace/auth";
 import { extractJsonObject, resolveSuggestRuntime } from "@/lib/marketplace/candidateSuggest";
 import type { Lead } from "@/lib/outreach/types";
 import { isChannel, type Channel, type ProspectContact } from "@/lib/prospects/contacts";
-import { buildDraftPrompt, draftChannel, needsMessage, readDraft } from "@/lib/prospects/drafts";
+import { buildDraftPrompt, draftChannel, draftRequest, needsMessage, readDraft } from "@/lib/prospects/drafts";
 import { PROSPECT_SOURCES } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -16,8 +16,8 @@ export const maxDuration = 120;
 
 const MAX_IDS = 5;
 const COLUMNS = "prospect_id,message,channel,sender,state,warning";
-/** GLM may think before it answers, and that counts here too. */
-const MAX_TOKENS = 6000;
+/** GLM thinks before it answers, and that counts here too. */
+const MAX_TOKENS = 3000;
 /** Two tries must fit in maxDuration. */
 const TRY_MS = 50_000;
 
@@ -30,7 +30,7 @@ async function writeDraft(client: Anthropic, model: string, prompt: string) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     let shape = "no answer";
     try {
-      const res = await client.messages.create({ model, max_tokens: MAX_TOKENS, messages: [{ role: "user", content: prompt }] });
+      const res = await client.messages.create(draftRequest(model, MAX_TOKENS, prompt));
       shape = `stop=${res.stop_reason} out=${res.usage?.output_tokens} blocks=${res.content.map((b) => b.type).join(",") || "none"}`;
       return readDraft(extractJsonObject(res.content.map((block) => (block.type === "text" ? block.text : "")).join("")));
     } catch (e) {
