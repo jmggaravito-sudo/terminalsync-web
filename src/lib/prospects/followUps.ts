@@ -1,12 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { daysWithoutReply, isPublicChannel, type ProspectContact } from "./contacts";
 import { needsMessage } from "./drafts";
-import type { ProspectTab } from "./query";
+import { PROSPECT_SOURCES, type ProspectTab } from "./query";
 
 export const FOLLOWUP_DAYS = 4;
 export const MAX_FOLLOWUPS = 2;
 /** Booked calls and customers are handled in the CRM, not here. */
 export const FOLLOWUP_STATUSES = ["enviado", "contactado", "respondio"];
+
+/** Only the ones each table knows: `business_leads.status` is a database enum,
+ *  and an unknown value makes the whole query fail. */
+export const followUpStatuses = (tab: ProspectTab) => FOLLOWUP_STATUSES.filter((s) => PROSPECT_SOURCES[tab].statuses.includes(s));
 
 type Contact = Pick<ProspectContact, "direction" | "channel" | "happened_at">;
 
