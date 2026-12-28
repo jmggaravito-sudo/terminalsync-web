@@ -5,10 +5,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { BusinessLead, BusinessLeadStatus } from "@/lib/businessLeads/types";
 import type { AffiliateProgress } from "@/lib/affiliates/invite";
 import type { Lead, OpStatus } from "@/lib/outreach/types";
-import { bogotaDay, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
+import { bogotaDay, FOLLOWUP_VIEW, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab, type ProspectTab } from "@/lib/prospects/query";
 import type { Sender, SenderAccount } from "@/lib/prospects/accounts";
 import { isPostUrl, type Channel, type ProspectContact } from "@/lib/prospects/contacts";
 import { draftChannel, needsMessage, type ProspectDraft } from "@/lib/prospects/drafts";
+import { FOLLOWUP_DAYS, followUpDue, MAX_FOLLOWUPS, messageDue } from "@/lib/prospects/followUps";
 import { parseTregNote } from "@/lib/prospects/tregNote";
 import type { ProspectsSummary } from "@/lib/prospects/summary";
 import { authedFetch } from "@/lib/supabase/browser";
@@ -41,6 +42,7 @@ interface ListResponse {
 
 const STATUS_LABELS: Record<string, { es: string; en: string }> = {
   por_enviar: { es: "Por enviar", en: "To send" },
+  seguimiento: { es: "Toca hacer seguimiento", en: "Follow up" },
   pendiente: { es: "Pendientes", en: "Pending" },
   enviado: { es: "Enviados", en: "Sent" },
   respondio: { es: "Respondieron", en: "Replied" },
@@ -74,7 +76,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
   const tab = toProspectTab(search.get("tab"));
   const { statuses } = PROSPECT_SOURCES[tab];
   const requested = search.get("status");
-  const views = [statuses[0], QUEUE_VIEW, ...statuses.slice(1)];
+  const views = [statuses[0], QUEUE_VIEW, FOLLOWUP_VIEW, ...statuses.slice(1)];
   const status = requested && views.includes(requested) ? requested : statuses[0];
   const day = search.get("day") ?? "";
   const keyword = search.get("keyword") ?? "";
@@ -171,6 +173,9 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
 
   const statusOf = (item: Prospect) => (tab === "creadores" ? (item as Lead).op_status : (item as BusinessLead).status);
 
+  /** Which follow-up this prospect is due, unless they are already an affiliate. */
+  const followUpOf = (item: Prospect) => (list?.affiliates.some((a) => a.prospect_id === String(item.id)) ? null : followUpDue(statusOf(item), contactsOf(item.id), Date.now()));
+
   const putDrafts = useCallback((drafts: ProspectDraft[]) => {
     const ids = new Set(drafts.map((d) => d.prospect_id));
     setList((current) => current && { ...current, drafts: [...current.drafts.filter((d) => !ids.has(d.prospect_id)), ...drafts] });
@@ -204,7 +209,7 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
         const id = String(item.id);
         const history = list.contacts.filter((c) => c.prospect_id === id);
         const state = tab === "creadores" ? (item as Lead).op_status : (item as BusinessLead).status;
-        return !asked.current.has(`${tab}:${id}:${history.length}`) && !list.drafts.some((d) => d.prospect_id === id) && needsMessage(state, history);
+        return !asked.current.has(`${tab}:${id}:${history.length}`) && !list.drafts.some((d) => d.prospect_id === id) && messageDue(state, history, Date.now()) && !(history.length > 0 && history[0].direction === "enviado" && list.affiliates.some((a) => a.prospect_id === id));
       })
       .slice(0, 5);
     if (next.length === 0) return;
@@ -344,12 +349,17 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
           {!list && !error && <p role="status" className="px-5 py-12 text-center text-[14px] text-[var(--color-fg-muted)]">{isEs ? "Cargando…" : "Loading…"}</p>}
           {list?.items.length === 0 && (
             <p className="px-5 py-12 text-center text-[14px] text-[var(--color-fg-muted)]">
-              {status === QUEUE_VIEW ? (isEs ? "No hay mensajes por enviar. Los que apruebes con el botón Enviar aparecen aquí." : "Nothing to send. Messages you approve with Send show up here.") : isEs ? "No hay prospectos con estos filtros. Prueba otro día u otro nicho." : "No prospects match these filters. Try another day or niche."}
+              {status === QUEUE_VIEW ? (isEs ? "No hay mensajes por enviar. Los que apruebes con el botón Enviar aparecen aquí." : "Nothing to send. Messages you approve with Send show up here.") : status === FOLLOWUP_VIEW ? (isEs ? "Nadie necesita seguimiento hoy." : "Nobody needs a follow-up today.") : isEs ? "No hay prospectos con estos filtros. Prueba otro día u otro nicho." : "No prospects match these filters. Try another day or niche."}
             </p>
           )}
           {status === QUEUE_VIEW && list && list.items.length > 0 && (
             <p className="border-b border-[var(--color-border)] bg-[var(--color-panel-2)] px-5 py-3 text-[13px]">
               {isEs ? "Tú ya aprobaste estos mensajes. Pídele a Claude en tu Chrome que los envíe, o envíalos tú con \"Copiar y abrir el post\"." : "You approved these messages. Ask Claude in your Chrome to send them, or do it yourself with \"Copy and open the post\"."}
+            </p>
+          )}
+          {status === FOLLOWUP_VIEW && (
+            <p className="border-b border-[var(--color-border)] bg-[var(--color-panel-2)] px-5 py-3 text-[13px]">
+              {isEs ? `Llevan ${FOLLOWUP_DAYS} días o más sin responder a un mensaje privado. Cada uno recibe máximo ${MAX_FOLLOWUPS} seguimientos. Los comentarios públicos no entran.` : `They have not answered a private message in ${FOLLOWUP_DAYS} days or more. Each one gets at most ${MAX_FOLLOWUPS} follow-ups. Public comments are left out.`}
             </p>
           )}
           <ul>
@@ -364,8 +374,11 @@ export function ProspectsBoard({ isEs }: { isEs: boolean }) {
                   <Row item={item} tab={tab} isEs={isEs} contacts={contactsOf(item.id)} />
                 </button>
                 <Origin item={item} tab={tab} isEs={isEs} />
-                {(needsMessage(statusOf(item), contactsOf(item.id)) || draftOf(item.id)?.state === "por_enviar") && (
+                {(needsMessage(statusOf(item), contactsOf(item.id)) || followUpOf(item) !== null || draftOf(item.id)?.state === "por_enviar") && (
                   <div className="px-5 pb-5">
+                    {followUpOf(item) !== null && (
+                      <p className="mt-1 text-[13px] font-medium">{isEs ? `Seguimiento ${followUpOf(item)} de ${MAX_FOLLOWUPS}` : `Follow-up ${followUpOf(item)} of ${MAX_FOLLOWUPS}`}</p>
+                    )}
                     <Composer
                       draft={draftOf(item.id)}
                       fallbackChannel={draftChannel(tab, item, contactsOf(item.id))}
