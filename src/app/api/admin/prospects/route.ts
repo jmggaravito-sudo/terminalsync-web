@@ -3,7 +3,7 @@ import { denyUnlessAdmin } from "@/lib/adminGuard";
 import type { AffiliateProgress } from "@/lib/affiliates/invite";
 import { withTotals } from "@/lib/affiliates/totals";
 import { crmConfig, crmLeadUrl } from "@/lib/prospects/crm";
-import { FOLLOWUP_STATUSES, followUpIds } from "@/lib/prospects/followUps";
+import { followUpIds, followUpStatuses } from "@/lib/prospects/followUps";
 import { bogotaDayRange, FOLLOWUP_VIEW, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -51,7 +51,7 @@ export async function GET(req: Request) {
   const query = (view: string, head: boolean) => {
     let q = onlyTreg(sb.from(source.table).select(head ? "id" : "*", { count: "exact", head }), tab);
     if (view === QUEUE_VIEW) q = q.in("id", queue);
-    else if (view === FOLLOWUP_VIEW) q = q.in("id", followUps).in(source.statusColumn, FOLLOWUP_STATUSES);
+    else if (view === FOLLOWUP_VIEW) q = q.in("id", followUps).in(source.statusColumn, followUpStatuses(tab));
     else {
       q = q.eq(source.statusColumn, view);
       if (view === source.statuses[0] && queue.length > 0) q = q.not("id", "in", `(${queue.join(",")})`);

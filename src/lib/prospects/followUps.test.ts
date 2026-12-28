@@ -4,7 +4,7 @@ import type { BusinessLead } from "@/lib/businessLeads/types";
 import type { Lead } from "@/lib/outreach/types";
 import type { Channel, Direction } from "./contacts";
 import { buildDraftPrompt } from "./drafts";
-import { followUpDue, followUpIds, messageDue } from "./followUps";
+import { followUpDue, followUpIds, followUpStatuses, messageDue } from "./followUps";
 
 const now = Date.parse("2026-12-28T20:00:00Z");
 const said = (direction: Direction, daysAgo: number, channel: Channel = "facebook_dm") => ({ direction, channel, message: "Hola", happened_at: new Date(now - daysAgo * 86400_000).toISOString() });
@@ -25,6 +25,11 @@ describe("follow-ups", () => {
   it("skip public comments, bookings, customers and discarded people", () => {
     expect(followUpDue("enviado", [said("enviado", 9, "youtube_comentario")], now)).toBeNull();
     for (const status of ["agendado", "cliente", "descartado", "espera_windows"]) expect(followUpDue(status, [said("enviado", 9)], now)).toBeNull();
+  });
+
+  it("ask each table only for statuses it has", () => {
+    expect(followUpStatuses("creadores")).toEqual(["enviado", "respondio"]);
+    expect(followUpStatuses("empresas")).toEqual(["contactado", "respondio"]);
   });
 
   it("do not change when first messages and answers are due", () => {
