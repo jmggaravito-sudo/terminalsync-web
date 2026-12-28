@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { denyUnlessAdmin } from "@/lib/adminGuard";
+import type { AffiliateProgress } from "@/lib/affiliates/invite";
+import { withTotals } from "@/lib/affiliates/totals";
 import { crmConfig, crmLeadUrl } from "@/lib/prospects/crm";
 import { bogotaDayRange, onlyTreg, PAGE_SIZE, PROSPECT_SOURCES, QUEUE_VIEW, toProspectTab } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
@@ -80,9 +82,18 @@ export async function GET(req: Request) {
   const links = config ? await sb.from("prospect_crm_links").select("prospect_id,crm_lead,synced_until").eq("prospect_type", tab).in("prospect_id", ids) : null;
   if (links?.error) console.error("[prospects crm] links", links.error.message);
 
+  // Same here: without the affiliate columns the board still loads.
+  const joined = tab === "creadores" ? await sb.from("affiliate_accounts").select("invited_prospect_id,affiliate_commissions(amount,status)").in("invited_prospect_id", ids) : null;
+  if (joined?.error) console.error("[prospects affiliates]", joined.error.message);
+  const affiliates: AffiliateProgress[] = (joined?.data ?? []).map((account) => {
+    const commissions = account.affiliate_commissions;
+    return { prospect_id: String(account.invited_prospect_id), payments: commissions.filter((c) => c.status !== "failed").length, earned: withTotals({}, commissions).total_earned };
+  });
+
   return NextResponse.json(
     {
       items: rows,
+      affiliates,
       contacts: contacts.data ?? [],
       drafts: drafts.data ?? [],
       crm: config

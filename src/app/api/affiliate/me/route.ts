@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomBytes } from "node:crypto";
 import { authenticate } from "@/lib/marketplace/auth";
+import { isInvite } from "@/lib/affiliates/invite";
 import { withTotals } from "@/lib/affiliates/totals";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -47,6 +48,9 @@ export async function POST(req: Request) {
   const db = getSupabaseAdmin();
   if (!db) return errorResponse("Affiliate service is not configured", 503);
 
+  const body = (await req.json().catch(() => null)) as { invite?: unknown } | null;
+  const invite = isInvite(body?.invite) ? body.invite : null;
+
   const existing = await db.from("affiliate_accounts").select("id").eq("user_id", user.id).maybeSingle();
   if (existing.error) return errorResponse("Could not check affiliate account", 500);
   if (!existing.data) {
@@ -63,6 +67,12 @@ export async function POST(req: Request) {
       if (error.code !== "23505") return errorResponse("Could not create affiliate account", 500);
       if (attempt === 4) return errorResponse("Could not create a unique affiliate code", 500);
     }
+  }
+  if (invite) {
+    // Only ties the account to the prospects board, so a failure (used
+    // invitation, unknown prospect) must not stop the sign-up.
+    const { error } = await db.from("affiliate_accounts").update({ invited_prospect_id: invite }).eq("user_id", user.id).is("invited_prospect_id", null);
+    if (error) console.error("[affiliates] invitation not linked", error.message);
   }
   return (await loadAccount(user.id)).response;
 }

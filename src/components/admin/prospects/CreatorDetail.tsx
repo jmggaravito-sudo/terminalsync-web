@@ -2,6 +2,8 @@
 
 import type { Lead, OpStatus } from "@/lib/outreach/types";
 import type { ProspectContact } from "@/lib/prospects/contacts";
+import type { AffiliateProgress } from "@/lib/affiliates/invite";
+import { AffiliateStatus } from "./AffiliateStatus";
 import { contactSummary, ContactLog, type RecordContact } from "./ContactLog";
 import { buttonCls, Fact, SafeLink, Tag } from "./ui";
 
@@ -13,6 +15,7 @@ export function CreatorDetail({
   saving,
   onStatus,
   contacts,
+  affiliate,
   onRecord,
 }: {
   lead: Lead;
@@ -20,6 +23,7 @@ export function CreatorDetail({
   saving: boolean;
   onStatus: (status: OpStatus) => void;
   contacts: ProspectContact[];
+  affiliate: AffiliateProgress | null;
   onRecord: RecordContact;
 }) {
   const approved = lead.status === "qualified";
@@ -77,6 +81,7 @@ export function CreatorDetail({
           </button>
         )}
       </div>
+      <AffiliateStatus lead={lead} contacts={contacts} progress={affiliate} isEs={isEs} />
       <ContactLog contacts={contacts} isEs={isEs} saving={saving} onRecord={onRecord} />
     </>
   );

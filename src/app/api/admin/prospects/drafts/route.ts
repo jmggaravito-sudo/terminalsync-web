@@ -6,7 +6,7 @@ import { authenticate, isAdmin } from "@/lib/marketplace/auth";
 import { extractJsonObject, resolveSuggestRuntime } from "@/lib/marketplace/candidateSuggest";
 import type { Lead } from "@/lib/outreach/types";
 import { isChannel, type Channel, type ProspectContact } from "@/lib/prospects/contacts";
-import { buildDraftPrompt, draftChannel, needsMessage, readDraft } from "@/lib/prospects/drafts";
+import { buildDraftPrompt, draftChannel, needsMessage, readDraft, withInvite } from "@/lib/prospects/drafts";
 import { PROSPECT_SOURCES } from "@/lib/prospects/query";
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 
@@ -99,7 +99,7 @@ export async function POST(req: Request) {
       const channel = asked.channel ?? draftChannel(tab, prospect, history);
       const sender = asked.sender ?? history.find((c) => c.sender)?.sender ?? "personal";
       const written = await writeDraft(client, ai.model, buildDraftPrompt(tab, prospect, channel, history, sender));
-      const draft = { prospect_type: tab, prospect_id: id, channel, sender, state: "sugerido", ...written, updated_at: new Date().toISOString() };
+      const draft = { prospect_type: tab, prospect_id: id, channel, sender, state: "sugerido", ...written, message: withInvite(written.message, tab, prospect), updated_at: new Date().toISOString() };
       const saved = await sb.from("prospect_drafts").upsert(draft, { onConflict: "prospect_type,prospect_id", ignoreDuplicates: !rewrite });
       if (saved.error) throw new Error(saved.error.message);
       return id;
