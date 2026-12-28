@@ -231,6 +231,58 @@ body {
   color: var(--color-fg);
 }
 
+/* Header oficial — réplica del `.nav` de public/landing-b/index.html. Trae sus
+   propios colores para verse igual en páginas con cualquier paleta. */
+.site-nav {
+  --n-surface: #fff; --n-surface-2: #f5f6f8; --n-pane: rgb(255 255 255 / 0.88); --n-pane-2: rgb(255 255 255 / 0.94);
+  --n-line: rgba(24, 26, 31, 0.1); --n-line-2: rgba(24, 26, 31, 0.16);
+  --n-fg: #16181d; --n-fg-2: #565b64; --n-fg-3: #8b909a;
+  --n-accent: #6a48e8; --n-accent-2: #5a37d6; --n-accent-ink: #fff; --n-accent-soft: #efeafd;
+  position: sticky; top: 0; z-index: 40;
+  background: var(--n-pane); backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--n-line); color: var(--n-fg);
+}
+:root[data-theme="dark"] .site-nav {
+  --n-surface: #111419; --n-surface-2: #161a20; --n-pane: rgb(12 14 18 / 0.9); --n-pane-2: rgb(12 14 18 / 0.95);
+  --n-line: rgb(255 255 255 / 0.09); --n-line-2: rgb(255 255 255 / 0.17);
+  --n-fg: #f3f5f7; --n-fg-2: #aab2bd; --n-fg-3: #7d848f;
+  --n-accent: #a894f7; --n-accent-2: #b9a8fa; --n-accent-ink: #17093d; --n-accent-soft: rgb(168 148 247 / 0.16);
+}
+.site-nav button { cursor: pointer; }
+.site-nav-in { display: flex; align-items: center; gap: 10px; height: 66px; max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.site-logo { display: flex; align-items: center; gap: 5px; flex: none; font-size: 22px; font-weight: 800; line-height: 1; letter-spacing: -0.055em; }
+.site-logo img { width: 22px; height: 22px; }
+.site-logo-t { color: var(--n-accent); }
+.site-nav-links { display: flex; align-items: center; gap: 2px; margin-left: 18px; }
+.site-nav-links a { display: inline-flex; align-items: center; height: 38px; padding: 0 13px; border-radius: 8px; font-size: 14.5px; font-weight: 500; white-space: nowrap; color: var(--n-fg-2); }
+.site-nav-links a:hover, .site-theme:hover { background: var(--n-surface-2); color: var(--n-fg); }
+.site-nav-right { display: flex; align-items: center; gap: 9px; flex: none; margin-left: auto; }
+.site-theme { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; color: var(--n-fg-2); }
+.site-theme .ic-moon, :root[data-theme="dark"] .site-theme .ic-sun { display: none; }
+:root[data-theme="dark"] .site-theme .ic-moon { display: block; }
+.site-menu-toggle { display: none; align-items: center; gap: 7px; height: 38px; padding: 0 12px; border: 1px solid var(--n-line-2); border-radius: 999px; background: var(--n-surface); font-size: 13px; font-weight: 600; }
+.site-lang { display: flex; gap: 2px; font-family: var(--font-mono); font-size: 12.5px; }
+.site-lang a { padding: 4px 7px; border-radius: 6px; color: var(--n-fg-3); }
+.site-lang a.on { color: var(--n-accent-2); background: var(--n-accent-soft); }
+.site-btn { display: inline-flex; align-items: center; height: 38px; padding: 0 17px; border-radius: 999px; font-size: 14px; font-weight: 600; white-space: nowrap; transition: background 0.16s, border-color 0.16s; }
+.site-btn-primary { background: var(--n-accent); color: var(--n-accent-ink); }
+.site-btn-primary:hover { background: var(--n-accent-2); }
+.site-btn-ghost { border: 1px solid var(--n-line-2); }
+.site-btn-ghost:hover { border-color: var(--n-fg-3); }
+@media (max-width: 1180px) {
+  .site-nav-links { display: none; }
+  .site-menu-toggle { display: inline-flex; }
+  .site-nav.menu-open .site-nav-links { display: flex; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 4px; margin: 0; padding: 10px 28px 16px; background: var(--n-pane-2); border-bottom: 1px solid var(--n-line); box-shadow: 0 18px 32px -26px rgba(16, 24, 40, 0.42); }
+  .site-nav.menu-open .site-nav-links a { height: auto; min-height: 44px; padding: 10px 14px; }
+}
+@media (max-width: 1040px) {
+  .site-nav-in { height: 58px; }
+  .site-btn-ghost { display: none; }
+}
+@media (max-width: 600px) {
+  .site-btn { display: none; }
+}
+
 /* Demo animations for the "Wow moments" section ─────────────────────── */
 @keyframes demo-context-drift {
   0%, 20% { opacity: 1; transform: translateX(0); }

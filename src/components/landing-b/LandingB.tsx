@@ -34,7 +34,7 @@ export function LandingB({ dict, lang, faq }: Props) {
     <>
       <StructuredData dict={dict} lang={lang} />
       <AnnounceBar dict={dict} />
-      <HeaderB dict={dict} lang={lang} />
+      <HeaderB lang={lang} />
       <SubNav dict={dict} />
       <HeroB dict={dict} />
       {/* Windows wait-list — hidden for Mac users; the anchor is used by /api/download */}
