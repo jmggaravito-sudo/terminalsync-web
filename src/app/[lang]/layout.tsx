@@ -60,7 +60,6 @@ export async function generateMetadata({
 export default async function LangLayout({ children, params }: Props) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const d = getDict(lang);
   const skipLabel = lang === "es" ? "Saltar al contenido principal" : "Skip to main content";
   // Nav lives at the layout so every page under /[lang]/ gets the language
   // switcher + cross-page navigation. Pages should no longer render <Nav>
@@ -78,7 +77,7 @@ export default async function LangLayout({ children, params }: Props) {
       >
         {skipLabel}
       </a>
-      <Nav dict={d} lang={lang} />
+      <Nav lang={lang} />
       <main id="main">{children}</main>
       <WhatsAppFloatingButton lang={lang} />
     </>

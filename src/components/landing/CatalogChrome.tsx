@@ -19,7 +19,7 @@ const CATS = [
 
 export function CategoryBar({ lang, active }: { lang: string; active: string }) {
   return (
-    <div className="sticky top-14 z-20 backdrop-blur-md bg-[var(--color-bg)]/80 border-b border-[var(--color-border)]">
+    <div className="sticky top-[58px] min-[1041px]:top-[66px] z-20 backdrop-blur-md bg-[var(--color-bg)]/80 border-b border-[var(--color-border)]">
       <div className="mx-auto max-w-6xl px-5 md:px-6 py-2.5 flex flex-wrap items-center gap-2">
         {CATS.map((c) => {
           const on = c.key === active;
