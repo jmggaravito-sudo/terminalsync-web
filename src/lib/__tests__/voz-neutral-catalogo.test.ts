@@ -46,7 +46,9 @@ const VOSEO =
  *  Salidos de la lista (reescritos a neutral, la lista solo se achica):
  *  - `skills/es/xlsx.md` — 6 oct 2026.
  *  - `skills/es/brand-guidelines.md`, `skills/es/brand-voice.md` — 19 oct 2026
- *    (reescritas a neutral al promoverlas, Skills Loop brand run). */
+ *    (reescritas a neutral al promoverlas, Skills Loop brand run).
+ *  - `skills/es/copywriter.md`, `skills/es/email-drafter.md` — 28 dic 2026
+ *    (reescritas a neutral al promoverlas, Skills Loop copy/email run). */
 const DEUDA = new Set([
   "content/blog/es/2026-07-06-que-es-espacio-trabajo-ia.md",
   "content/blog/es/2026-07-07-deja-de-subir-archivos.md",
@@ -59,12 +61,10 @@ const DEUDA = new Set([
   "content/skills/es/carrito-abandonado.md",
   "content/skills/es/code-reviewer.md",
   "content/skills/es/contenido-social.md",
-  "content/skills/es/copywriter.md",
   "content/skills/es/cotizaciones.md",
   "content/skills/es/deep-research.md",
   "content/skills/es/doc-coauthoring.md",
   "content/skills/es/docx.md",
-  "content/skills/es/email-drafter.md",
   "content/skills/es/higgsfield-video-director.md",
   "content/skills/es/ideogram-creative-director.md",
   "content/skills/es/internal-comms.md",
