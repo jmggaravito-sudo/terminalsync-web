@@ -15,10 +15,22 @@ describe("the affiliate program in suggested messages", () => {
     expect(prompt).not.toContain("[LINK]");
   });
 
+  it("carries the site in private and no link at all in public", () => {
+    const company = { id: 1, name: "Ana" } as unknown as BusinessLead;
+    for (const prompt of [buildDraftPrompt("creadores", lead, "instagram", []), buildDraftPrompt("empresas", company, "facebook_dm", [])]) {
+      expect(prompt).toContain("End with the site, written exactly like this: terminalsync.ai");
+      expect(prompt).toContain("lists or links, except terminalsync.ai.");
+    }
+    for (const prompt of [buildDraftPrompt("creadores", lead, "youtube_comentario", []), buildDraftPrompt("empresas", company, "facebook_comentario", [])]) {
+      expect(prompt).not.toContain("terminalsync.ai");
+      expect(prompt).toContain("lists or links.");
+    }
+  });
+
   it("comes with the terms and the invitation once they reply in private", () => {
     const prompt = buildDraftPrompt("creadores", lead, "instagram", replied);
     expect(prompt).toContain("30% of every payment");
-    expect(prompt).toContain("lists or links, except [LINK].");
+    expect(prompt).toContain("lists or links, except terminalsync.ai and [LINK].");
   });
 
   it("never goes in a public comment or to a company", () => {

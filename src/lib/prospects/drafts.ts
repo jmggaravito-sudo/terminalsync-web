@@ -48,6 +48,9 @@ const AFFILIATE_FACTS = `- Free to join. The affiliate gets a personal link and 
  *  code, so the model can never write a wrong one. */
 const INVITE = "[LINK]";
 
+/** Written without https:// so it reads naturally in a chat. */
+const SITE = "terminalsync.ai";
+
 /** Public comments never carry the offer: it reads as spam and the invitation
  *  link is personal. */
 function affiliateRules(first: boolean, comment: boolean): string {
@@ -102,7 +105,8 @@ export function buildDraftPrompt(tab: ProspectTab, prospect: Lead | BusinessLead
   const first = history.length === 0;
   const affiliate = creator && !(followUp && !comment) ? affiliateRules(first, comment) : "";
   const replied = history.some((h) => h.from === "them");
-  const link = creator && !comment && replied;
+  // No links in public: on Dec 28, 2026 a YouTube comment with one vanished in minutes.
+  const links = comment ? [] : [SITE, ...(creator && replied ? [INVITE] : [])];
 
   return `${
     sender === "personal"
@@ -127,9 +131,9 @@ ${history.length ? `<conversation>${JSON.stringify(history)}</conversation>\n${f
 
 Rules:
 - Same language the person writes in. If unsure: English for US, Canada, UK or Australia, Spanish for the rest. In Spanish use "tú".
-- ${comment ? "20 to 40 words. It is a public comment under their post and other people will read it: answer the question like one more person in the thread, not like an ad" : followUp ? "Shorter than the messages before it" : "35 to 65 words"}. Plain and friendly, like one business owner to another. No emojis, hashtags, lists or links${link ? `, except ${INVITE}` : ""}.
+- ${comment ? "20 to 40 words. It is a public comment under their post and other people will read it: answer the question like one more person in the thread, not like an ad" : followUp ? "Shorter than the messages before it" : "35 to 65 words"}. Plain and friendly, like one business owner to another. No emojis, hashtags, lists or links${links.length ? `, except ${links.join(" and ")}` : ""}.
 ${followUp ? followUpRules(followUp, Boolean(creator), replied) : `- Start from something specific they said or do. ${first ? approachFor(String(prospect.id)) : ""} ${sender === "personal" ? "Always say he is the founder: never sound like a neutral customer" : "Make clear the message comes from TerminalSync"}.`}
-- Offer only what fits their need, and say so if TS covers just part of it.
+${first && !comment ? `- End with the site, written exactly like this: ${SITE}\n` : ""}- Offer only what fits their need, and say so if TS covers just part of it.
 ${followUp ? "" : "- First message: ask whether they use a Mac, or one short question about their business.\n"}${affiliate ? `- ${affiliate}\n` : ""}- State only facts from the ${creator && !comment ? "lists" : "list"} above. Never invent results, customers, prices or dates, nor why TS was created or what he has lived through.
 
 Do not write to someone who needs Windows, who says they do not want offers, ${followUp ? "who already said no or closed the conversation, " : ""}or whose need TS does not cover at all. In that case leave "message" empty and give the reason in "warning", in one short sentence in Spanish. Otherwise "warning" is null.
