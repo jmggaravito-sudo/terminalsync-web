@@ -146,6 +146,11 @@ describe("skills content mold", () => {
       // docs/skills-evals/<slug>.md.
       "brand-guidelines",
       "brand-voice",
+      // Skills Loop 2026-12-28 — copywriter / email-drafter reworked to the
+      // gold mold (GLM-only vendors, honest limits, neutral ES) and promoted
+      // from hidden with GLM eval evidence (docs/skills-evals/<slug>.md).
+      "copywriter",
+      "email-drafter",
     ] as const;
     const sorted = [...publicSlugs].sort();
 
@@ -161,8 +166,8 @@ describe("skills content mold", () => {
   it("hides retired skills from public catalog and detail pages without deleting content", async () => {
     const hiddenSlugs = [
       // Product decision: borderline/generic assistants stay reversible.
-      "email-drafter",
-      "copywriter",
+      // copywriter / email-drafter graduated 2026-12-28: reworked and promoted
+      // (see the public list above + docs/skills-evals/<slug>.md).
       "learn",
       // Product decision: external dependencies are not guaranteed yet.
       "deep-research",

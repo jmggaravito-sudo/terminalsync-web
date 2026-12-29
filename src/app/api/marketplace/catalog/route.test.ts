@@ -355,6 +355,10 @@ describe("GET /api/marketplace/catalog", () => {
       // with GLM eval evidence (docs/skills-evals/<slug>.md).
       "brand-guidelines",
       "brand-voice",
+      // Skills Loop 2026-12-28 — copywriter / email-drafter promoted from
+      // hidden with GLM eval evidence (docs/skills-evals/<slug>.md).
+      "copywriter",
+      "email-drafter",
     ] as const;
     const sorted = [...publicSlugs].sort();
 
@@ -369,9 +373,8 @@ describe("GET /api/marketplace/catalog", () => {
 
   it("hides retired skills from the public catalog response", async () => {
     const hiddenSlugs = [
-      // Retired (hidden: true).
-      "email-drafter",
-      "copywriter",
+      // Retired (hidden: true). copywriter / email-drafter graduated
+      // 2026-12-28 — they are in the public list above now.
       "learn",
       "deep-research",
       "slack-summarizer",
