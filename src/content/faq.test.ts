@@ -12,7 +12,7 @@ describe("public FAQ projection", () => {
   it("keeps only the public fields in both locales", () => {
     for (const locale of ["es", "en"] as const) {
       const items = getPublicFaq(locale);
-      expect(items.length).toBe(26);
+      expect(items.length).toBe(28);
       for (const item of items) {
         expect(Object.keys(item).sort()).toEqual([
           "aliases",
@@ -117,5 +117,18 @@ describe("public FAQ projection", () => {
     }
     expect(platformAnswers.get("es")).toContain("en preparación");
     expect(platformAnswers.get("en")).toContain("in preparation");
+  });
+
+  it("explains personal-data protection to a manager and an IT team without claiming certifications", () => {
+    for (const locale of ["es", "en"] as const) {
+      const faq = getPublicFaq(locale);
+      const personal = faq.find((item) => item.id === "privacy.ai_personal_data")?.answer ?? "";
+      const summary = faq.find((item) => item.id === "privacy.business_summary")?.answer ?? "";
+      for (const token of ["[DOC_1]", "[EMAIL_1@acme.com]", "[TEL_1]", "NIT"]) expect(personal).toContain(token);
+      for (const token of ["AES-256-GCM", "IBAN"]) expect(summary).toContain(token);
+      for (const answer of [personal, summary]) {
+        expect(answer).not.toMatch(/GDPR|habeas|SOC ?2|ISO ?27001|certific/i);
+      }
+    }
   });
 });
