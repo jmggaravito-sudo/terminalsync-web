@@ -277,6 +277,22 @@ function safeOutputMetadata(value: unknown): SafeConversationMetadata {
     }
     output.itemCount = recordValue.itemCount;
   }
+  // PR3-bis: la pregunta de la solicitud viaja en metadata y debe SALIR
+  // intacta para ambas partes — el miembro necesita ver su propia pregunta
+  // en el hilo (antes este mapeo la descartaba y la burbuja caía a
+  // «pregunta sin texto»). Misma validación que la entrada.
+  if (recordValue.question !== undefined) {
+    if (
+      typeof recordValue.question !== "string" ||
+      recordValue.question.trim().length === 0 ||
+      recordValue.question.length > QUESTION_MAX_CHARS ||
+      recordValue.question.includes("\u0000") ||
+      recordValue.question.trim() !== recordValue.question
+    ) {
+      throw new TeamMetadataError("Unexpected Team conversation metadata");
+    }
+    output.question = recordValue.question;
+  }
   return output;
 }
 

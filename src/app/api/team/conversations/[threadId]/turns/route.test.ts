@@ -77,6 +77,32 @@ describe("Team conversation turn API", () => {
     expect(JSON.stringify(body)).not.toContain("manifest_hash");
   });
 
+  it("PR3-bis: la pregunta viaja en metadata de salida — el miembro ve su propia pregunta", async () => {
+    teamMetadataRpc.mockResolvedValueOnce([{
+      ...turn,
+      metadata: { question: "Hola, cuando puedas muestrame el estado de este espacio" },
+      direction: "outbound",
+      can_respond: false,
+      can_deliver: false,
+    }]);
+    const response = await GET(auth(`https://x.test/api/team/conversations/${threadId}/turns?limit=1`), params);
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.turns[0].metadata).toEqual({
+      question: "Hola, cuando puedas muestrame el estado de este espacio",
+    });
+  });
+
+  it("rechaza una pregunta de salida inválida en lugar de droppearla en silencio", async () => {
+    teamMetadataRpc.mockResolvedValueOnce([{
+      ...turn,
+      metadata: { question: "   " },
+      direction: "outbound",
+    }]);
+    const response = await GET(auth(`https://x.test/api/team/conversations/${threadId}/turns?limit=1`), params);
+    expect(response.status).toBe(503);
+  });
+
   it("projects exact confirmed recipient only for the verified bearer actor", async () => {
     const approvedAt = new Date(Date.now() - 60_000).toISOString();
     const accepted = { ...turn, status: "accepted", direction: "inbound", responded_at: approvedAt, can_deliver: true };
